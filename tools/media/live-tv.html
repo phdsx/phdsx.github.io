@@ -7,10 +7,10 @@
   <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
   <title>电视直播 - PHDSX</title>
   <link rel="stylesheet" href="../../assets/toolbox.css?v=20261119searchnav">
-  <link rel="stylesheet" href="styles/live-tv.css">
-  <script defer src="../../assets/i18n.js?v=20261129livetv"></script>
+  <link rel="stylesheet" href="styles/live-tv.css?v=20261129epg">
+  <script defer src="../../assets/i18n.js?v=20261129epg"></script>
   <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
-  <script type="module" src="scripts/live-tv.mjs"></script>
+  <script type="module" src="scripts/live-tv.mjs?v=20261129epg"></script>
 </head>
 <body class="live-tv-page">
   <a class="skip-link" href="#main" data-i18n="common.skip">跳到主要内容</a>
@@ -83,6 +83,7 @@
         </div>
         <ul class="tv-channel-list" id="tv-channel-list"></ul>
         <p class="tv-empty" id="tv-empty" hidden></p>
+        <p class="tv-guide-note" data-i18n="liveTV.guideTimezone">节目时间为北京时间</p>
       </section>
     </div>
     <p class="tv-note" data-i18n="liveTV.note">直播由频道方提供。节目信号暂不可用时，可以使用官网入口。收藏和最近观看保存在当前浏览器。</p>

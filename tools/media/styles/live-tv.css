@@ -115,22 +115,29 @@
 .tv-filters button { min-height: 35px; padding: 3px 8px; border: 1px solid var(--tv-border); background: #fff; border-radius: 7px; color: var(--tv-muted); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
 .tv-filters button:hover, .tv-filters button[aria-pressed="true"] { border-color: #c9d8ff; color: #244fbb; background: var(--tv-blue-soft); }
 .tv-filters button[aria-pressed="true"] { font-weight: 700; }
-.tv-channel-list { display: grid; gap: 4px; max-height: clamp(240px, calc(100dvh - 358px), 530px); overflow: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 8px; }
+.tv-channel-list { display: grid; gap: 4px; max-height: clamp(260px, calc(100dvh - 310px), 630px); overflow: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 8px; }
 .tv-channel-list:empty { padding: 0; }
 .tv-channel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid transparent; border-radius: 10px; }
 .tv-channel-row:hover { background: #f5f8fc; }
 .tv-channel-row[data-active] { border-color: #c8d8ff; background: #f0f5ff; }
 .tv-channel-button, .tv-row-favorite { border: 0; background: transparent; color: inherit; cursor: pointer; }
-.tv-channel-button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; min-height: 58px; padding: 6px 7px; border-radius: 9px; text-align: start; }
-.tv-channel-button .tv-monogram { width: 36px; height: 36px; border-radius: 8px; }
+.tv-channel-button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; min-height: 58px; padding: 8px 7px; border-radius: 9px; text-align: start; }
+.tv-channel-button .tv-monogram { width: 36px; height: 36px; margin-top: 1px; border-radius: 8px; }
 .tv-channel-copy { min-width: 0; }
 .tv-channel-copy strong, .tv-channel-copy small { display: block; overflow-wrap: anywhere; }
 .tv-channel-copy strong { font-size: 14px; line-height: 1.35; }
 .tv-channel-copy small { margin-top: 3px; color: var(--tv-muted); font-size: 11px; line-height: 1.4; }
-.tv-row-favorite { width: 42px; height: 42px; margin-right: 3px; border-radius: 7px; color: var(--tv-muted); font-size: 22px; line-height: 1; }
+.tv-row-favorite { width: 42px; height: 42px; align-self: start; margin: 4px 3px 0 0; border-radius: 7px; color: var(--tv-muted); font-size: 22px; line-height: 1; }
 .tv-row-favorite:hover { background: #dce8ff80; color: #76500f; }
 .tv-channel-button:focus-visible, .tv-row-favorite:focus-visible { outline-offset: -2px; }
 .tv-empty { padding: 24px 14px; color: var(--tv-muted); text-align: center; font-size: 14px; }
+.tv-programmes { display: grid; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.4; }
+.tv-programme-row { display: grid; grid-template-columns: 4.3em minmax(0, 1fr) auto; align-items: baseline; gap: 4px; }
+.tv-programme-label, .tv-programme-time, .tv-programme-empty { color: var(--tv-muted); font-size: 11px; }
+.tv-programme-row[data-slot="now"] .tv-programme-label { color: var(--tv-blue); font-weight: 650; }
+.tv-programme-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tv-programme-title { display: -webkit-box; overflow: hidden; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tv-guide-note { padding: 8px 15px; border-top: 1px solid var(--tv-border); color: var(--tv-muted); font-size: 11px; }
 .tv-note { margin-top: 15px; color: var(--tv-muted); font-size: 13px; }
 .tv-note a { color: var(--tv-blue); text-decoration: underline; }
 

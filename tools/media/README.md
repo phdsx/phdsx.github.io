@@ -6,6 +6,17 @@
 
 2026-11-29 使用 Edge 在 `https://phdsx.github.io` 来源下验证首发 7 路。每路在 45 秒测试窗口中出画，播放进度持续前进约 40–44 秒，并通过了页面内换台检查。CCTV-1 使用华声在线线路，CCTV-4 中文国际美洲版使用 WCETV 线路。两条浙江候选线路出现卡顿，CCTV-13 直链返回 403，CCTV-13 保留[央视网观看入口](https://tv.cctv.com/live/cctv13/)。
 
+### 节目单来源
+
+频道列表以北京时间显示「正在播出」和「接下来」。打开页面和停留期间会从以下节目单接口读取数据。当天编排暂缺时显示状态，播放仍可使用。
+
+| 频道 | 核对依据 |
+| --- | --- |
+| CCTV-1、CCTV-4 中文国际美洲版、CCTV-13、河北卫视 | 央视节目单分别使用 `cctv1`、`cctvamerica`、`cctv13` 和 `hebei`，响应返回独立频道记录。[央视节目单](https://tv.cctv.com/epg/) · [CCTV-4 美洲版](https://tv.cctv.com/live/cctvamerica/) · [河北卫视](https://www.hebrts.cn/19/19js/st/ds/hbws/index.shtml) |
+| CGTN 英语、CGTN 纪录 | CGTN 官网请求频道号 `1` 和 `12`，节目记录分别使用 `6` 和 `7`。[CGTN 直播](https://www.cgtn.com/tv) · [CGTN 纪录](https://www.cgtn.com/channel/documentary.html) |
+| 东莞新闻综合 | 东莞阳光网 `cateId=1` 的逐日节目接口，与页面上的新闻综合频道对应。[东莞新闻综合](https://dgrtv.sun0769.com/online/279.html) |
+| 哈尔滨影视 | HRB 蓝网 `channel_id=5` 的逐日节目接口，同时核对响应中的日期和频道号。[哈尔滨影视频道](https://www.hrbtv.net/folder79/folder87/) |
+
 入口：`tools/media/bilibili-downloader.html`，分类为在线工具 → 媒体工具，同时收录于站内搜索。
 
 现已接入 B站、抖音、小红书和 YouTube。本文主要记录 B站实现；新增三平台使用独立 yt-dlp / FFmpeg 服务，安装、部署、平台访问限制及实际验证情况见 [多平台服务说明](service/README.md)。入口路径保持兼容，自动按链接选择接口。

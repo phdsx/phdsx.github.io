@@ -1,3 +1,5 @@
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs';
+
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
 const t = (key, variables) => i18n.t(`liveTV.${key}`, undefined, variables);
@@ -10,6 +12,11 @@ let selected;
 let session;
 let filter = 'all';
 let state = 'loading';
+const schedules = new Map();
+const guideRefreshMs = 15 * 60_000;
+let guideLoaded = false;
+let guideRequest;
+let lastGuideRequest = 0;
 
 const stage = get('stage');
 const videoSlot = get('video-slot');
@@ -64,6 +71,61 @@ function toggleFavorite(channel) {
   renderSelection();
 }
 
+function renderProgrammes(node, now, timeFormat) {
+  const { current, next } = programSlots(schedules.get(node.dataset.programmes) ?? [], now);
+  const today = beijingDate(now);
+  const signature = JSON.stringify([i18n.getLanguage(), today, guideLoaded, current, next]);
+  if (node.dataset.rendered === signature) return;
+  node.dataset.rendered = signature;
+  if (!current && !next) {
+    node.replaceChildren(makeElement('span', 'tv-programme-empty', t(guideLoaded ? 'guideUnavailable' : 'guideLoading')));
+    return;
+  }
+
+  const row = (slot, programme) => {
+    const item = makeElement('span', 'tv-programme-row', '');
+    item.dataset.slot = slot;
+    const label = makeElement('span', 'tv-programme-label', t(slot === 'now' ? 'guideNow' : 'guideNext'));
+    const title = makeElement('span', 'tv-programme-title', programme?.title ?? t('guideNoProgramme'));
+    item.append(label, title);
+    if (programme) {
+      title.title = programme.title;
+      const time = timeFormat.format(programme.start);
+      const timeText = beijingDate(programme.start) > today ? t('guideTomorrow', { time }) : time;
+      const start = makeElement('time', 'tv-programme-time', timeText);
+      start.dateTime = new Date(programme.start).toISOString();
+      item.append(start);
+    }
+    return item;
+  };
+  node.replaceChildren(row('now', current), row('next', next));
+}
+
+function guideClock() {
+  return new Intl.DateTimeFormat(i18n.getLocale(), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Shanghai' });
+}
+
+function updateProgrammes() {
+  const now = Date.now();
+  const timeFormat = guideClock();
+  list.querySelectorAll('[data-programmes]').forEach(node => renderProgrammes(node, now, timeFormat));
+}
+
+function loadGuide() {
+  if (guideRequest || !channels.length) return;
+  lastGuideRequest = Date.now();
+  guideRequest = refreshLiveTvGuide(entries => {
+    for (const [channel, programmes] of Object.entries(entries)) {
+      if (programmes.length) schedules.set(channel, programmes);
+    }
+    updateProgrammes();
+  }, lastGuideRequest).finally(() => {
+    guideLoaded = true;
+    guideRequest = undefined;
+    updateProgrammes();
+  });
+}
+
 function renderChannels() {
   const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : undefined;
   const words = search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -76,6 +138,8 @@ function renderChannels() {
   });
   if (filter === 'recent') visible.sort((first, second) => recent.indexOf(first.id) - recent.indexOf(second.id));
 
+  const now = Date.now();
+  const timeFormat = guideClock();
   const rows = visible.map(channel => {
     const row = makeElement('li', 'tv-channel-row', '');
     const current = channel === selected;
@@ -90,6 +154,10 @@ function renderChannels() {
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
     copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', channel.stream ? bilingual(channel.source) : t('officialOnly')));
+    const programmes = makeElement('span', 'tv-programmes', '');
+    programmes.dataset.programmes = channel.id;
+    renderProgrammes(programmes, now, timeFormat);
+    copy.append(programmes);
     select.append(badge, copy);
     select.addEventListener('click', event => {
       chooseChannel(channel);
@@ -270,6 +338,13 @@ window.addEventListener('pagehide', () => {
   stop();
   if (selected) setState(selected.stream ? 'ready' : 'official');
 });
+function followGuideClock() {
+  if (document.hidden) return;
+  updateProgrammes();
+  if (Date.now() - lastGuideRequest >= guideRefreshMs) loadGuide();
+}
+setInterval(followGuideClock, 15_000);
+document.addEventListener('visibilitychange', followGuideClock);
 
 try {
   const response = await fetch(new URL('../data/live-tv-channels.json', import.meta.url));
@@ -278,6 +353,7 @@ try {
   const first = channels.find(channel => channel.stream && channel.id === recent[0]) ?? channels.find(channel => channel.stream) ?? channels[0];
   if (!first) throw new Error('Channel list is empty');
   chooseChannel(first, false);
+  loadGuide();
 } catch {
   setState('catalogError');
 }
