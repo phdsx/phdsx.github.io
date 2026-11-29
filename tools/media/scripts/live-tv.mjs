@@ -1,4 +1,5 @@
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs';
+import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist } from './live-tv-playlists.mjs';
 
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
@@ -8,10 +9,17 @@ const saved = readSaved();
 const favorites = new Set(saved.favorites);
 let recent = saved.recent;
 let channels = [];
+let builtIn = [];
+let playlists = [];
+const transientPlaylists = new Set();
+let playlistBusy = false;
+let playlistStatus;
 let selected;
 let session;
 let filter = 'all';
 let state = 'loading';
+const pageSize = 80;
+let channelLimit = pageSize;
 const schedules = new Map();
 const guideRefreshMs = 15 * 60_000;
 let guideLoaded = false;
@@ -24,6 +32,10 @@ const playButton = get('play');
 const search = get('search');
 const list = get('channel-list');
 const filters = [...document.querySelectorAll('[data-tv-filter]')];
+const playlistControls = get('playlist-controls');
+const playlistItems = get('playlist-items');
+const playlistUrl = get('playlist-url');
+const playlistFile = get('playlist-file');
 const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
 
 function readSaved() {
@@ -112,7 +124,7 @@ function updateProgrammes() {
 }
 
 function loadGuide() {
-  if (guideRequest || !channels.length) return;
+  if (guideRequest || !builtIn.length) return;
   lastGuideRequest = Date.now();
   guideRequest = refreshLiveTvGuide(entries => {
     for (const [channel, programmes] of Object.entries(entries)) {
@@ -132,7 +144,7 @@ function renderChannels() {
   const visible = channels.filter(channel => {
     if (filter === 'favorites' && !favorites.has(channel.id)) return false;
     if (filter === 'recent' && !recent.includes(channel.id)) return false;
-    if ((filter === 'national' || filter === 'regional') && filter !== channel.group) return false;
+    if (['national', 'regional', 'custom'].includes(filter) && filter !== channel.group) return false;
     const labels = [channel.id, channel.badge, ...channel.name, ...channel.source, t(channel.group)].join(' ').normalize('NFKC').toLowerCase();
     return words.every(word => labels.includes(word));
   });
@@ -140,7 +152,7 @@ function renderChannels() {
 
   const now = Date.now();
   const timeFormat = guideClock();
-  const rows = visible.map(channel => {
+  const rows = visible.slice(0, channelLimit).map(channel => {
     const row = makeElement('li', 'tv-channel-row', '');
     const current = channel === selected;
     row.toggleAttribute('data-active', current);
@@ -154,10 +166,12 @@ function renderChannels() {
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
     copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', channel.stream ? bilingual(channel.source) : t('officialOnly')));
-    const programmes = makeElement('span', 'tv-programmes', '');
-    programmes.dataset.programmes = channel.id;
-    renderProgrammes(programmes, now, timeFormat);
-    copy.append(programmes);
+    if (channel.group !== 'custom') {
+      const programmes = makeElement('span', 'tv-programmes', '');
+      programmes.dataset.programmes = channel.id;
+      renderProgrammes(programmes, now, timeFormat);
+      copy.append(programmes);
+    }
     select.append(badge, copy);
     select.addEventListener('click', event => {
       chooseChannel(channel);
@@ -174,8 +188,10 @@ function renderChannels() {
   });
   const empty = get('empty');
   get('count').textContent = channels.length ? t('channelCount', { count: visible.length }) : '';
-  empty.hidden = rows.length > 0 || !channels.length;
-  empty.textContent = t(!words.length && filter === 'favorites' ? 'noFavorites' : !words.length && filter === 'recent' ? 'noRecent' : 'noMatches');
+  empty.hidden = rows.length > 0 || (!channels.length && filter !== 'custom');
+  const emptyMessages = { favorites: 'noFavorites', recent: 'noRecent', custom: 'noCustomChannels' };
+  empty.textContent = t((!words.length && emptyMessages[filter]) || 'noMatches');
+  get('more').hidden = rows.length >= visible.length;
   list.replaceChildren(...rows);
   if (focusKey) {
     const target = [...list.querySelectorAll('button')].find(button => button.dataset.focusKey === focusKey);
@@ -184,19 +200,27 @@ function renderChannels() {
 }
 
 function renderSelection() {
-  if (!selected) return;
-  const { official, stream } = selected;
   const badge = get('current-badge');
   const title = get('channel-name');
+  const source = get('channel-source');
+  if (!selected) {
+    title.textContent = t('player');
+    badge.hidden = true;
+    source.hidden = true;
+    get('player-actions').hidden = true;
+    return;
+  }
+  const { official, stream } = selected;
   title.removeAttribute('data-i18n');
   title.textContent = bilingual(selected.name);
-  const source = get('channel-source');
   source.textContent = stream ? bilingual(selected.source) : t('officialOnly');
   source.hidden = false;
   badge.hidden = false;
   setBadge(badge, selected);
-  get('official').href = official;
-  get('stage-link').href = official;
+  for (const link of [get('official'), get('stage-link')]) {
+    if (official) link.href = official;
+    else link.removeAttribute('href');
+  }
   get('player-actions').hidden = false;
   const favorite = get('current-favorite');
   const active = favoriteAttributes(favorite, selected);
@@ -210,7 +234,7 @@ function setState(next) {
   stage.dataset.state = next;
   const copy = {
     loading: 'loadingChannels', catalogError: 'catalogError', connecting: 'connecting', playing: 'playing',
-    buffering: 'buffering', official: 'officialMessage', failed: 'playbackError', unsupported: 'unsupported',
+    buffering: 'buffering', official: 'officialMessage', failed: selected?.official ? 'playbackError' : 'customPlaybackError', unsupported: 'unsupported',
   }[next];
   const text = copy ? t(copy, { channel: selected && bilingual(selected.name) }) : '';
   const detail = get('stage-detail');
@@ -218,10 +242,11 @@ function setState(next) {
   detail.textContent = text;
   detail.hidden = !text;
   get('status').textContent = text;
-  get('stage-message').hidden = next === 'playing' || next === 'buffering';
-  const showOfficialInStage = ['official', 'failed', 'unsupported'].includes(next);
+  get('stage-message').hidden = ['playing', 'buffering', 'ended'].includes(next);
+  const hasOfficial = Boolean(selected?.official);
+  const showOfficialInStage = hasOfficial && ['official', 'failed', 'unsupported'].includes(next);
   get('stage-link').hidden = !showOfficialInStage;
-  get('official').hidden = showOfficialInStage;
+  get('official').hidden = !hasOfficial || showOfficialInStage;
   playButton.hidden = !['ready', 'failed', 'tap'].includes(next);
   get('play-label').textContent = t(next === 'failed' ? 'retry' : 'watch');
 }
@@ -244,7 +269,7 @@ function playSelected() {
   const channel = selected;
   const video = document.createElement('video');
   const Hls = window.Hls;
-  const native = video.canPlayType('application/vnd.apple.mpegurl');
+  const native = channel.media === 'file' || video.canPlayType('application/vnd.apple.mpegurl');
   if (!native && !Hls?.isSupported()) {
     setState('unsupported');
     return;
@@ -270,7 +295,12 @@ function playSelected() {
   setState('connecting');
   armTimeout(18000);
   video.addEventListener('error', fail, options);
-  video.addEventListener('ended', fail, options);
+  video.addEventListener('ended', () => {
+    if (channel.group === 'custom') {
+      clearTimeout(current.timeout);
+      setState('ended');
+    } else fail();
+  }, options);
   video.addEventListener('playing', () => {
     clearTimeout(current.timeout);
     setState('playing');
@@ -321,17 +351,175 @@ function chooseChannel(channel, play = true) {
   else setState(channel.stream ? 'ready' : 'official');
 }
 
+function selectFilter(next) {
+  filter = next;
+  channelLimit = pageSize;
+  filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tvFilter === filter)));
+  renderChannels();
+  list.scrollTop = 0;
+}
+
+function rebuildChannelIndex() {
+  playlists.sort((first, second) => second.importedAt - first.importedAt);
+  channels = builtIn.concat(playlists.flatMap(playlist => playlist.channels.map(channel => ({
+    id: channel.id,
+    name: [channel.name, channel.name],
+    group: 'custom',
+    badge: Array.from(channel.name).slice(0, 2).join(''),
+    source: Array(2).fill(channel.group ? `${playlist.name} · ${channel.group}` : playlist.name),
+    stream: channel.stream,
+    media: channel.media,
+  }))));
+  const refreshed = selected && channels.find(channel => channel.id === selected.id);
+  if (refreshed) {
+    selected = refreshed;
+    renderSelection();
+  } else if (selected) {
+    if (channels.length) chooseChannel(channels[0], false);
+    else {
+      stop();
+      selected = undefined;
+      renderSelection();
+      setState('catalogError');
+    }
+  }
+}
+
+function renderPlaylistStatus() {
+  const node = get('playlist-status');
+  if (!playlistStatus) return;
+  const { key, values, error } = playlistStatus;
+  const text = [t(key, values)];
+  if (values?.skipped) text.push(t('playlistSkipped', { count: values.skipped }));
+  if (values?.transient) text.push(t('playlistSession'));
+  node.textContent = text.join(' ');
+  node.hidden = false;
+  node.toggleAttribute('data-error', error);
+}
+
+function showPlaylistStatus(key, values, error = false) {
+  playlistStatus = { key, values, error };
+  renderPlaylistStatus();
+}
+
+function setPlaylistBusy(busy) {
+  playlistBusy = busy;
+  playlistControls.disabled = busy;
+  playlistItems.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+}
+
+function renderPlaylists() {
+  const rows = playlists.map(playlist => {
+    const row = document.createElement('li');
+    const title = makeElement('span', '', playlist.name);
+    title.title = playlist.name;
+    const info = document.createElement('div');
+    info.append(title, makeElement('small', '', t('channelCount', { count: playlist.channels.length })));
+    const remove = makeElement('button', '', t('playlistRemove'));
+    remove.type = 'button';
+    remove.disabled = playlistBusy;
+    remove.setAttribute('aria-label', t('playlistRemoveNamed', { name: playlist.name }));
+    remove.addEventListener('click', async () => {
+      await deletePlaylist(playlist);
+      playlistUrl.focus();
+    });
+    row.append(info, remove);
+    return row;
+  });
+  playlistItems.replaceChildren(...rows);
+  get('playlist-manager').hidden = !rows.length;
+}
+
+const importErrors = new Set(['playlistInvalidLink', 'playlistFetchFailed', 'playlistNoChannels', 'playlistHlsFile']);
+
+async function addPlaylist(load) {
+  if (playlistBusy) return false;
+  setPlaylistBusy(true);
+  showPlaylistStatus('playlistLoading');
+  try {
+    const { playlist, skipped } = await load();
+    const previous = playlists.find(item => item.id === playlist.id);
+    try {
+      await saveM3uPlaylist(playlist);
+      transientPlaylists.delete(playlist.id);
+    } catch {
+      if (previous && !transientPlaylists.has(playlist.id)) {
+        showPlaylistStatus('playlistSaveFailed', undefined, true);
+        return false;
+      }
+      transientPlaylists.add(playlist.id);
+    }
+    playlists = playlists.filter(item => item.id !== playlist.id).concat(playlist);
+    rebuildChannelIndex();
+    renderPlaylists();
+    search.value = '';
+    selectFilter('custom');
+    if (!selected) chooseChannel(channels[0], false);
+    showPlaylistStatus('playlistImported', { count: playlist.channels.length, skipped, transient: transientPlaylists.has(playlist.id) });
+    return true;
+  } catch (error) {
+    showPlaylistStatus(importErrors.has(error?.message) ? error.message : 'playlistReadFailed', undefined, true);
+    return false;
+  } finally {
+    setPlaylistBusy(false);
+  }
+}
+
+async function deletePlaylist(playlist) {
+  if (playlistBusy) return;
+  setPlaylistBusy(true);
+  try {
+    if (!transientPlaylists.has(playlist.id)) await removeM3uPlaylist(playlist.id);
+    transientPlaylists.delete(playlist.id);
+    playlists = playlists.filter(item => item.id !== playlist.id);
+    const removed = new Set(playlist.channels.map(channel => channel.id));
+    for (const id of removed) favorites.delete(id);
+    recent = recent.filter(id => !removed.has(id));
+    save();
+    rebuildChannelIndex();
+    renderChannels();
+    renderPlaylists();
+    showPlaylistStatus('playlistRemoved', { name: playlist.name });
+  } catch {
+    showPlaylistStatus('playlistRemoveFailed', undefined, true);
+  } finally {
+    setPlaylistBusy(false);
+  }
+}
+
+get('playlist-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const imported = await addPlaylist(() => importM3uLink(playlistUrl.value.trim()));
+  if (imported) {
+    playlistUrl.value = '';
+    filters.find(button => button.dataset.tvFilter === 'custom').focus();
+  } else playlistUrl.focus();
+});
+
+playlistFile.addEventListener('change', async () => {
+  const file = playlistFile.files[0];
+  if (!file) return;
+  const imported = await addPlaylist(() => importM3uFile(file));
+  playlistFile.value = '';
+  if (imported) filters.find(button => button.dataset.tvFilter === 'custom').focus();
+  else playlistFile.focus();
+});
+
 playButton.addEventListener('click', playSelected);
 get('current-favorite').addEventListener('click', () => toggleFavorite(selected));
-search.addEventListener('input', renderChannels);
-filters.forEach(button => button.addEventListener('click', () => {
-  filter = button.dataset.tvFilter;
-  filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+search.addEventListener('input', () => selectFilter(filter));
+filters.forEach(button => button.addEventListener('click', () => selectFilter(button.dataset.tvFilter)));
+get('more').addEventListener('click', () => {
+  const index = channelLimit;
+  channelLimit += pageSize;
   renderChannels();
-}));
+  list.querySelectorAll('.tv-channel-button')[index]?.focus();
+});
 i18n.onChange(() => {
   renderSelection();
   renderChannels();
+  renderPlaylists();
+  renderPlaylistStatus();
   setState(state);
 });
 window.addEventListener('pagehide', () => {
@@ -346,14 +534,22 @@ function followGuideClock() {
 setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
 
-try {
+async function loadBuiltIn() {
   const response = await fetch(new URL('../data/live-tv-channels.json', import.meta.url));
   if (!response.ok) throw new Error('Channel list request failed');
-  channels = await response.json();
-  const first = channels.find(channel => channel.stream && channel.id === recent[0]) ?? channels.find(channel => channel.stream) ?? channels[0];
-  if (!first) throw new Error('Channel list is empty');
+  const catalog = await response.json();
+  if (!Array.isArray(catalog)) throw new Error('Invalid channel list');
+  return catalog;
+}
+
+const [catalog, custom] = await Promise.allSettled([loadBuiltIn(), savedM3uPlaylists()]);
+builtIn = catalog.status === 'fulfilled' ? catalog.value : [];
+playlists = custom.status === 'fulfilled' ? custom.value : [];
+rebuildChannelIndex();
+renderPlaylists();
+playlistControls.disabled = false;
+const first = channels.find(channel => channel.stream && channel.id === recent[0]) ?? channels.find(channel => channel.stream) ?? channels[0];
+if (first) {
   chooseChannel(first, false);
   loadGuide();
-} catch {
-  setState('catalogError');
-}
+} else setState('catalogError');

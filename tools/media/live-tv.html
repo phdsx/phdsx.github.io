@@ -7,10 +7,10 @@
   <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
   <title>电视直播 - PHDSX</title>
   <link rel="stylesheet" href="../../assets/toolbox.css?v=20261119searchnav">
-  <link rel="stylesheet" href="styles/live-tv.css?v=20261129epg">
-  <script defer src="../../assets/i18n.js?v=20261129epg"></script>
+  <link rel="stylesheet" href="styles/live-tv.css?v=20261129m3u">
+  <script defer src="../../assets/i18n.js?v=20261129m3u"></script>
   <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
-  <script type="module" src="scripts/live-tv.mjs?v=20261129epg"></script>
+  <script type="module" src="scripts/live-tv.mjs?v=20261129m3u"></script>
 </head>
 <body class="live-tv-page">
   <a class="skip-link" href="#main" data-i18n="common.skip">跳到主要内容</a>
@@ -77,12 +77,36 @@
             <button type="button" data-tv-filter="all" aria-pressed="true" data-i18n="liveTV.all">全部</button>
             <button type="button" data-tv-filter="national" aria-pressed="false" data-i18n="liveTV.national">央视与总台</button>
             <button type="button" data-tv-filter="regional" aria-pressed="false" data-i18n="liveTV.regional">地方台</button>
+            <button type="button" data-tv-filter="custom" aria-pressed="false" data-i18n="liveTV.custom">自定义</button>
             <button type="button" data-tv-filter="favorites" aria-pressed="false" data-i18n="liveTV.favorites">收藏</button>
             <button type="button" data-tv-filter="recent" aria-pressed="false" data-i18n="liveTV.recent">最近</button>
           </div>
+          <details class="tv-import" id="tv-import">
+            <summary data-i18n="liveTV.playlistImport">导入 M3U</summary>
+            <div class="tv-import-body">
+              <form id="tv-playlist-form" novalidate>
+                <fieldset id="tv-playlist-controls" disabled>
+                  <label for="tv-playlist-url" data-i18n="liveTV.playlistLink">播放列表链接</label>
+                  <div class="tv-import-link">
+                    <input id="tv-playlist-url" name="playlist" type="url" inputmode="url" placeholder="https://…/channels.m3u" autocomplete="off" spellcheck="false" aria-describedby="tv-playlist-help">
+                    <button type="submit" data-i18n="liveTV.playlistLoadLink">导入链接</button>
+                  </div>
+                  <input class="sr-only" id="tv-playlist-file" type="file" accept=".m3u,.m3u8,application/x-mpegurl,application/vnd.apple.mpegurl" aria-describedby="tv-playlist-help">
+                  <label for="tv-playlist-file" class="tv-file-picker" data-i18n="liveTV.playlistFile">导入本地文件</label>
+                </fieldset>
+              </form>
+              <p id="tv-playlist-help" class="tv-import-hint" data-i18n="liveTV.playlistHelp">支持 .m3u 和 .m3u8。已导入的列表保存在当前浏览器。</p>
+              <p id="tv-playlist-status" role="status" aria-atomic="true" hidden></p>
+              <section class="tv-saved-lists" id="tv-playlist-manager" aria-labelledby="tv-playlist-title" hidden>
+                <h3 id="tv-playlist-title" data-i18n="liveTV.playlistSaved">已导入的列表</h3>
+                <ul id="tv-playlist-items"></ul>
+              </section>
+            </div>
+          </details>
         </div>
         <ul class="tv-channel-list" id="tv-channel-list"></ul>
         <p class="tv-empty" id="tv-empty" hidden></p>
+        <button class="tv-more-channels" id="tv-more" type="button" data-i18n="liveTV.moreChannels" hidden>显示更多频道</button>
         <p class="tv-guide-note" data-i18n="liveTV.guideTimezone">节目时间为北京时间</p>
       </section>
     </div>
