@@ -9,6 +9,13 @@ window.PHDSX_TOOLS = [
   {
     "category": "media",
     "icon": "assets/icons/video-player.webp",
+    "label": "电视直播",
+    "description": "收看央视和地方台直播，搜索、收藏和切换频道。",
+    "href": "tools/media/live-tv.html"
+  },
+  {
+    "category": "media",
+    "icon": "assets/icons/video-player.webp",
     "label": "分享链接账号识别",
     "description": "解析抖音分享人 UID，查询昵称、抖音号与公开主页，区分分享人与作者。",
     "href": "tools/media/share-account.html"

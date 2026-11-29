@@ -46,6 +46,7 @@
     'space-cadet-pinball':['三维弹球','3D Pinball'],
     'shutter-count':['相机快门次数','Camera shutter count'],
     'share-account':['分享链接账号识别','Share link account inspector'],
+    'live-tv':['电视直播','Live TV'],
     'bilibili-downloader':['视频在线解析 · 多平台下载','Online video downloader'],
     'pokemon-map':['宝可梦视野地图','Pokémon Viewport Map'],
     'hole-city':['黑洞吞噬城市','Hole City'],

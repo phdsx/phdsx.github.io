@@ -1,5 +1,11 @@
 # 视频在线解析 · 多平台下载
 
+## 电视直播
+
+[电视直播页](live-tv.html)属于「媒体工具」。浏览器直接从直播提供方读取 HTTPS HLS，使用原生 HLS 或固定版本的 hls.js。频道配置与官网入口在 [`data/live-tv-channels.json`](data/live-tv-channels.json)，收藏和最近观看保存在浏览器。GitHub Pages 可直接发布该页面。本地使用 `node scripts/serve-site.mjs 8194` 预览。
+
+2026-11-29 使用 Edge 在 `https://phdsx.github.io` 来源下验证首发 7 路。每路在 45 秒测试窗口中出画，播放进度持续前进约 40–44 秒，并通过了页面内换台检查。CCTV-1 使用华声在线线路，CCTV-4 中文国际美洲版使用 WCETV 线路。两条浙江候选线路出现卡顿，CCTV-13 直链返回 403，CCTV-13 保留[央视网观看入口](https://tv.cctv.com/live/cctv13/)。
+
 入口：`tools/media/bilibili-downloader.html`，分类为在线工具 → 媒体工具，同时收录于站内搜索。
 
 现已接入 B站、抖音、小红书和 YouTube。本文主要记录 B站实现；新增三平台使用独立 yt-dlp / FFmpeg 服务，安装、部署、平台访问限制及实际验证情况见 [多平台服务说明](service/README.md)。入口路径保持兼容，自动按链接选择接口。

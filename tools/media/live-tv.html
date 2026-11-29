@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
+  <title>电视直播 - PHDSX</title>
+  <link rel="stylesheet" href="../../assets/toolbox.css?v=20261119searchnav">
+  <link rel="stylesheet" href="styles/live-tv.css">
+  <script defer src="../../assets/i18n.js?v=20261129livetv"></script>
+  <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
+  <script type="module" src="scripts/live-tv.mjs"></script>
+</head>
+<body class="live-tv-page">
+  <a class="skip-link" href="#main" data-i18n="common.skip">跳到主要内容</a>
+  <aside class="toolbox-sidebar" aria-label="边栏目录">
+    <a class="sidebar-brand" href="../../index.html" aria-label="返回首页" data-i18n-attr="aria-label:common.backHome"><img src="../../assets/ubuntu/icons/tools.svg" alt="" width="30" height="30"><span>工具箱</span></a>
+    <nav class="sidebar-nav" aria-label="栏目目录">
+      <a href="../../index.html"><img src="../../assets/ubuntu/icons/house-door-fill.svg" alt="" width="21" height="21"><span data-i18n="common.home">首页</span></a>
+      <a href="../../tools.html?category=media" aria-current="location"><img src="../../assets/ubuntu/icons/tools.svg" alt="" width="22" height="22"><span data-i18n="home.allTools">全部工具</span></a>
+      <a href="../../games.html"><img src="../../assets/ubuntu/icons/controller.svg" alt="" width="22" height="22"><span data-i18n="common.games">游戏</span></a>
+      <a href="../../ai-radar.html"><img src="../../assets/ubuntu/icons/bullseye.svg" alt="" width="22" height="22"><span data-i18n="common.radar">AI 雷达</span></a>
+    </nav>
+  </aside>
+  <header class="toolbox-header">
+    <div class="toolbox-container toolbox-header-inner">
+      <nav class="toolbox-breadcrumb tv-breadcrumb" aria-label="当前位置">
+        <a href="../../tools.html" data-i18n="home.allTools">全部工具</a><span aria-hidden="true">/</span>
+        <a href="../../tools.html?category=media" data-i18n="liveTV.media">媒体工具</a><span aria-hidden="true">/</span>
+        <span aria-current="page" data-i18n="liveTV.name">电视直播</span>
+      </nav>
+      <button type="button" class="toolbox-header-link tv-language" data-i18n-toggle>English</button>
+    </div>
+  </header>
+  <main class="toolbox-container tv-main" id="main" tabindex="-1">
+    <header class="tv-heading">
+      <h1 data-i18n="liveTV.name">电视直播</h1>
+      <p data-i18n="liveTV.intro">在浏览器里收看央视、卫视和地方台。</p>
+    </header>
+    <div class="tv-layout">
+      <section class="tv-player" aria-labelledby="tv-channel-name">
+        <div class="tv-stage" id="tv-stage" data-state="loading">
+          <div class="tv-video-slot" id="tv-video-slot"></div>
+          <div class="tv-stage-message" id="tv-stage-message">
+            <button type="button" class="tv-play" id="tv-play" hidden>
+              <span class="tv-play-icon" aria-hidden="true"></span><span id="tv-play-label">播放直播</span>
+            </button>
+            <p id="tv-stage-detail" data-i18n="liveTV.loadingChannels">正在加载频道…</p>
+            <a class="tv-stage-link" id="tv-stage-link" target="_blank" rel="noopener noreferrer" data-i18n="liveTV.official" hidden>去官网观看</a>
+          </div>
+        </div>
+        <div class="tv-player-details">
+          <div class="tv-channel-meta">
+            <span class="tv-monogram" id="tv-current-badge" aria-hidden="true" hidden></span>
+            <div>
+              <h2 id="tv-channel-name" data-i18n="liveTV.player">直播播放器</h2>
+              <p id="tv-channel-source" hidden></p>
+            </div>
+          </div>
+          <div class="tv-player-actions" id="tv-player-actions" hidden>
+            <button type="button" class="tv-current-favorite" id="tv-current-favorite" aria-pressed="false"><span aria-hidden="true">☆</span> <span id="tv-favorite-label">收藏</span></button>
+            <a id="tv-official" target="_blank" rel="noopener noreferrer"><span data-i18n="liveTV.official">去官网观看</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <p class="sr-only" id="tv-status" role="status" aria-atomic="true"></p>
+      </section>
+      <section class="tv-guide" aria-labelledby="tv-guide-title">
+        <div class="tv-guide-head">
+          <div class="tv-guide-heading"><h2 id="tv-guide-title" data-i18n="liveTV.guide">频道列表</h2><p id="tv-count"></p></div>
+          <div class="tv-searchbox">
+            <img src="../../assets/porcelain/icons/search.svg" alt="" width="17" height="17">
+            <label class="sr-only" for="tv-search" data-i18n="liveTV.search">搜索频道</label>
+            <input id="tv-search" type="search" placeholder="搜索频道" maxlength="100" autocomplete="off" data-i18n-attr="placeholder:liveTV.search">
+          </div>
+          <div class="tv-filters" role="group" aria-label="频道筛选" data-i18n-attr="aria-label:liveTV.filters">
+            <button type="button" data-tv-filter="all" aria-pressed="true" data-i18n="liveTV.all">全部</button>
+            <button type="button" data-tv-filter="national" aria-pressed="false" data-i18n="liveTV.national">央视与总台</button>
+            <button type="button" data-tv-filter="regional" aria-pressed="false" data-i18n="liveTV.regional">地方台</button>
+            <button type="button" data-tv-filter="favorites" aria-pressed="false" data-i18n="liveTV.favorites">收藏</button>
+            <button type="button" data-tv-filter="recent" aria-pressed="false" data-i18n="liveTV.recent">最近</button>
+          </div>
+        </div>
+        <ul class="tv-channel-list" id="tv-channel-list"></ul>
+        <p class="tv-empty" id="tv-empty" hidden></p>
+      </section>
+    </div>
+    <p class="tv-note" data-i18n="liveTV.note">直播由频道方提供。节目信号暂不可用时，可以使用官网入口。收藏和最近观看保存在当前浏览器。</p>
+    <noscript><p class="tv-note">请启用 JavaScript 播放直播，或前往<a href="https://tv.cctv.com/live/">央视网直播</a>。</p></noscript>
+  </main>
+  <footer class="toolbox-container toolbox-footer"><span>© 2026 PHDSX</span><a href="../../tools.html?category=media" data-i18n="liveTV.media">媒体工具</a></footer>
+</body>
+</html>

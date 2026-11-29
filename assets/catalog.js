@@ -6,6 +6,7 @@ window.PHDSX_SEARCH_INDEX = [
   { label: '超级玛丽', href: 'games/arcade/super-mario/index.html', type: '游戏', keywords: '动作 街机 超级玛丽 超级马里奥 超级马力欧 跳跃 闯关 水管 蘑菇 金币 Super Mario Bros platformer' },
   { label: '相机快门次数', href: 'tools/image/shutter-count.html', type: '工具', keywords: '图片 照片 相机 快门 次数 机械快门 计数 EXIF RAW 尼康 索尼 佳能 富士 宾得 理光 shutter count camera Nikon Sony Canon Fujifilm Pentax Ricoh NEF ARW CR3' },
   { label: '分享链接账号识别', href: 'tools/media/share-account.html', type: '工具', keywords: '媒体 抖音 分享人 账号 来源 用户 分享链接 短链接 跳转 昵称 抖音号 公开主页 UID activity_info social_share_user_id FindYou sec_uid douyin share account' },
+  { label: '电视直播', href: 'tools/media/live-tv.html', type: '工具', keywords: '媒体 在线电视 直播 CCTV 央视 CGTN 卫视 地方台 频道 HLS Live TV' },
   { label: '视频在线解析 · 多平台下载', href: 'tools/media/bilibili-downloader.html', type: '工具', keywords: '媒体 视频 在线解析 下载 B站 抖音 小红书 youtube shorts 哔哩哔哩 bilibili b23 BV AV MP4 高清 分辨率 清晰度 1080P 4K 分P douyin xiaohongshu video downloader' },
   { label: '平潭 · 海坛岛', href: 'tours/china/fujian/pingtan/index.html', type: '3D云游', keywords: '中国 福建 平潭 海坛岛 海岛 海岸 沙滩 北港 石厝 龙王头 小火车 长江澳 海上风机 镜沙 仙人井 石牌洋 猴研岛 象鼻湾 君山 将军山 南寨山 澳前 鸟瞰 飞行 Pingtan Haitan Island Fujian China' },
   { label: '香山', href: 'tours/china/beijing/xiangshan/index.html', type: '3D云游', keywords: '中国 北京 香山 公园 秋日山行 勤政殿 静翠湖 双清别墅 香炉峰 地形 鸟瞰 步行 Fragrant Hills Xiangshan Beijing' },
