@@ -99,6 +99,15 @@
     "stream": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8"
   },
   {
+    "id": "guangdong-tv",
+    "name": ["广东卫视", "Guangdong Satellite TV"],
+    "group": "regional",
+    "badge": "粤",
+    "source": ["WCETV 线路", "WCETV feed"],
+    "official": "https://www.gdtv.cn/tvChannelDetail/49",
+    "stream": "https://h5cul1yar48um3t.wcetv.com/hls/gdsatellite.m3u8"
+  },
+  {
     "id": "harbin-news",
     "name": ["哈尔滨新闻综合", "Harbin News & General"],
     "group": "regional",

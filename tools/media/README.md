@@ -33,6 +33,7 @@
 | CGTN 西班牙语、法语、阿拉伯语、俄语 | CGTN 逐日节目接口分别使用 `2`、`3`、`4`、`5` 并核对返回的频道号。[CGTN 直播](https://www.cgtn.com/tv) |
 | 哈尔滨新闻综合、哈尔滨生活 | HRB 蓝网分别使用 `channel_id=3` 和 `7`。[新闻综合频道](https://www.hrbtv.net/folder79/folder81/) · [生活频道](https://www.hrbtv.net/folder79/folder85/) |
 | 浙江卫视 | 央视网节目接口使用 `zhejiang` 并核对返回的频道名。[新蓝网直播](https://zmtv.cztv.com/cmsh5-share/prod/cztv-tvLive/index.html?pageId=101) |
+| 广东卫视 | 央视网节目接口使用 `guangdong`。直播采用 WCETV 线路，实测核对画面台标、频道名及当天和次日节目单。[广东广播电视台](https://www.gdtv.cn/tvChannelDetail/49) |
 
 入口：`tools/media/bilibili-downloader.html`，分类为在线工具 → 媒体工具，同时收录于站内搜索。
 

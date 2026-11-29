@@ -5,6 +5,7 @@ const cntvChannels = {
   'cctv-4-america': 'cctvamerica',
   'cctv-13': 'cctv13',
   'hebei-tv': 'hebei',
+  'guangdong-tv': 'guangdong',
 };
 const cgtnChannels = [
   ['cgtn-english', '1', '6'],

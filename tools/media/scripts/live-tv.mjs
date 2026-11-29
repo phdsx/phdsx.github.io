@@ -1,6 +1,6 @@
-import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261129bookings';
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261130priority';
 import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
-import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261129bookings';
+import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261130priority';
 import { createProgrammeReminders } from './live-tv-reminders.mjs?v=20261129bookings';
 import { createBookingsDialog } from './live-tv-bookings.mjs';
 
@@ -739,7 +739,7 @@ setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
 
 async function loadBuiltIn() {
-  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261129bookings', import.meta.url));
+  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261130priority', import.meta.url));
   if (!response.ok) throw new Error('Channel list request failed');
   const catalog = await response.json();
   if (!Array.isArray(catalog)) throw new Error('Invalid channel list');
