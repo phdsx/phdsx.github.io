@@ -190,6 +190,13 @@
 .tv-schedule button { min-height: 38px; padding: 5px 10px; white-space: nowrap; }
 .tv-schedule-dates { display: flex; flex: none; flex-wrap: wrap; gap: 7px; padding: 0 18px 11px; border-bottom: 1px solid var(--tv-border); }
 .tv-schedule-dates button[aria-pressed="true"] { font-weight: 700; }
+.tv-reminder-options { display: flex; flex-wrap: wrap; flex: none; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 6px 18px; color: var(--tv-muted); font-size: 12px; }
+.tv-reminder-status { padding: 0 18px 6px; color: var(--tv-blue); font-size: 12px; overflow-wrap: anywhere; }
+.tv-reminder-status:empty { padding: 0; }
+.tv-reminder-notice { display: flex; flex: none; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 0 10px 6px; padding: 9px 10px; border: 1px solid #c9d8ff; border-radius: 8px; background: var(--tv-blue-soft); font-size: 13px; }
+.tv-reminder-notice p { max-height: 7em; overflow: auto; overflow-wrap: anywhere; white-space: pre-line; }
+.tv-reminder-toast { position: fixed; inset: auto 12px 12px auto; z-index: 20; width: min(480px, calc(100% - 24px)); margin: 0; box-shadow: 0 6px 22px #0b142631; }
+.tv-reminder-toast button { border: 1px solid var(--tv-border); border-radius: 7px; background: #fff; color: var(--tv-blue); padding: 6px 8px; cursor: pointer; font: inherit; white-space: nowrap; }
 .tv-schedule-content { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 10px 12px; }
 .tv-schedule-content:focus-visible { outline-offset: -3px; }
 .tv-schedule-list { margin: 0; padding: 0; list-style: none; }
@@ -200,6 +207,8 @@
 .tv-schedule-row[aria-current="time"] .tv-schedule-programme { font-weight: 700; }
 .tv-schedule-programme { overflow-wrap: anywhere; }
 .tv-schedule-live { color: var(--tv-blue); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tv-schedule .tv-reminder-action { min-height: 34px; padding: 4px 6px; }
+.tv-reminder-action[data-reserved="true"] { border-color: #c9d8ff; background: var(--tv-blue-soft); font-weight: 700; }
 .tv-schedule-empty { padding: 20px 9px; color: var(--tv-muted); text-align: center; font-size: 14px; }
 
 @media (max-width: 875px) {

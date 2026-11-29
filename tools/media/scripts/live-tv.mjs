@@ -1,6 +1,7 @@
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261129schedule';
 import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
-import { createScheduleDialog } from './live-tv-schedule.mjs';
+import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261129reminders';
+import { createProgrammeReminders } from './live-tv-reminders.mjs';
 
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
@@ -41,11 +42,27 @@ const playlistFile = get('playlist-file');
 const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
 const guideUrls = playlist => playlist.manualGuideUrls?.length ? playlist.manualGuideUrls : playlist.guideUrls ?? [];
 const noProgrammes = [];
+const reminderNotices = [...document.querySelectorAll('[data-tv-reminder-notice]')];
+const reminders = createProgrammeReminders(notices => {
+  const text = notices.map(reminderText).join('\n');
+  for (const notice of reminderNotices) {
+    const messages = notice.querySelector('[data-tv-reminder-messages]');
+    notice.hidden = !text;
+    if (messages.textContent !== text) messages.textContent = text;
+  }
+  scheduleDialog.update();
+}, entry => ({ title: t('reminderNotificationTitle'), body: reminderText(entry) }));
 const scheduleDialog = createScheduleDialog(get('schedule'), id => {
   const channel = channels.find(item => item.id === id);
   if (!channel) return undefined;
   return { name: bilingual(channel.name), ...programmeSource(id, channel.playlistId, channel.tvgId) };
-}, t, () => i18n.getLocale());
+}, t, () => i18n.getLocale(), reminders);
+
+function reminderText(entry) {
+  const channel = channels.find(item => item.id === entry.channel);
+  return t('reminderUpcoming', { channel: channel ? bilingual(channel.name) : entry.name, programme: entry.title,
+    time: guideClock().format(entry.start) });
+}
 
 function readSaved() {
   try {
@@ -618,6 +635,7 @@ async function deletePlaylist(playlist) {
     playlistGuides.delete(playlist.id);
     playlists = playlists.filter(item => item.id !== playlist.id);
     const removed = new Set(playlist.channels.map(channel => channel.id));
+    await reminders.forgetChannels(removed);
     for (const id of removed) favorites.delete(id);
     recent = recent.filter(id => !removed.has(id));
     save();
@@ -677,6 +695,13 @@ playButton.addEventListener('click', playSelected);
 get('current-favorite').addEventListener('click', () => toggleFavorite(selected));
 search.addEventListener('input', () => selectFilter(filter));
 filters.forEach(button => button.addEventListener('click', () => selectFilter(button.dataset.tvFilter)));
+for (const notice of reminderNotices) {
+  notice.querySelector('[data-tv-reminder-dismiss]').addEventListener('click', () => {
+    notice.closest('dialog')?.querySelector('.tv-schedule-content').focus();
+    reminders.dismiss();
+  });
+}
+reminders.start();
 get('more').addEventListener('click', () => {
   const index = channelLimit;
   channelLimit += pageSize;
@@ -689,6 +714,7 @@ i18n.onChange(() => {
   renderPlaylists();
   renderPlaylistStatus();
   playlists.forEach(playlist => loadPlaylistGuide(playlist, true));
+  reminders.refresh();
   setState(state);
 });
 window.addEventListener('pagehide', () => {
