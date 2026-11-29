@@ -98,6 +98,10 @@ export function createProgrammeReminders(onChange, notificationText) {
     },
     refresh,
     has: key => entries.has(key),
+    upcoming() {
+      const now = Date.now();
+      return [...entries.values()].filter(entry => entry.start > now).sort((a, b) => a.start - b.start);
+    },
     set(channel, name, programme, reserve) {
       return refresh((saved, now) => {
         if (programme.start <= now) return 'reminderStarted';

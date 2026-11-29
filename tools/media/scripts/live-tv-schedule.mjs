@@ -1,5 +1,5 @@
-import { beijingDate, programmesForDay, programSlots } from './live-tv-guide.mjs?v=20261129schedule';
-import { notificationPermission, reminderKey } from './live-tv-reminders.mjs';
+import { beijingDate, programmesForDay, programSlots } from './live-tv-guide.mjs?v=20261129bookings';
+import { notificationPermission, reminderKey } from './live-tv-reminders.mjs?v=20261129bookings';
 
 const dayMs = 86_400_000;
 const timeZone = 'Asia/Shanghai';

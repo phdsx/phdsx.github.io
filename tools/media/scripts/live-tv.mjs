@@ -1,7 +1,8 @@
-import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261129schedule';
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261129bookings';
 import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
-import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261129reminders';
-import { createProgrammeReminders } from './live-tv-reminders.mjs';
+import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261129bookings';
+import { createProgrammeReminders } from './live-tv-reminders.mjs?v=20261129bookings';
+import { createBookingsDialog } from './live-tv-bookings.mjs';
 
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
@@ -51,16 +52,23 @@ const reminders = createProgrammeReminders(notices => {
     if (messages.textContent !== text) messages.textContent = text;
   }
   scheduleDialog.update();
+  bookingsDialog.update();
 }, entry => ({ title: t('reminderNotificationTitle'), body: reminderText(entry) }));
 const scheduleDialog = createScheduleDialog(get('schedule'), id => {
   const channel = channels.find(item => item.id === id);
   if (!channel) return undefined;
   return { name: bilingual(channel.name), ...programmeSource(id, channel.playlistId, channel.tvgId) };
 }, t, () => i18n.getLocale(), reminders);
+const bookingsDialog = createBookingsDialog(get('bookings'), get('bookings-open'), get('bookings-count'), reminders,
+  reminderChannelName, t, () => i18n.getLocale());
+
+function reminderChannelName(entry) {
+  const channel = channels.find(item => item.id === entry.channel);
+  return channel ? bilingual(channel.name) : entry.name;
+}
 
 function reminderText(entry) {
-  const channel = channels.find(item => item.id === entry.channel);
-  return t('reminderUpcoming', { channel: channel ? bilingual(channel.name) : entry.name, programme: entry.title,
+  return t('reminderUpcoming', { channel: reminderChannelName(entry), programme: entry.title,
     time: guideClock().format(entry.start) });
 }
 
@@ -731,7 +739,7 @@ setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
 
 async function loadBuiltIn() {
-  const response = await fetch(new URL('../data/live-tv-channels.json', import.meta.url));
+  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261129bookings', import.meta.url));
   if (!response.ok) throw new Error('Channel list request failed');
   const catalog = await response.json();
   if (!Array.isArray(catalog)) throw new Error('Invalid channel list');

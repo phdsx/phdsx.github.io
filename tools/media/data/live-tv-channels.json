@@ -36,6 +36,42 @@
     "stream": "https://english-livebkali.cgtn.com/live/doccgtn.m3u8"
   },
   {
+    "id": "cgtn-spanish",
+    "name": ["CGTN 西班牙语", "CGTN Español"],
+    "group": "national",
+    "badge": "ES",
+    "source": ["中国国际电视台", "China Global Television Network"],
+    "official": "https://www.cgtn.com/tv",
+    "stream": "https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd/playlist.m3u8"
+  },
+  {
+    "id": "cgtn-french",
+    "name": ["CGTN 法语", "CGTN Français"],
+    "group": "national",
+    "badge": "FR",
+    "source": ["中国国际电视台", "China Global Television Network"],
+    "official": "https://www.cgtn.com/tv",
+    "stream": "https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8"
+  },
+  {
+    "id": "cgtn-arabic",
+    "name": ["CGTN 阿拉伯语", "CGTN العربية"],
+    "group": "national",
+    "badge": "AR",
+    "source": ["中国国际电视台", "China Global Television Network"],
+    "official": "https://www.cgtn.com/tv",
+    "stream": "https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LSTefTAS9zc9mpU08y3np9TH220802cd/playlist.m3u8"
+  },
+  {
+    "id": "cgtn-russian",
+    "name": ["CGTN 俄语", "CGTN Русский"],
+    "group": "national",
+    "badge": "RU",
+    "source": ["中国国际电视台", "China Global Television Network"],
+    "official": "https://www.cgtn.com/tv",
+    "stream": "https://russian-liveali.cgtn.com/hls/LSvexABhNipibK5KRuUkvHZ7220802LSTeze9o8tdFXMHsb1VosgoT220802cd/playlist.m3u8"
+  },
+  {
     "id": "hebei-tv",
     "name": ["河北卫视", "Hebei Satellite TV"],
     "group": "regional",
@@ -52,6 +88,33 @@
     "source": ["东莞广播电视台", "Dongguan Radio and Television"],
     "official": "https://dgrtv.sun0769.com/online/279.html",
     "stream": "https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8"
+  },
+  {
+    "id": "zhejiang-tv",
+    "name": ["浙江卫视", "Zhejiang Satellite TV"],
+    "group": "regional",
+    "badge": "浙",
+    "source": ["浙江广播电视集团", "Zhejiang Radio and Television Group"],
+    "official": "https://zmtv.cztv.com/cmsh5-share/prod/cztv-tvLive/index.html?pageId=101",
+    "stream": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8"
+  },
+  {
+    "id": "harbin-news",
+    "name": ["哈尔滨新闻综合", "Harbin News & General"],
+    "group": "regional",
+    "badge": "哈",
+    "source": ["哈尔滨广播电视台", "Harbin Radio and Television"],
+    "official": "https://www.hrbtv.net/folder79/folder81/",
+    "stream": "https://stream.hrbtv.net/xwzh/playlist.m3u8"
+  },
+  {
+    "id": "harbin-life",
+    "name": ["哈尔滨生活", "Harbin Lifestyle"],
+    "group": "regional",
+    "badge": "哈",
+    "source": ["哈尔滨广播电视台", "Harbin Radio and Television"],
+    "official": "https://www.hrbtv.net/folder79/folder85/",
+    "stream": "https://stream.hrbtv.net/shpd/playlist.m3u8"
   },
   {
     "id": "harbin-movies",

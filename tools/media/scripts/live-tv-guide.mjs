@@ -6,6 +6,19 @@ const cntvChannels = {
   'cctv-13': 'cctv13',
   'hebei-tv': 'hebei',
 };
+const cgtnChannels = [
+  ['cgtn-english', '1', '6'],
+  ['cgtn-documentary', '12', '7'],
+  ['cgtn-spanish', '2', '2'],
+  ['cgtn-french', '3', '3'],
+  ['cgtn-arabic', '4', '4'],
+  ['cgtn-russian', '5', '5'],
+];
+const harbinChannels = [
+  ['harbin-movies', '5'],
+  ['harbin-news', '3'],
+  ['harbin-life', '7'],
+];
 
 export function beijingDate(time) {
   return new Date(time + beijingOffset).toISOString().slice(0, 10);
@@ -95,6 +108,17 @@ async function loadCgtn(now, id, queryChannel, responseChannel) {
   return { [id]: normalizePrograms(programmes) };
 }
 
+async function loadZhejiang(now) {
+  const programmes = await availableDays(now, async date => {
+    const url = new URL('https://api.cntv.cn/epg/epginfo');
+    url.search = new URLSearchParams({ c: 'zhejiang', serviceId: 'tvcctv', d: date.replaceAll('-', '') });
+    const { zhejiang } = await request(url);
+    if (zhejiang?.channelName !== '浙江卫视' || !Array.isArray(zhejiang.program)) return [];
+    return zhejiang.program.map(row => ({ title: row.t, start: Number(row.st) * 1000, end: Number(row.et) * 1000 }));
+  });
+  return { 'zhejiang-tv': normalizePrograms(programmes) };
+}
+
 async function loadDongguan(now) {
   const programs = await availableDays(now, async date => {
     const url = new URL('https://z.sun0769.com/api/zdg/tv/list');
@@ -106,29 +130,29 @@ async function loadDongguan(now) {
   return { 'dongguan-news': normalizePrograms(programs, true) };
 }
 
-async function loadHarbin(now) {
+async function loadHarbin(now, id, channelId) {
   const programs = await availableDays(now, async date => {
     const url = new URL('https://www.hrbtv.net/m2o/program_switch.php');
-    url.search = new URLSearchParams({ channel_id: '5', play_time: Math.floor(now / 1000), dates: date, shownums: '7' });
+    url.search = new URLSearchParams({ channel_id: channelId, play_time: Math.floor(now / 1000), dates: date, shownums: '7' });
     const template = document.createElement('template');
     template.innerHTML = await request(url, 'text');
     const schedule = template.content.querySelector('#liveSchedule');
-    if (schedule?.querySelector('#dates')?.value !== date || schedule.querySelector('#channel_id')?.value !== '5') return [];
+    if (schedule?.querySelector('#dates')?.value !== date || schedule.querySelector('#channel_id')?.value !== channelId) return [];
     return [...schedule.querySelectorAll('li')].map(row => {
       const clock = row.querySelector('.time')?.textContent.trim();
       const title = [...row.childNodes].filter(node => node.nodeType === 3).map(node => node.textContent).join('');
       return { title, start: fromClock(date, clock) };
     });
   });
-  return { 'harbin-movies': normalizePrograms(programs, true) };
+  return { [id]: normalizePrograms(programs, true) };
 }
 
 export function refreshLiveTvGuide(publish, now = Date.now()) {
   return Promise.allSettled([
     loadCntv(now),
-    loadCgtn(now, 'cgtn-english', '1', '6'),
-    loadCgtn(now, 'cgtn-documentary', '12', '7'),
+    loadZhejiang(now),
+    ...cgtnChannels.map(([id, query, channel]) => loadCgtn(now, id, query, channel)),
     loadDongguan(now),
-    loadHarbin(now),
+    ...harbinChannels.map(([id, channel]) => loadHarbin(now, id, channel)),
   ].map(pending => pending.then(publish)));
 }

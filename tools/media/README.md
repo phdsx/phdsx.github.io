@@ -22,12 +22,17 @@
 
 还未开播的节目可以在节目单内预约或取消。预约保存在当前浏览器，刷新后恢复。电视直播页打开时，节目开播前 5 分钟会出现页内提醒，5 分钟内预约会立即提醒。支持桌面通知的浏览器可以在节目单里授权通知。到开播时间后预约自动清除。
 
+电视直播页顶部的「我的预约」汇总内置频道和自定义频道的预约，按北京时间的开播顺序展示，可直接取消。
+
 | 频道 | 核对依据 |
 | --- | --- |
 | CCTV-1、CCTV-4 中文国际美洲版、CCTV-13、河北卫视 | 央视节目单分别使用 `cctv1`、`cctvamerica`、`cctv13` 和 `hebei`，响应返回独立频道记录。[央视节目单](https://tv.cctv.com/epg/) · [CCTV-4 美洲版](https://tv.cctv.com/live/cctvamerica/) · [河北卫视](https://www.hebrts.cn/19/19js/st/ds/hbws/index.shtml) |
 | CGTN 英语、CGTN 纪录 | CGTN 官网请求频道号 `1` 和 `12`，节目记录分别使用 `6` 和 `7`。[CGTN 直播](https://www.cgtn.com/tv) · [CGTN 纪录](https://www.cgtn.com/channel/documentary.html) |
 | 东莞新闻综合 | 东莞阳光网 `cateId=1` 的逐日节目接口，与页面上的新闻综合频道对应。[东莞新闻综合](https://dgrtv.sun0769.com/online/279.html) |
 | 哈尔滨影视 | HRB 蓝网 `channel_id=5` 的逐日节目接口，同时核对响应中的日期和频道号。[哈尔滨影视频道](https://www.hrbtv.net/folder79/folder87/) |
+| CGTN 西班牙语、法语、阿拉伯语、俄语 | CGTN 逐日节目接口分别使用 `2`、`3`、`4`、`5` 并核对返回的频道号。[CGTN 直播](https://www.cgtn.com/tv) |
+| 哈尔滨新闻综合、哈尔滨生活 | HRB 蓝网分别使用 `channel_id=3` 和 `7`。[新闻综合频道](https://www.hrbtv.net/folder79/folder81/) · [生活频道](https://www.hrbtv.net/folder79/folder85/) |
+| 浙江卫视 | 央视网节目接口使用 `zhejiang` 并核对返回的频道名。[新蓝网直播](https://zmtv.cztv.com/cmsh5-share/prod/cztv-tvLive/index.html?pageId=101) |
 
 入口：`tools/media/bilibili-downloader.html`，分类为在线工具 → 媒体工具，同时收录于站内搜索。
 

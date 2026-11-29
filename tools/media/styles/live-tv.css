@@ -13,9 +13,12 @@
 .tv-breadcrumb [aria-current] { color: var(--tv-ink); font-weight: 650; }
 .tv-language { min-height: 34px; border: 1px solid var(--tv-border); cursor: pointer; }
 .tv-main { padding: 13px 0 26px; color: var(--tv-ink); }
-.tv-heading { margin-bottom: 26px; }
+.tv-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
 .tv-heading h1 { font-size: clamp(29px, 4.4vw, 43px); font-weight: 750; letter-spacing: -.035em; line-height: 1.24; }
 .tv-heading p { margin-top: 7px; color: var(--tv-muted); font-size: 15px; }
+.tv-bookings-open { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 42px; padding: 7px 12px; border: 1px solid #c9d8ff; border-radius: 8px; background: var(--tv-blue-soft); color: var(--tv-blue); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
+.tv-bookings-open:hover { background: #e2ebff; }
+#tv-bookings-count { padding: 1px 6px; border-radius: 999px; background: #fff; font-size: 11px; }
 
 .tv-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(290px, 31%, 360px); align-items: start; gap: 20px; }
 .tv-player, .tv-guide { min-width: 0; background: #fff; border: 1px solid var(--tv-border); border-radius: 16px; box-shadow: 0 8px 26px #23385508; }
@@ -206,6 +209,7 @@
 .tv-schedule-row[aria-current="time"] { background: var(--tv-blue-soft); box-shadow: inset 3px 0 var(--tv-blue); }
 .tv-schedule-row[aria-current="time"] .tv-schedule-programme { font-weight: 700; }
 .tv-schedule-programme { overflow-wrap: anywhere; }
+.tv-bookings-channel { display: block; margin-top: 3px; color: var(--tv-muted); font-size: 12px; overflow-wrap: anywhere; }
 .tv-schedule-live { color: var(--tv-blue); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .tv-schedule .tv-reminder-action { min-height: 34px; padding: 4px 6px; }
 .tv-reminder-action[data-reserved="true"] { border-color: #c9d8ff; background: var(--tv-blue-soft); font-weight: 700; }
