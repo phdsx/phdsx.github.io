@@ -1,12 +1,25 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { beijingDate, programSlots } from '../scripts/live-tv-guide.mjs';
+import { beijingDate, beijingDayStart, programmesForDay, programSlots } from '../scripts/live-tv-guide.mjs';
 
 const at = value => Date.parse(value);
 
 test('the programme date changes at midnight in Beijing', () => {
   assert.equal(beijingDate(at('2026-11-29T15:59:59Z')), '2026-11-29');
   assert.equal(beijingDate(at('2026-11-29T16:00:00Z')), '2026-11-30');
+});
+
+test('the full day includes a programme carried over from before Beijing midnight', () => {
+  const midnight = at('2026-11-29T16:00:00Z');
+  const rows = [
+    { title: '午夜前结束', start: midnight - 40 * 60_000, end: midnight },
+    { title: '跨午夜', start: midnight - 15 * 60_000, end: midnight + 15 * 60_000 },
+    { title: '当天节目', start: midnight + 15 * 60_000 },
+    { title: '次日节目', start: midnight + 86_400_000 },
+  ];
+  assert.equal(beijingDayStart(midnight + 63_000), midnight);
+  assert.deepEqual(programmesForDay(rows, midnight + 12 * 3_600_000), rows.slice(1, 3));
+  assert.deepEqual(programmesForDay(rows, midnight + 86_400_000), rows.slice(3));
 });
 
 test('programme slots switch at the scheduled start and respect gaps', () => {

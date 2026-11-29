@@ -11,6 +11,16 @@ export function beijingDate(time) {
   return new Date(time + beijingOffset).toISOString().slice(0, 10);
 }
 
+export function beijingDayStart(time) {
+  return Math.floor((time + beijingOffset) / dayMs) * dayMs - beijingOffset;
+}
+
+export function programmesForDay(programmes, day) {
+  const start = beijingDayStart(day);
+  const end = start + dayMs;
+  return programmes.filter(programme => programme.start < end && (programme.start >= start || programme.end > start));
+}
+
 function dailyDates(now) {
   return [-dayMs, 0, dayMs].map(offset => beijingDate(now + offset));
 }
@@ -73,11 +83,16 @@ async function loadCntv(now) {
 }
 
 async function loadCgtn(now, id, queryChannel, responseChannel) {
-  const url = new URL('https://api.cgtn.com/website/api/live/channel/epg/list');
-  url.search = new URLSearchParams({ channelId: queryChannel, startTime: now - 4 * 3_600_000, endTime: now + 12 * 3_600_000 });
-  const json = await request(url);
-  const programs = json.status === 200 && Array.isArray(json.data) ? json.data : [];
-  return { [id]: normalizePrograms(programs.filter(row => String(row.channelId) === responseChannel).map(row => ({ title: row.name, start: Number(row.startTime), end: Number(row.endTime) }))) };
+  const programmes = await availableDays(now, async date => {
+    const startTime = fromClock(date, '00:00');
+    const url = new URL('https://api.cgtn.com/website/api/live/channel/epg/list');
+    url.search = new URLSearchParams({ channelId: queryChannel, startTime, endTime: startTime + dayMs - 1 });
+    const json = await request(url);
+    if (json.status !== 200 || !Array.isArray(json.data)) return [];
+    return json.data.filter(row => String(row.channelId) === responseChannel)
+      .map(row => ({ title: row.name, start: Number(row.startTime), end: Number(row.endTime) }));
+  });
+  return { [id]: normalizePrograms(programmes) };
 }
 
 async function loadDongguan(now) {

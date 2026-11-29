@@ -1,5 +1,6 @@
-import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs';
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261129schedule';
 import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
+import { createScheduleDialog } from './live-tv-schedule.mjs';
 
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
@@ -39,6 +40,12 @@ const playlistUrl = get('playlist-url');
 const playlistFile = get('playlist-file');
 const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
 const guideUrls = playlist => playlist.manualGuideUrls?.length ? playlist.manualGuideUrls : playlist.guideUrls ?? [];
+const noProgrammes = [];
+const scheduleDialog = createScheduleDialog(get('schedule'), id => {
+  const channel = channels.find(item => item.id === id);
+  if (!channel) return undefined;
+  return { name: bilingual(channel.name), ...programmeSource(id, channel.playlistId, channel.tvgId) };
+}, t, () => i18n.getLocale());
 
 function readSaved() {
   try {
@@ -85,19 +92,22 @@ function toggleFavorite(channel) {
   renderSelection();
 }
 
-function renderProgrammes(node, now, timeFormat) {
-  const playlistId = node.dataset.playlist;
-  const tvgId = node.dataset.tvgId;
+function programmeSource(id, playlistId, tvgId) {
   const guide = playlistGuides.get(playlistId);
-  const programmes = playlistId ? guide?.programmes.get(tvgId) : schedules.get(node.dataset.programmes);
-  const { current, next } = programSlots(programmes ?? [], now);
-  const today = beijingDate(now);
+  const programmes = playlistId ? guide?.programmes.get(tvgId) : schedules.get(id);
   let empty = guideLoaded ? 'guideUnavailable' : 'guideLoading';
   if (playlistId) {
     if (!tvgId) empty = 'xmlTvMissingId';
     else if (!guide || guide.loading) empty = 'guideLoading';
     else empty = guide.read && !guide.programmes.has(tvgId) ? 'xmlTvChannelUnmatched' : 'guideUnavailable';
   }
+  return { programmes: programmes ?? noProgrammes, empty };
+}
+
+function renderProgrammes(node, now, timeFormat) {
+  const { programmes, empty } = programmeSource(node.dataset.programmes, node.dataset.playlist, node.dataset.tvgId);
+  const { current, next } = programSlots(programmes, now);
+  const today = beijingDate(now);
   const signature = JSON.stringify([i18n.getLanguage(), today, empty, current, next]);
   if (node.dataset.rendered === signature) return;
   node.dataset.rendered = signature;
@@ -133,6 +143,7 @@ function updateProgrammes() {
   const now = Date.now();
   const timeFormat = guideClock();
   list.querySelectorAll('[data-programmes]').forEach(node => renderProgrammes(node, now, timeFormat));
+  scheduleDialog.update();
 }
 
 function loadGuide() {
@@ -217,7 +228,8 @@ function renderChannels() {
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
     copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', channel.stream ? bilingual(channel.source) : t('officialOnly')));
-    if (channel.group !== 'custom' || channel.guideConfigured) {
+    const hasGuide = channel.group !== 'custom' || channel.guideConfigured;
+    if (hasGuide) {
       const programmes = makeElement('span', 'tv-programmes', '');
       programmes.dataset.programmes = channel.id;
       if (channel.playlistId) {
@@ -238,7 +250,19 @@ function renderChannels() {
     favorite.dataset.focusKey = `favorite-${channel.id}`;
     favorite.textContent = favoriteAttributes(favorite, channel) ? '★' : '☆';
     favorite.addEventListener('click', () => toggleFavorite(channel));
-    row.append(select, favorite);
+    const actions = makeElement('div', 'tv-row-actions', '');
+    actions.append(favorite);
+    if (hasGuide) {
+      const guide = makeElement('button', 'tv-row-guide', t('scheduleButton'));
+      guide.type = 'button';
+      guide.dataset.focusKey = `guide-${channel.id}`;
+      guide.setAttribute('aria-haspopup', 'dialog');
+      guide.setAttribute('aria-controls', 'tv-schedule');
+      guide.setAttribute('aria-label', t('scheduleChannel', { channel: bilingual(channel.name) }));
+      guide.addEventListener('click', () => scheduleDialog.open(channel.id, guide));
+      actions.append(guide);
+    }
+    row.append(select, actions);
     return row;
   });
   const empty = get('empty');
@@ -252,6 +276,7 @@ function renderChannels() {
     const target = [...list.querySelectorAll('button')].find(button => button.dataset.focusKey === focusKey);
     (target ?? filters.find(button => button.dataset.tvFilter === filter))?.focus({ preventScroll: true });
   }
+  scheduleDialog.update();
 }
 
 function renderSelection() {

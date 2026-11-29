@@ -162,9 +162,13 @@
 .tv-channel-copy strong, .tv-channel-copy small { display: block; overflow-wrap: anywhere; }
 .tv-channel-copy strong { font-size: 14px; line-height: 1.35; }
 .tv-channel-copy small { margin-top: 3px; color: var(--tv-muted); font-size: 11px; line-height: 1.4; }
-.tv-row-favorite { width: 42px; height: 42px; align-self: start; margin: 4px 3px 0 0; border-radius: 7px; color: var(--tv-muted); font-size: 22px; line-height: 1; }
+.tv-row-actions { display: grid; justify-items: center; align-self: start; gap: 2px; padding: 4px 4px 4px 0; }
+.tv-row-favorite { width: 42px; height: 40px; border-radius: 7px; color: var(--tv-muted); font-size: 22px; line-height: 1; }
 .tv-row-favorite:hover { background: #dce8ff80; color: #76500f; }
-.tv-channel-button:focus-visible, .tv-row-favorite:focus-visible { outline-offset: -2px; }
+.tv-row-guide, .tv-schedule button { border: 1px solid var(--tv-border); border-radius: 7px; background: #fff; color: var(--tv-blue); font: inherit; font-size: 12px; cursor: pointer; }
+.tv-row-guide { min-height: 34px; padding: 4px 6px; white-space: nowrap; }
+.tv-row-guide:hover, .tv-schedule button:hover, .tv-schedule button[aria-pressed="true"] { border-color: #c9d8ff; background: var(--tv-blue-soft); }
+.tv-channel-button:focus-visible, .tv-row-favorite:focus-visible, .tv-row-guide:focus-visible { outline-offset: -2px; }
 .tv-empty { padding: 24px 14px; color: var(--tv-muted); text-align: center; font-size: 14px; }
 .tv-more-channels { display: block; width: calc(100% - 16px); min-height: 40px; margin: 0 8px 8px; }
 .tv-programmes { display: grid; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.4; }
@@ -176,6 +180,27 @@
 .tv-guide-note { padding: 8px 15px; border-top: 1px solid var(--tv-border); color: var(--tv-muted); font-size: 11px; }
 .tv-note { margin-top: 15px; color: var(--tv-muted); font-size: 13px; }
 .tv-note a { color: var(--tv-blue); text-decoration: underline; }
+
+.tv-schedule { width: min(640px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; border: 1px solid var(--tv-border); border-radius: 15px; background: #fff; color: var(--tv-ink); box-shadow: 0 20px 55px #0b14264d; }
+.tv-schedule::backdrop { background: #0b14267a; }
+.tv-schedule-layout { display: flex; flex-direction: column; max-height: min(720px, calc(100dvh - 24px)); }
+.tv-schedule-head { display: flex; flex: none; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 10px; }
+.tv-schedule-head h2 { font-size: clamp(17px, 3.5vw, 22px); line-height: 1.35; overflow-wrap: anywhere; }
+.tv-schedule-head p { margin-top: 3px; color: var(--tv-muted); font-size: 12px; }
+.tv-schedule button { min-height: 38px; padding: 5px 10px; white-space: nowrap; }
+.tv-schedule-dates { display: flex; flex: none; flex-wrap: wrap; gap: 7px; padding: 0 18px 11px; border-bottom: 1px solid var(--tv-border); }
+.tv-schedule-dates button[aria-pressed="true"] { font-weight: 700; }
+.tv-schedule-content { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 10px 12px; }
+.tv-schedule-content:focus-visible { outline-offset: -3px; }
+.tv-schedule-list { margin: 0; padding: 0; list-style: none; }
+.tv-schedule-row { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; align-items: baseline; gap: 8px; padding: 8px 9px; border-radius: 7px; font-size: 14px; }
+.tv-schedule-row + .tv-schedule-row { border-top: 1px solid #edf0f5; }
+.tv-schedule-row time { color: var(--tv-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tv-schedule-row[aria-current="time"] { background: var(--tv-blue-soft); box-shadow: inset 3px 0 var(--tv-blue); }
+.tv-schedule-row[aria-current="time"] .tv-schedule-programme { font-weight: 700; }
+.tv-schedule-programme { overflow-wrap: anywhere; }
+.tv-schedule-live { color: var(--tv-blue); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tv-schedule-empty { padding: 20px 9px; color: var(--tv-muted); text-align: center; font-size: 14px; }
 
 @media (max-width: 875px) {
   .tv-layout { grid-template-columns: minmax(0, 1fr); }
@@ -189,4 +214,5 @@
   .tv-player-details { min-height: 66px; padding: 10px; gap: 7px; }
   .tv-player-actions { gap: 6px; }
   .tv-filters button { min-height: 40px; }
+  .tv-schedule-row { grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: 5px; font-size: 13px; }
 }

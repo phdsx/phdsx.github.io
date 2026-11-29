@@ -7,10 +7,10 @@
   <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
   <title>电视直播 - PHDSX</title>
   <link rel="stylesheet" href="../../assets/toolbox.css?v=20261119searchnav">
-  <link rel="stylesheet" href="styles/live-tv.css?v=20261129xmltv">
-  <script defer src="../../assets/i18n.js?v=20261129xmltv"></script>
+  <link rel="stylesheet" href="styles/live-tv.css?v=20261129schedule">
+  <script defer src="../../assets/i18n.js?v=20261129schedule"></script>
   <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
-  <script type="module" src="scripts/live-tv.mjs?v=20261129xmltv"></script>
+  <script type="module" src="scripts/live-tv.mjs?v=20261129schedule"></script>
 </head>
 <body class="live-tv-page">
   <a class="skip-link" href="#main" data-i18n="common.skip">跳到主要内容</a>
@@ -111,6 +111,22 @@
       </section>
     </div>
     <p class="tv-note" data-i18n="liveTV.note">直播由频道方提供。节目信号暂不可用时，可以使用官网入口。收藏和最近观看保存在当前浏览器。</p>
+    <dialog class="tv-schedule" id="tv-schedule" aria-labelledby="tv-schedule-title">
+      <div class="tv-schedule-layout">
+        <header class="tv-schedule-head">
+          <div><h2 id="tv-schedule-title"></h2><p data-i18n="liveTV.guideTimezone">节目时间为北京时间</p></div>
+          <form method="dialog"><button type="submit" autofocus data-i18n="liveTV.scheduleClose">关闭</button></form>
+        </header>
+        <div class="tv-schedule-dates" role="group" aria-label="节目日期" data-i18n-attr="aria-label:liveTV.scheduleDates">
+          <button type="button" data-schedule-day="0" aria-pressed="true"></button>
+          <button type="button" data-schedule-day="1" aria-pressed="false"></button>
+        </div>
+        <div class="tv-schedule-content" tabindex="0" role="region" aria-label="播出安排" data-i18n-attr="aria-label:liveTV.scheduleList">
+          <ol class="tv-schedule-list" id="tv-schedule-list"></ol>
+          <p class="tv-schedule-empty" id="tv-schedule-empty" role="status" hidden></p>
+        </div>
+      </div>
+    </dialog>
     <noscript><p class="tv-note">请启用 JavaScript 播放直播，或前往<a href="https://tv.cctv.com/live/">央视网直播</a>。</p></noscript>
   </main>
   <footer class="toolbox-container toolbox-footer"><span>© 2026 PHDSX</span><a href="../../tools.html?category=media" data-i18n="liveTV.media">媒体工具</a></footer>
