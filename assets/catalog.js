@@ -38,7 +38,7 @@ window.PHDSX_SEARCH_INDEX = [
   { label: '文本去重', href: 'tools/text/text-deduplicator.html', type: '工具', keywords: '文字 文本 去重 重复行 清理' },
   { label: '字数统计', href: 'tools/text/word-counter.html', type: '工具', keywords: '文字 文本 字数 字符 段落 统计' },
   { label: '文本格式化', href: 'tools/text/text-formatter.html', type: '工具', keywords: '文字 文本 美化 排版 格式' },
-  { label: 'VIP 视频解析', href: 'tools/media/vip-video-parser.html', type: '工具', keywords: '媒体 VIP 视频 解析 播放' },
+  { label: 'VIP 视频解析', href: 'tools/media/vip-video-parser.html', type: '工具', keywords: '媒体 VIP 视频 解析 播放 网页 嗅探 MP4 HLS M3U8 DASH' },
   { label: '军棋', href: 'games/board/junqi/index.html', type: '游戏', keywords: '棋类 陆战棋 明棋 军旗 布阵 人机 双人 Junqi Luzhanqi' },
   { label: '五子棋', href: 'games/board/gomoku.html', type: '游戏', keywords: '棋类 五子 连珠 黑白棋 双人 对弈 悔棋 Gomoku Five in a Row' },
   { label: '斗地主', href: 'games/board/doudizhu/index.html', type: '游戏', keywords: '扑克 纸牌 斗地主 单机 人机 对战 地主 农民 Dou Dizhu offline' },

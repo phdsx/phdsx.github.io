@@ -164,7 +164,7 @@ window.PHDSX_TOOLS = [
     "category": "media",
     "icon": "assets/icons/video-player.webp",
     "label": "VIP 视频解析",
-    "description": "输入视频地址并选择解析线路。",
+    "description": "粘贴网页链接，自动嗅探并列出视频地址。",
     "href": "tools/media/vip-video-parser.html"
   }
 ];

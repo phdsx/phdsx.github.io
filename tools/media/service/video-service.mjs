@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseVideoInput, PLATFORM_NAMES } from '../scripts/video-platforms.mjs';
 import { createPlatformAuth } from './platform-auth.mjs';
+import { sniffPage } from './sniff-page.mjs';
 
 export const MEDIA_API_PREFIX='/tools/media/video/api/';
 const root=fileURLToPath(new URL('../../../',import.meta.url));
@@ -74,8 +75,9 @@ async function readBody(request){
   const data=new Uint8Array(length);let at=0;for(const p of parts){data.set(p,at);at+=p.length;}
   try{const parsed=JSON.parse(new TextDecoder().decode(data));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error();return parsed;}catch{throw error('请求内容无效。',400);}
 }
-export function createVideoService({runner=runBridge,fetcher=fetch,now=Date.now,auth=createPlatformAuth({now})}={}){
+export function createVideoService({runner=runBridge,fetcher=fetch,now=Date.now,auth=createPlatformAuth({now}),sniff=sniffPage}={}){
   const sessions=new Map(),jobs=new Map();let extracting=0;
+  let activeSniffs = 0;
   async function cleanup(){for(const [id,session]of sessions)if(session.expiresAt<now()){sessions.delete(id);session.cookieText='';}for(const [id,job]of jobs)if(job.expiresAt<now()){const done=job.process?.done;job.state='canceled';job.process?.cancel();jobs.delete(id);if(done)done.catch(()=>{}).finally(()=>removeDirectory(job.directory)).catch(()=>{});else await removeDirectory(job.directory);}}
   const sweeper=setInterval(()=>{cleanup().catch(()=>{});auth.cleanup().catch(()=>{});},60000);sweeper.unref?.();
   async function expand(input){let parsed=parseVideoInput(input);for(let i=0;parsed.short&&i<5;i++){
@@ -91,6 +93,17 @@ export function createVideoService({runner=runBridge,fetcher=fetch,now=Date.now,
       else if(request.headers.get('sec-fetch-site')==='cross-site'||(request.headers.get('origin')&&request.headers.get('origin')!==u.origin))return json({message:'请从本站工具页面发起请求。'},403);
       if(!u.pathname.startsWith(MEDIA_API_PREFIX))return json({message:'接口不存在。'},404);
       await cleanup();const action=u.pathname.slice(MEDIA_API_PREFIX.length);
+      if (action === 'sniff') {
+        if (request.method !== 'POST') return json({message:'请提交网页地址。'}, 405);
+        const body = await readBody(request);
+        if (activeSniffs >= 2) return json({message:'嗅探任务较多，请稍后重试。'}, 429);
+        activeSniffs++;
+        try {
+          return json(await sniff(body.url, {signal:request.signal}));
+        } finally {
+          activeSniffs--;
+        }
+      }
       if(action==='health'&&request.method==='GET')return json({service:'multi-video',platforms:Object.keys(extractors),engine:'yt-dlp'});
       let owner=(request.headers.get('cookie')||'').match(/(?:^|;\s*)phdsx_video_client=([a-f0-9]{64})(?:;|$)/)?.[1];
       if(!owner){owner=randomBytes(32).toString('hex');cookieHeader=`phdsx_video_client=${owner}; Path=${MEDIA_API_PREFIX}; HttpOnly; SameSite=Strict${u.protocol==='https:'||request.headers.get('x-video-site-proto')==='https'?'; Secure':''}`;}
@@ -157,5 +170,23 @@ export const videoServiceResponse=createVideoService();
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const host=process.env.VIDEO_HOST||'127.0.0.1',port=Number(process.env.PORT||8795);
   if(host!=='127.0.0.1'&&host!=='localhost'&&!process.env.VIDEO_SERVICE_KEY)throw new Error('Public service requires VIDEO_SERVICE_KEY');
-  createServer(async(incoming,outgoing)=>{try{const req=new Request(`http://${incoming.headers.host}${incoming.url}`,{method:incoming.method,headers:incoming.headers,...(!['GET','HEAD'].includes(incoming.method)?{body:Readable.toWeb(incoming),duplex:'half'}:{})});const r=await videoServiceResponse(req);const headers=Object.fromEntries(r.headers);if(r.headers.getSetCookie().length)headers['set-cookie']=r.headers.getSetCookie();outgoing.writeHead(r.status,headers);if(r.body)Readable.fromWeb(r.body).pipe(outgoing);else outgoing.end();}catch{outgoing.writeHead(502);outgoing.end();}}).listen(port,host,()=>console.log(`Video service: http://${host}:${port}`));
+  createServer(async (incoming, outgoing) => {
+    const disconnected = new AbortController();
+    outgoing.once('close', () => { if (!outgoing.writableEnded) disconnected.abort(); });
+    try {
+      const request = new Request(`http://${incoming.headers.host}${incoming.url}`, {
+        method: incoming.method, headers: incoming.headers, signal: disconnected.signal,
+        ...(!['GET','HEAD'].includes(incoming.method) ? { body: Readable.toWeb(incoming), duplex: 'half' } : {}),
+      });
+      const response = await videoServiceResponse(request);
+      const headers = Object.fromEntries(response.headers);
+      if (response.headers.getSetCookie().length) headers['set-cookie'] = response.headers.getSetCookie();
+      outgoing.writeHead(response.status, headers);
+      if (response.body) Readable.fromWeb(response.body).pipe(outgoing);
+      else outgoing.end();
+    } catch {
+      outgoing.writeHead(502);
+      outgoing.end();
+    }
+  }).listen(port, host, () => console.log(`Video service: http://${host}:${port}`));
 }

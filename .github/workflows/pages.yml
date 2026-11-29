@@ -44,6 +44,8 @@ jobs:
           npm test
           npm run build
       - name: Package static site
+        env:
+          VIDEO_SNIFF_API_ORIGIN: ${{ vars.VIDEO_SNIFF_API_ORIGIN }}
         run: node scripts/package-pages.mjs
       - name: Collect public map data
         run: node tools/lifestyle/pokemon-map/deployment/export-data.mjs .pages-build/tools/lifestyle/pokemon-map/data

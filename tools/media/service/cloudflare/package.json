@@ -1,0 +1,15 @@
+{
+  "name": "phdsx-video-sniff-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/playwright": "1.4.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.0"
+  }
+}

@@ -1,5 +1,13 @@
 # 视频在线解析 · 多平台下载
 
+## 网页视频嗅探
+
+在工具目录打开「VIP 视频解析」（`tools/media/vip-video-parser.html`），粘贴完整网页地址即可自动开始。页面列出可打开或复制的媒体地址，包括 MP4、WebM、HLS 和 DASH。再次粘贴会替换上一次的结果。
+
+本地使用下文的站点预览命令，并按[视频服务安装说明](service/README.md)安装 Playwright 和 Chromium。已有视频服务的 Worker 部署会将 `POST /tools/media/video/api/sniff` 转到同一服务。嗅探器使用临时浏览器访问公开网页及其嵌入播放器，尝试播放并短暂观察媒体响应。登录、交互验证或需要特定请求头的播放器可能无法识别或直接打开。
+
+GitHub Pages 通过 `VIDEO_SNIFF_API_ORIGIN` 仓库变量接入专用的 HTTPS 嗅探 Worker。部署和联调步骤见[线上部署说明](service/cloudflare/README.md)。离线开发时也可以解析媒体直链和允许浏览器跨域读取的网页源码。
+
 入口：`tools/media/bilibili-downloader.html`，分类为在线工具 → 媒体工具，同时收录于站内搜索。
 
 现已接入 B站、抖音、小红书和 YouTube。本文主要记录 B站实现；新增三平台使用独立 yt-dlp / FFmpeg 服务，安装、部署、平台访问限制及实际验证情况见 [多平台服务说明](service/README.md)。入口路径保持兼容，自动按链接选择接口。

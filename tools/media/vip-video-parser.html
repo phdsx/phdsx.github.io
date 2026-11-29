@@ -15,6 +15,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#2c2929">
+  <meta name="video-sniff-endpoint" content="">
   <title>VIP 视频解析 - PHDSX</title>
   <style>
     :root {
@@ -45,13 +46,16 @@
     input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(23,105,224,.11); }
     button { min-height: 48px; padding: 0 20px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
     button:hover { background: #0f4fae; }
-    .status { min-height: 24px; margin: 10px 0 0; color: #b42318; font-size: 14px; }
-    .support { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 24px; }
-    .support span { padding: 13px; border: 1px solid var(--line); border-radius: 7px; background: #f8fafc; text-align: center; color: var(--muted); font-weight: 700; }
+    .status { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+    .status[data-error] { color: #b42318; }
+    #sources { list-style: none; padding: 0; margin: 0; }
+    #sources li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 12px 0; }
+    #sources strong { font-size: 13px; max-width: 8em; overflow-wrap: anywhere; }
+    #sources a { overflow-wrap: anywhere; color: var(--brand); }
+    #sources button { min-height: 36px; padding: 0 10px; }
     .notice { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.65; }
     @media (max-width: 560px) {
       .input-row { grid-template-columns: 1fr; }
-      .support { grid-template-columns: 1fr; }
     }
   </style>
 <link rel="stylesheet" href="../../assets/standalone.css?v=20260824a">
@@ -67,45 +71,29 @@
     <section class="intro">
       <span class="eyebrow">VIDEO TOOL</span>
       <h1>VIP 视频解析</h1>
-      <p>粘贴完整视频页面地址后打开第三方解析服务。支持腾讯视频、爱奇艺和优酷等常见平台。</p>
+      <p>粘贴网页链接后自动嗅探视频。找到的媒体地址可以直接打开或复制。</p>
     </section>
     <section class="tool-panel">
-      <label for="video-url">视频页面地址</label>
-      <div class="input-row">
-        <input id="video-url" type="url" inputmode="url" placeholder="https://..." autocomplete="off">
-        <button type="button" id="parse-button">打开解析</button>
-      </div>
+      <form id="parse-form" novalidate>
+        <label for="video-url">视频页面地址</label>
+        <div class="input-row">
+          <input id="video-url" type="url" inputmode="url" placeholder="https://..." autocomplete="off" maxlength="8192" aria-describedby="status">
+          <button type="submit" id="parse-button">嗅探视频</button>
+        </div>
+      </form>
       <p class="status" id="status" role="status"></p>
-      <div class="support" aria-label="支持的平台">
-        <span>腾讯视频</span>
-        <span>爱奇艺</span>
-        <span>优酷</span>
-      </div>
+      <ul id="sources" aria-label="视频地址"></ul>
+      <p id="local-help" hidden>动态播放器需要嗅探服务。在仓库根目录运行 <code>node scripts/serve-site.mjs 8194</code>，然后<a href="http://127.0.0.1:8194/tools/media/vip-video-parser.html">打开本地工具</a>。</p>
       <p class="notice">本工具仅供学习与技术测试，请遵守视频平台服务条款和当地法律法规。</p>
     </section>
   </main>
   <script>
-    (function () {
-      const input = document.getElementById('video-url');
-      const button = document.getElementById('parse-button');
-      const status = document.getElementById('status');
-
-      function openParser() {
-        const value = input.value.trim();
-        if (!/^https?:\/\/\S+$/i.test(value)) {
-          status.textContent = '请输入以 http:// 或 https:// 开头的完整视频地址。';
-          input.focus();
-          return;
-        }
-        status.textContent = '';
-        window.open('https://jx.598110.com/?url=' + encodeURIComponent(value), '_blank', 'noopener,noreferrer');
-      }
-
-      button.addEventListener('click', openParser);
-      input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter') openParser();
-      });
-    }());
+    if (location.protocol === 'file:') {
+      document.getElementById('local-help').hidden = false;
+      document.getElementById('video-url').disabled = true;
+      document.getElementById('parse-button').disabled = true;
+    }
   </script>
+  <script type="module" src="./scripts/video-parser.mjs"></script>
 </body>
 </html>

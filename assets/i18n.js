@@ -191,7 +191,7 @@
     "workspace.tool.15": ["随机组合主食、菜品与饮料。", "Find a random meal and drink combination."],
     "workspace.tool.16": ["生成不具有预测意义的随机模拟结果。", "A random simulation for entertainment only."],
     "workspace.tool.17": ["根据简单选项生成娱乐结果。", "A playful calculator for entertainment only."],
-    "workspace.tool.18": ["输入视频地址并选择解析线路。", "Enter a video URL and select a parser."],
+    "workspace.tool.18": ["粘贴网页链接，自动嗅探并列出视频地址。", "Paste a page URL to find its video sources automatically."],
 
     "workspace.0": ["你的日常，从这里开始", "A little easier, every day"],
     "workspace.1": ["探索我的作品", "Explore my projects"],
@@ -672,6 +672,12 @@
     ['AI 雷达聚合 CodexRadar 模型能力评分、Codex Reset 预测与雷达动态，以及 Will Codex Reset 的未来 48 小时预测。', 'AI Radar aggregates CodexRadar model capability scores, Codex Reset forecasts and radar updates, plus Will Codex Reset forecasts for the next 48 hours.'], ['按一级分类与二级标签浏览和切换 PHDSX 网页游戏。', 'Browse and switch PHDSX web games by primary category and secondary tags.'], ['PHDSX 软件作品发布页，集中展示版本、平台、更新时间和使用入口。', 'PHDSX software release page with versions, platforms, update times, and access links.'], ['按一级分类与二级标签浏览和切换 PHDSX 在线工具。', 'Browse and switch PHDSX online tools by primary category and secondary tags.'], ['品牌黑名单详细入黑事件、时间线、原因类别与信息来源。', 'Brand blacklist entries with event details, timelines, reasons, and sources.'], ['品牌黑名单资料库，支持按名称、品牌分类、原因分类和所属国家检索记录。', 'Brand blacklist database searchable by name, brand category, reason, and country.'], ['逐字生成并校验 Word EQ 单字拼音域代码，支持调号、调值、复制与 TXT 导出。', 'Generate and validate per-character Word EQ Pinyin field codes, with tones, copying, and TXT export.']
   ];
 
+  textPairs.push(
+    ['粘贴网页链接后自动嗅探视频。找到的媒体地址可以直接打开或复制。', 'Paste a page URL to find videos automatically. Open or copy a media address from the results.'],
+    ['嗅探视频', 'Find videos'], ['视频地址', 'Video addresses'],
+    ['动态播放器需要嗅探服务。在仓库根目录运行', 'Dynamic players require the video service. From the repository root, run'],
+    ['，然后', ', then '], ['打开本地工具', 'open the local tool']
+  );
   const pairByText = new Map();
   textPairs.forEach(([zh, en]) => {
     if (!pairByText.has(zh)) pairByText.set(zh, { zh, en });

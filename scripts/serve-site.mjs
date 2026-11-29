@@ -60,7 +60,9 @@ export function startServer(port = 8194) {
   const server = createServer(async (incoming, outgoing) => {
     try {
       const url = new URL(incoming.url, `http://127.0.0.1:${port}`);
-      const request = new Request(url, { method: incoming.method, headers: incoming.headers, ...(!['GET','HEAD'].includes(incoming.method) ? {body:Readable.toWeb(incoming),duplex:'half'} : {}) });
+      const disconnected = new AbortController();
+      outgoing.once('close', () => { if (!outgoing.writableEnded) disconnected.abort(); });
+      const request = new Request(url, { method: incoming.method, headers: incoming.headers, signal: disconnected.signal, ...(!['GET','HEAD'].includes(incoming.method) ? {body:Readable.toWeb(incoming),duplex:'half'} : {}) });
       const response = await siteResponse(request);
       const headers = Object.fromEntries(response.headers);
       const cookies = response.headers.getSetCookie();
