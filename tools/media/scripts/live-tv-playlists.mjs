@@ -16,13 +16,27 @@ function addressName(url) {
   try { return decodeURIComponent(leaf); } catch { return leaf; }
 }
 
+function attributes(text) {
+  return [...text.matchAll(/\b(tvg-name|tvg-id|group-title|x-tvg-url|url-tvg|tvg-url|url-xml)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))/gi)]
+    .map(([, key, quoted, single, plain]) => [key.toLowerCase(), (quoted ?? single ?? plain).trim()]);
+}
+
 function metadata(line) {
-  const [, attributes, name] = line.match(/^((?:[^"',]|"[^"]*"|'[^']*')*),(.*)$/) ?? [];
-  const values = {};
-  for (const [, key, quoted, single, plain] of (attributes ?? line).matchAll(/\b(tvg-name|group-title)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s,]+))/gi)) {
-    values[key.toLowerCase()] = (quoted ?? single ?? plain).trim();
+  const [, prefix, name] = line.match(/^((?:[^"',]|"[^"]*"|'[^']*')*),(.*)$/) ?? [];
+  const values = Object.fromEntries(attributes(prefix ?? line));
+  return { name: name?.trim() || values['tvg-name'], group: values['group-title'], tvgId: values['tvg-id'] };
+}
+
+export function xmlTvAddresses(value, base) {
+  const addresses = new Set();
+  let skipped = 0;
+  for (const item of value.split(',').map(part => part.trim()).filter(Boolean)) {
+    const url = playlistAddress(item, base);
+    if (!url) { skipped++; continue; }
+    url.hash = '';
+    addresses.add(url.href);
   }
-  return { name: name?.trim() || values['tvg-name'], group: values['group-title'] };
+  return { addresses: [...addresses], skipped };
 }
 
 export function parseM3u(text, base) {
@@ -32,7 +46,15 @@ export function parseM3u(text, base) {
   let skipped = 0;
   if (/^[<{\[]/.test(header)) return { entries, skipped };
   if (lines.some(line => /^#EXT-X-/i.test(line))) return { entries, skipped, hls: true };
-  const extended = /^#EXTM3U\b/i.test(header);
+  const extended = /^#\s*EXTM3U\b/i.test(header);
+  const urlKeys = new Set(['x-tvg-url', 'url-tvg', 'tvg-url', 'url-xml']);
+  const guideUrls = new Set();
+  for (const line of lines) {
+    if (!/^#\s*(?:EXTM3U\b|(?:x-tvg-url|url-tvg|tvg-url|url-xml)\s*=)/i.test(line)) continue;
+    for (const [key, value] of attributes(line)) {
+      if (urlKeys.has(key)) xmlTvAddresses(value, base).addresses.forEach(url => guideUrls.add(url));
+    }
+  }
   const seen = new Set();
   let channel;
   let group;
@@ -45,13 +67,15 @@ export function parseM3u(text, base) {
       if (!url || seen.has(url.href)) skipped++;
       else {
         seen.add(url.href);
-        entries.push({ name: channel?.name || addressName(url), group: channel?.group || group || '', stream: url.href, media: nativeExtension.test(url.pathname) ? 'file' : 'hls' });
+        const entry = { name: channel?.name || addressName(url), group: channel?.group || group || '', stream: url.href, media: nativeExtension.test(url.pathname) ? 'file' : 'hls' };
+        if (channel?.tvgId) entry.tvgId = channel.tvgId;
+        entries.push(entry);
       }
       channel = undefined;
       group = undefined;
     }
   }
-  return { entries, skipped };
+  return { entries, skipped, ...(guideUrls.size ? { guideUrls: [...guideUrls] } : {}) };
 }
 
 export function decodeM3u(buffer) {
@@ -68,10 +92,10 @@ async function hash(value) {
   return Array.from(digest.subarray(0, 16), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function playlistRecord(kind, key, name, entries) {
+async function playlistRecord(kind, key, name, { entries, guideUrls = [] }) {
   const id = await hash(`${kind}\0${key}`);
   const channels = await Promise.all(entries.map(async entry => ({ ...entry, id: `m3u-${await hash(`${id}\0${entry.stream}`)}` })));
-  return { id, name, channels, importedAt: Date.now() };
+  return { id, name, channels, guideUrls, importedAt: Date.now() };
 }
 
 export async function importM3uLink(value) {
@@ -93,14 +117,14 @@ export async function importM3uLink(value) {
   const name = addressName(url);
   if (parsed.hls) parsed.entries.push({ name, stream: url.href, group: '', media: 'hls' });
   if (!parsed.entries.length) throw new Error('playlistNoChannels');
-  return { playlist: await playlistRecord('url', url.href, `${url.hostname}${name === url.hostname ? '' : ' · ' + name}`, parsed.entries), skipped: parsed.skipped };
+  return { playlist: await playlistRecord('url', url.href, `${url.hostname}${name === url.hostname ? '' : ' · ' + name}`, parsed), skipped: parsed.skipped };
 }
 
 export async function importM3uFile(file) {
   const parsed = parseM3u(decodeM3u(await file.arrayBuffer()));
   if (parsed.hls) throw new Error('playlistHlsFile');
   if (!parsed.entries.length) throw new Error('playlistNoChannels');
-  return { playlist: await playlistRecord('file', file.name, file.name, parsed.entries), skipped: parsed.skipped };
+  return { playlist: await playlistRecord('file', file.name, file.name, parsed), skipped: parsed.skipped };
 }
 
 function database() {
@@ -129,6 +153,34 @@ async function access(mode, run) {
   });
 }
 
+async function updatePlaylist(id, update) {
+  const db = await database();
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeName, 'readwrite');
+    const store = transaction.objectStore(storeName);
+    const read = store.get(id);
+    let record;
+    read.onsuccess = () => {
+      try {
+        record = update(read.result);
+        store.put(record);
+      } catch (error) {
+        transaction.abort();
+        reject(error);
+      }
+    };
+    transaction.oncomplete = () => resolve(record);
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
 export const savedM3uPlaylists = () => access('readonly', store => store.getAll());
-export const saveM3uPlaylist = playlist => access('readwrite', store => store.put(playlist));
+export const saveM3uPlaylist = playlist => updatePlaylist(playlist.id, previous => ({
+  ...playlist,
+  manualGuideUrls: previous?.manualGuideUrls ?? playlist.manualGuideUrls ?? [],
+}));
+export const setM3uGuideUrls = (id, manualGuideUrls) => updatePlaylist(id, previous => {
+  if (!previous) throw new Error('Playlist not found');
+  return { ...previous, manualGuideUrls };
+});
 export const removeM3uPlaylist = id => access('readwrite', store => store.delete(id));

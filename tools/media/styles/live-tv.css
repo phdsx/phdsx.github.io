@@ -142,11 +142,14 @@
 #tv-playlist-status[data-error] { color: #9a2f29; }
 .tv-saved-lists { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--tv-border); }
 .tv-saved-lists h3 { font-size: 12px; }
-.tv-saved-lists ul { max-height: 176px; overflow: auto; list-style: none; margin: 4px 0 0; padding: 0; }
+.tv-saved-lists ul { max-height: 270px; overflow: auto; list-style: none; margin: 4px 0 0; padding: 0; }
 .tv-saved-lists li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 3px 0; font-size: 12px; }
 .tv-saved-lists li span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tv-saved-lists li small { color: var(--tv-muted); }
 .tv-saved-lists li button { min-height: 34px; }
+.tv-xmltv-settings { grid-column: 1 / -1; min-width: 0; margin-bottom: 3px; padding: 0 7px 6px; border-left: 2px solid var(--tv-border); }
+.tv-xmltv-settings summary { min-height: 32px; padding: 5px 2px; font-size: 12px; }
+.tv-xmltv-settings .tv-import-hint { overflow-wrap: anywhere; }
 .tv-channel-list { display: grid; gap: 4px; max-height: clamp(260px, calc(100dvh - 310px), 630px); overflow: auto; overscroll-behavior: contain; list-style: none; margin: 0; padding: 8px; }
 .tv-channel-list:empty { padding: 0; }
 .tv-channel-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border: 1px solid transparent; border-radius: 10px; }

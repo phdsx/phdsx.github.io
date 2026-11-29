@@ -30,6 +30,7 @@
 | `tools/document/word-compare*` 与 `tools/document/vendor/word-compare/` | Doc Diff 对齐算法 MIT，fflate MIT，docx-preview Apache-2.0，JSZip MIT 或 GPL-3.0 | 从 Word 文档对比附件移入，沿用 fflate 0.8.2 和包含 JSZip 3.10.1 的 docx-preview 0.3.6，复用站内 jsdiff 模块。比较页面与依赖目录均提供 [随附许可](tools/document/vendor/word-compare/LICENSES.txt)。 |
 | `assets/vendor/mediabunny-1.62.1/` | MPL-2.0 | [Mediabunny](https://github.com/Vanilagy/mediabunny) 原版浏览器模块，用于 B 站视频音轨封装；完整许可、固定版本来源及校验值随目录保留。 |
 | `assets/vendor/hls.js-1.7.4/` | Apache-2.0 | [hls.js 1.7.4](https://github.com/video-dev/hls.js/releases/tag/v1.7.4) 原版浏览器构建，用于电视直播的 HLS 播放。保留[上游版权声明](assets/vendor/hls.js-1.7.4/LICENSE)和[完整许可](assets/vendor/hls.js-1.7.4/APACHE-2.0.txt)。 |
+| `assets/vendor/sax-1.6.1/` | BlueOak-1.0.0 | [sax 1.6.1](https://registry.npmjs.org/sax/-/sax-1.6.1.tgz) 的浏览器 ESM 构建，用于后台流式读取 XMLTV。[上游许可](assets/vendor/sax-1.6.1/LICENSE.md)随附。 |
 | `assets/vendor/js-md5-0.8.3/` | MIT License | [js-md5](https://github.com/emn178/js-md5)，用于 B 站 WBI 签名；增加 ESM 包装并选择便携实现，完整许可和上游版权声明保留。 |
 | `tools/utility/vendor/qrcode.min.js` | MIT License | [QRCode.js](https://github.com/davidshimjs/qrcodejs)，站内二维码生成器与 B 站扫码登录共用本地模块；完整许可见 `LICENSE.qrcodejs`。 |
 | `tools/document/vendor/pinyin-pro-3.27.0/` | MIT License | [pinyin-pro 3.27.0](https://www.npmjs.com/package/pinyin-pro/v/3.27.0) 的原版浏览器构建，用于 EQ 拼音生成器。完整许可见 [`LICENSE`](tools/document/vendor/pinyin-pro-3.27.0/LICENSE)。 |

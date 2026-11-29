@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decodeM3u, importM3uFile, parseM3u } from '../scripts/live-tv-playlists.mjs';
+import { decodeM3u, importM3uFile, parseM3u, xmlTvAddresses } from '../scripts/live-tv-playlists.mjs';
+
+test('extracts exact tvg-id values and resolves XMLTV header addresses', () => {
+  const text = '#EXTM3U x-tvg-url="../one.xml.gz,https://epg.example/two.xml" url-tvg="http://old.example/guide.xml"\n#EXTINF:-1 tvg-id="CCTV1.cn@HD",央视一套\nhttps://tv.example/live.m3u8';
+  const parsed = parseM3u(text, 'https://tv.example/lists/my.m3u');
+  assert.equal(parsed.entries[0].tvgId, 'CCTV1.cn@HD');
+  assert.deepEqual(parsed.guideUrls, ['https://tv.example/one.xml.gz', 'https://epg.example/two.xml']);
+  assert.deepEqual(xmlTvAddresses('https://epg.example/two.xml#tag, https://epg.example/two.xml, http://epg.example/three.xml'), {
+    addresses: ['https://epg.example/two.xml'], skipped: 1,
+  });
+});
 
 test('retains M3U labels and groups and resolves remote relative entries', () => {
   const text = '\ufeff#EXTM3U\r\n#EXTINF:-1 tvg-name="备用,台名" group-title="新闻,综合",示例,频道\r\n../tv/live.m3u8\r\n#EXTINF:-1 tvg-name="备用台名",\r\n#EXTGRP:专题\r\n/video/test.mp4?key=a%2Bb';

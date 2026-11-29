@@ -1,5 +1,5 @@
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs';
-import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist } from './live-tv-playlists.mjs';
+import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
 
 const get = id => document.getElementById(`tv-${id}`);
 const i18n = window.PHDSXI18n;
@@ -21,6 +21,7 @@ let state = 'loading';
 const pageSize = 80;
 let channelLimit = pageSize;
 const schedules = new Map();
+const playlistGuides = new Map();
 const guideRefreshMs = 15 * 60_000;
 let guideLoaded = false;
 let guideRequest;
@@ -37,6 +38,7 @@ const playlistItems = get('playlist-items');
 const playlistUrl = get('playlist-url');
 const playlistFile = get('playlist-file');
 const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
+const guideUrls = playlist => playlist.manualGuideUrls?.length ? playlist.manualGuideUrls : playlist.guideUrls ?? [];
 
 function readSaved() {
   try {
@@ -84,13 +86,23 @@ function toggleFavorite(channel) {
 }
 
 function renderProgrammes(node, now, timeFormat) {
-  const { current, next } = programSlots(schedules.get(node.dataset.programmes) ?? [], now);
+  const playlistId = node.dataset.playlist;
+  const tvgId = node.dataset.tvgId;
+  const guide = playlistGuides.get(playlistId);
+  const programmes = playlistId ? guide?.programmes.get(tvgId) : schedules.get(node.dataset.programmes);
+  const { current, next } = programSlots(programmes ?? [], now);
   const today = beijingDate(now);
-  const signature = JSON.stringify([i18n.getLanguage(), today, guideLoaded, current, next]);
+  let empty = guideLoaded ? 'guideUnavailable' : 'guideLoading';
+  if (playlistId) {
+    if (!tvgId) empty = 'xmlTvMissingId';
+    else if (!guide || guide.loading) empty = 'guideLoading';
+    else empty = guide.read && !guide.programmes.has(tvgId) ? 'xmlTvChannelUnmatched' : 'guideUnavailable';
+  }
+  const signature = JSON.stringify([i18n.getLanguage(), today, empty, current, next]);
   if (node.dataset.rendered === signature) return;
   node.dataset.rendered = signature;
   if (!current && !next) {
-    node.replaceChildren(makeElement('span', 'tv-programme-empty', t(guideLoaded ? 'guideUnavailable' : 'guideLoading')));
+    node.replaceChildren(makeElement('span', 'tv-programme-empty', t(empty)));
     return;
   }
 
@@ -138,6 +150,45 @@ function loadGuide() {
   });
 }
 
+function loadPlaylistGuide(playlist, refresh = false) {
+  const urls = guideUrls(playlist);
+  const ids = [...new Set(playlist.channels.map(channel => channel.tvgId).filter(Boolean))];
+  const previous = playlistGuides.get(playlist.id);
+  if (!urls.length || !ids.length) {
+    previous?.worker?.terminate();
+    playlistGuides.delete(playlist.id);
+    return;
+  }
+  const now = Date.now();
+  if (!refresh && previous && (previous.loading || now - previous.requestedAt < guideRefreshMs)) return;
+  previous?.worker?.terminate();
+  const guide = { loading: true, read: false, programmes: (!refresh && previous?.programmes) || new Map(), requestedAt: now };
+  playlistGuides.set(playlist.id, guide);
+
+  function finish(result) {
+    guide.worker?.terminate();
+    guide.worker = undefined;
+    if (playlistGuides.get(playlist.id) !== guide) return;
+    guide.loading = false;
+    guide.read = Boolean(result?.read);
+    if (guide.read) guide.programmes = result.programmes;
+    updateProgrammes();
+    updatePlaylistGuideStatus();
+  }
+
+  try {
+    const worker = new Worker(new URL('./live-tv-xmltv.mjs', import.meta.url), { type: 'module' });
+    guide.worker = worker;
+    worker.onmessage = event => finish(event.data);
+    worker.onerror = event => { event.preventDefault(); finish(); };
+    worker.postMessage({ urls, ids, now, language: i18n.getLanguage() });
+    updateProgrammes();
+    updatePlaylistGuideStatus();
+  } catch {
+    finish();
+  }
+}
+
 function renderChannels() {
   const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : undefined;
   const words = search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
@@ -166,9 +217,13 @@ function renderChannels() {
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
     copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', channel.stream ? bilingual(channel.source) : t('officialOnly')));
-    if (channel.group !== 'custom') {
+    if (channel.group !== 'custom' || channel.guideConfigured) {
       const programmes = makeElement('span', 'tv-programmes', '');
       programmes.dataset.programmes = channel.id;
+      if (channel.playlistId) {
+        programmes.dataset.playlist = channel.playlistId;
+        programmes.dataset.tvgId = channel.tvgId || '';
+      }
       renderProgrammes(programmes, now, timeFormat);
       copy.append(programmes);
     }
@@ -369,6 +424,9 @@ function rebuildChannelIndex() {
     source: Array(2).fill(channel.group ? `${playlist.name} · ${channel.group}` : playlist.name),
     stream: channel.stream,
     media: channel.media,
+    playlistId: playlist.id,
+    tvgId: channel.tvgId,
+    guideConfigured: guideUrls(playlist).length > 0,
   }))));
   const refreshed = selected && channels.find(channel => channel.id === selected.id);
   if (refreshed) {
@@ -405,10 +463,66 @@ function showPlaylistStatus(key, values, error = false) {
 function setPlaylistBusy(busy) {
   playlistBusy = busy;
   playlistControls.disabled = busy;
-  playlistItems.querySelectorAll('button').forEach(button => { button.disabled = busy; });
+  playlistItems.querySelectorAll('button, input').forEach(control => { control.disabled = busy; });
+}
+
+function updatePlaylistGuideStatus() {
+  playlistItems.querySelectorAll('[data-xmltv-status]').forEach(node => {
+    const playlist = playlists.find(item => item.id === node.dataset.xmltvStatus);
+    if (!playlist) return;
+    const guide = playlistGuides.get(playlist.id);
+    const configured = Boolean(guideUrls(playlist).length);
+    const hasIds = playlist.channels.some(channel => channel.tvgId);
+    const matched = guide?.read ? playlist.channels.filter(channel => guide.programmes.has(channel.tvgId)).length : 0;
+    const key = !hasIds ? 'xmlTvNoIds' : !configured ? '' : !guide || guide.loading ? 'guideLoading'
+      : !guide.read ? 'xmlTvUnavailable' : matched ? 'xmlTvMatched' : 'xmlTvUnmatched';
+    node.hidden = !key;
+    if (key) node.textContent = t(key, { count: matched });
+  });
+}
+
+function makeGuideSettings(playlist, open) {
+  const details = document.createElement('details');
+  details.className = 'tv-xmltv-settings';
+  details.dataset.xmltv = playlist.id;
+  details.open = open;
+  const title = makeElement('summary', '', t('xmlTvSettings'));
+  const form = document.createElement('form');
+  form.noValidate = true;
+  const controls = makeElement('div', 'tv-import-link', '');
+  const field = document.createElement('input');
+  field.type = 'text';
+  field.inputMode = 'url';
+  field.autocomplete = 'off';
+  field.spellcheck = false;
+  field.disabled = playlistBusy;
+  field.id = `tv-xmltv-${playlist.id}`;
+  field.placeholder = 'https://…/guide.xml';
+  field.value = (playlist.manualGuideUrls ?? []).join(', ');
+  field.setAttribute('aria-label', t('xmlTvAddress'));
+  const saveButton = makeElement('button', '', t('xmlTvSave'));
+  saveButton.type = 'submit';
+  saveButton.disabled = playlistBusy;
+  controls.append(field, saveButton);
+  const count = playlist.guideUrls?.length ?? 0;
+  const hint = makeElement('p', 'tv-import-hint', count ? t('xmlTvAuto', { count }) : t('xmlTvManual'));
+  hint.id = `${field.id}-hint`;
+  field.setAttribute('aria-describedby', hint.id);
+  const status = makeElement('p', 'tv-import-hint', '');
+  status.dataset.xmltvStatus = playlist.id;
+  status.setAttribute('role', 'status');
+  form.append(controls, hint, status);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    await saveGuideSettings(playlist, field.value);
+    document.getElementById(field.id)?.focus();
+  });
+  details.append(title, form);
+  return details;
 }
 
 function renderPlaylists() {
+  const open = new Set([...playlistItems.querySelectorAll('details[open]')].map(node => node.dataset.xmltv));
   const rows = playlists.map(playlist => {
     const row = document.createElement('li');
     const title = makeElement('span', '', playlist.name);
@@ -423,11 +537,12 @@ function renderPlaylists() {
       await deletePlaylist(playlist);
       playlistUrl.focus();
     });
-    row.append(info, remove);
+    row.append(info, remove, makeGuideSettings(playlist, open.has(playlist.id)));
     return row;
   });
   playlistItems.replaceChildren(...rows);
   get('playlist-manager').hidden = !rows.length;
+  updatePlaylistGuideStatus();
 }
 
 const importErrors = new Set(['playlistInvalidLink', 'playlistFetchFailed', 'playlistNoChannels', 'playlistHlsFile']);
@@ -437,10 +552,12 @@ async function addPlaylist(load) {
   setPlaylistBusy(true);
   showPlaylistStatus('playlistLoading');
   try {
-    const { playlist, skipped } = await load();
+    const { playlist: imported, skipped } = await load();
+    let playlist = imported;
     const previous = playlists.find(item => item.id === playlist.id);
+    playlist.manualGuideUrls = previous?.manualGuideUrls ?? [];
     try {
-      await saveM3uPlaylist(playlist);
+      playlist = await saveM3uPlaylist(playlist);
       transientPlaylists.delete(playlist.id);
     } catch {
       if (previous && !transientPlaylists.has(playlist.id)) {
@@ -451,6 +568,7 @@ async function addPlaylist(load) {
     }
     playlists = playlists.filter(item => item.id !== playlist.id).concat(playlist);
     rebuildChannelIndex();
+    loadPlaylistGuide(playlist, true);
     renderPlaylists();
     search.value = '';
     selectFilter('custom');
@@ -471,6 +589,8 @@ async function deletePlaylist(playlist) {
   try {
     if (!transientPlaylists.has(playlist.id)) await removeM3uPlaylist(playlist.id);
     transientPlaylists.delete(playlist.id);
+    playlistGuides.get(playlist.id)?.worker?.terminate();
+    playlistGuides.delete(playlist.id);
     playlists = playlists.filter(item => item.id !== playlist.id);
     const removed = new Set(playlist.channels.map(channel => channel.id));
     for (const id of removed) favorites.delete(id);
@@ -482,6 +602,29 @@ async function deletePlaylist(playlist) {
     showPlaylistStatus('playlistRemoved', { name: playlist.name });
   } catch {
     showPlaylistStatus('playlistRemoveFailed', undefined, true);
+  } finally {
+    setPlaylistBusy(false);
+  }
+}
+
+async function saveGuideSettings(playlist, value) {
+  if (playlistBusy) return;
+  const { addresses, skipped } = xmlTvAddresses(value);
+  if (skipped || (value.trim() && !addresses.length)) {
+    showPlaylistStatus('xmlTvInvalid', undefined, true);
+    return;
+  }
+  setPlaylistBusy(true);
+  try {
+    const updated = transientPlaylists.has(playlist.id) ? { ...playlist, manualGuideUrls: addresses } : await setM3uGuideUrls(playlist.id, addresses);
+    playlists = playlists.map(item => item.id === updated.id ? updated : item);
+    rebuildChannelIndex();
+    loadPlaylistGuide(updated, true);
+    renderChannels();
+    renderPlaylists();
+    showPlaylistStatus('xmlTvSaved');
+  } catch {
+    showPlaylistStatus('xmlTvSaveFailed', undefined, true);
   } finally {
     setPlaylistBusy(false);
   }
@@ -520,6 +663,7 @@ i18n.onChange(() => {
   renderChannels();
   renderPlaylists();
   renderPlaylistStatus();
+  playlists.forEach(playlist => loadPlaylistGuide(playlist, true));
   setState(state);
 });
 window.addEventListener('pagehide', () => {
@@ -530,6 +674,7 @@ function followGuideClock() {
   if (document.hidden) return;
   updateProgrammes();
   if (Date.now() - lastGuideRequest >= guideRefreshMs) loadGuide();
+  playlists.forEach(playlist => loadPlaylistGuide(playlist));
 }
 setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
@@ -547,6 +692,7 @@ builtIn = catalog.status === 'fulfilled' ? catalog.value : [];
 playlists = custom.status === 'fulfilled' ? custom.value : [];
 rebuildChannelIndex();
 renderPlaylists();
+playlists.forEach(playlist => loadPlaylistGuide(playlist));
 playlistControls.disabled = false;
 const first = channels.find(channel => channel.stream && channel.id === recent[0]) ?? channels.find(channel => channel.stream) ?? channels[0];
 if (first) {
