@@ -99,6 +99,8 @@
     'liveTV.favoriteChannel': ['收藏{channel}', 'Favorite {channel}'],
     'liveTV.unfavoriteChannel': ['取消收藏{channel}', 'Remove {channel} from favorites'],
     'liveTV.official': ['去官网观看', 'Watch on official site'],
+    'liveTV.sourceSelect': ['播放线路', 'Stream source'],
+    'liveTV.sourcePlaybackError': ['当前线路暂时无法播放，可切换其他线路或重试。', 'This source is unavailable. Choose another source or retry.'],
     'liveTV.officialOnly': ['官网观看', 'Official site'],
     'liveTV.officialMessage': ['请前往频道官网观看直播。', 'Open the broadcaster’s website to watch this channel.'],
     'liveTV.watch': ['播放直播', 'Play live'],

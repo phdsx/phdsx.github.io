@@ -1,4 +1,4 @@
-import { beijingDate, programmesForDay, programSlots } from './live-tv-guide.mjs?v=20261130priority';
+import { beijingDate, programmesForDay, programSlots } from './live-tv-guide.mjs?v=20261201sources';
 import { notificationPermission, reminderKey } from './live-tv-reminders.mjs?v=20261129bookings';
 
 const dayMs = 86_400_000;

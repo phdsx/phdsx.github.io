@@ -3,6 +3,7 @@ const beijingOffset = 8 * 3_600_000;
 const cntvChannels = {
   'cctv-1': 'cctv1',
   'cctv-4-america': 'cctvamerica',
+  'cctv-5': 'cctv5',
   'cctv-13': 'cctv13',
   'hebei-tv': 'hebei',
   'guangdong-tv': 'guangdong',

@@ -6,6 +6,8 @@
 
 2026-11-29 使用 Edge 在 `https://phdsx.github.io` 来源下验证首发 7 路。每路在 45 秒测试窗口中出画，播放进度持续前进约 40–44 秒，并通过了页面内换台检查。CCTV-1 使用华声在线线路，CCTV-4 中文国际美洲版使用 WCETV 线路。两条浙江候选线路出现卡顿，CCTV-13 直链返回 403，CCTV-13 保留[央视网观看入口](https://tv.cctv.com/live/cctv13/)。
 
+播放器下方的「播放线路」会显示有多条线路的频道选项，同一个频道会记住上次所选线路。CCTV-1 可选经画面和节目单核对的华声在线站内线路，或新窗口打开央视网。浙江卫视可在 1080p 和 720p 间切换。CCTV-5 使用已实测出画的[央视网播放器](https://tv.cctv.com/live/cctv5/)，其节目单可以在站内查看。
+
 ### 自定义 M3U
 
 在频道列表展开「导入 M3U」，可粘贴 HTTPS 播放列表链接或选择本地 `.m3u`、`.m3u8` 文件。导入后在「自定义」选台。列表与频道信息保存在当前浏览器的 IndexedDB，刷新后可继续使用，也可在「已导入的列表」移除。重新导入同一个链接或同名文件会更新该列表。
@@ -27,6 +29,7 @@
 | 频道 | 核对依据 |
 | --- | --- |
 | CCTV-1、CCTV-4 中文国际美洲版、CCTV-13、河北卫视 | 央视节目单分别使用 `cctv1`、`cctvamerica`、`cctv13` 和 `hebei`，响应返回独立频道记录。[央视节目单](https://tv.cctv.com/epg/) · [CCTV-4 美洲版](https://tv.cctv.com/live/cctvamerica/) · [河北卫视](https://www.hebrts.cn/19/19js/st/ds/hbws/index.shtml) |
+| CCTV-5 体育 | 央视节目单使用 `cctv5`。直播由央视官网播放器提供。[央视体育直播](https://tv.cctv.com/live/cctv5/) |
 | CGTN 英语、CGTN 纪录 | CGTN 官网请求频道号 `1` 和 `12`，节目记录分别使用 `6` 和 `7`。[CGTN 直播](https://www.cgtn.com/tv) · [CGTN 纪录](https://www.cgtn.com/channel/documentary.html) |
 | 东莞新闻综合 | 东莞阳光网 `cateId=1` 的逐日节目接口，与页面上的新闻综合频道对应。[东莞新闻综合](https://dgrtv.sun0769.com/online/279.html) |
 | 哈尔滨影视 | HRB 蓝网 `channel_id=5` 的逐日节目接口，同时核对响应中的日期和频道号。[哈尔滨影视频道](https://www.hrbtv.net/folder79/folder87/) |

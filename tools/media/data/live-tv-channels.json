@@ -6,7 +6,10 @@
     "badge": "C1",
     "source": ["华声在线线路", "Voc.com.cn feed"],
     "official": "https://tv.cctv.com/live/cctv1/",
-    "stream": "https://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8"
+    "streams": [
+      { "id": "voc", "name": ["华声在线（站内）", "Voc.com.cn (in player)"], "url": "https://liveplay-srs.voc.com.cn/hls/tv/134_180adf.m3u8" },
+      { "id": "official", "name": ["央视网（新窗口）", "CCTV.com (new tab)"], "external": true }
+    ]
   },
   {
     "id": "cctv-4-america",
@@ -16,6 +19,14 @@
     "source": ["WCETV 线路", "WCETV feed"],
     "official": "https://tv.cctv.com/live/cctvamerica/",
     "stream": "https://h5cul1yar48um3t.wcetv.com/hls/cctv4.m3u8"
+  },
+  {
+    "id": "cctv-5",
+    "name": ["CCTV-5 体育", "CCTV-5 Sports"],
+    "group": "national",
+    "badge": "C5",
+    "source": ["央视网", "CCTV.com"],
+    "official": "https://tv.cctv.com/live/cctv5/"
   },
   {
     "id": "cgtn-english",
@@ -96,7 +107,10 @@
     "badge": "浙",
     "source": ["浙江广播电视集团", "Zhejiang Radio and Television Group"],
     "official": "https://zmtv.cztv.com/cmsh5-share/prod/cztv-tvLive/index.html?pageId=101",
-    "stream": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8"
+    "streams": [
+      { "id": "1080p", "name": ["浙江广电 · 1080p", "Zhejiang TV · 1080p"], "url": "https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8" },
+      { "id": "720p", "name": ["浙江广电 · 720p", "Zhejiang TV · 720p"], "url": "https://ali-m-l.cztv.com/channels/lantian/channel001/720p.m3u8" }
+    ]
   },
   {
     "id": "guangdong-tv",

@@ -1,6 +1,6 @@
-import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261130priority';
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201sources';
 import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
-import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261130priority';
+import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201sources';
 import { createProgrammeReminders } from './live-tv-reminders.mjs?v=20261129bookings';
 import { createBookingsDialog } from './live-tv-bookings.mjs';
 
@@ -10,6 +10,7 @@ const t = (key, variables) => i18n.t(`liveTV.${key}`, undefined, variables);
 const storageKey = 'phdsx-live-tv';
 const saved = readSaved();
 const favorites = new Set(saved.favorites);
+const sourceChoices = new Map(saved.sources);
 let recent = saved.recent;
 let channels = [];
 let builtIn = [];
@@ -33,6 +34,7 @@ let lastGuideRequest = 0;
 const stage = get('stage');
 const videoSlot = get('video-slot');
 const playButton = get('play');
+const sourceSelect = get('source-select');
 const search = get('search');
 const list = get('channel-list');
 const filters = [...document.querySelectorAll('[data-tv-filter]')];
@@ -72,19 +74,29 @@ function reminderText(entry) {
     time: guideClock().format(entry.start) });
 }
 
+function channelSources(channel) {
+  if (channel?.streams?.length) return channel.streams;
+  return channel?.stream ? [{ id: 'default', url: channel.stream, name: channel.source, media: channel.media }] : [];
+}
+
+function preferredSource(channel, sources = channelSources(channel)) {
+  return sources.find(source => source.id === sourceChoices.get(channel?.id)) ?? sources[0];
+}
+
 function readSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     const ids = value => Array.isArray(value) ? value.filter(id => typeof id === 'string') : [];
-    return { favorites: ids(saved?.favorites), recent: ids(saved?.recent).slice(0, 10) };
+    const sources = Object.entries(saved?.sources ?? {}).filter(([, source]) => typeof source === 'string');
+    return { favorites: ids(saved?.favorites), recent: ids(saved?.recent).slice(0, 10), sources };
   } catch {
-    return { favorites: [], recent: [] };
+    return { favorites: [], recent: [], sources: [] };
   }
 }
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ favorites: [...favorites], recent }));
+    localStorage.setItem(storageKey, JSON.stringify({ favorites: [...favorites], recent, sources: Object.fromEntries(sourceChoices) }));
   } catch { /* Keep using the in-memory copy when storage is unavailable. */ }
 }
 
@@ -252,7 +264,8 @@ function renderChannels() {
     setBadge(badge, channel);
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
-    copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', channel.stream ? bilingual(channel.source) : t('officialOnly')));
+    const source = preferredSource(channel);
+    copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', source ? bilingual(source.name) : t('officialOnly')));
     const hasGuide = channel.group !== 'custom' || channel.guideConfigured;
     if (hasGuide) {
       const programmes = makeElement('span', 'tv-programmes', '');
@@ -315,11 +328,16 @@ function renderSelection() {
     get('player-actions').hidden = true;
     return;
   }
-  const { official, stream } = selected;
+  const { official } = selected;
+  const sources = channelSources(selected);
+  const activeSource = preferredSource(selected, sources);
+  get('source-control').hidden = sources.length < 2;
+  sourceSelect.replaceChildren(...sources.map(entry => new Option(bilingual(entry.name), entry.id)));
+  if (activeSource) sourceSelect.value = activeSource.id;
   title.removeAttribute('data-i18n');
   title.textContent = bilingual(selected.name);
-  source.textContent = stream ? bilingual(selected.source) : t('officialOnly');
-  source.hidden = false;
+  source.textContent = activeSource ? bilingual(activeSource.name) : t('officialOnly');
+  source.hidden = sources.length > 1;
   badge.hidden = false;
   setBadge(badge, selected);
   for (const link of [get('official'), get('stage-link')]) {
@@ -339,7 +357,7 @@ function setState(next) {
   stage.dataset.state = next;
   const copy = {
     loading: 'loadingChannels', catalogError: 'catalogError', connecting: 'connecting', playing: 'playing',
-    buffering: 'buffering', official: 'officialMessage', failed: selected?.official ? 'playbackError' : 'customPlaybackError', unsupported: 'unsupported',
+    buffering: 'buffering', official: 'officialMessage', failed: playbackErrorKey(), unsupported: 'unsupported',
   }[next];
   const text = copy ? t(copy, { channel: selected && bilingual(selected.name) }) : '';
   const detail = get('stage-detail');
@@ -354,6 +372,11 @@ function setState(next) {
   get('official').hidden = !hasOfficial || showOfficialInStage;
   playButton.hidden = !['ready', 'failed', 'tap'].includes(next);
   get('play-label').textContent = t(next === 'failed' ? 'retry' : 'watch');
+}
+
+function playbackErrorKey() {
+  if (channelSources(selected).length > 1) return 'sourcePlaybackError';
+  return selected?.official ? 'playbackError' : 'customPlaybackError';
 }
 
 function stop() {
@@ -372,9 +395,14 @@ function stop() {
 function playSelected() {
   stop();
   const channel = selected;
+  const source = preferredSource(channel);
+  if (!source || source.external) {
+    setState('official');
+    return;
+  }
   const video = document.createElement('video');
   const Hls = window.Hls;
-  const native = channel.media === 'file' || video.canPlayType('application/vnd.apple.mpegurl');
+  const native = source.media === 'file' || video.canPlayType('application/vnd.apple.mpegurl');
   if (!native && !Hls?.isSupported()) {
     setState('unsupported');
     return;
@@ -428,13 +456,13 @@ function playSelected() {
     }
   }, options);
   if (native) {
-    video.src = channel.stream;
+    video.src = source.url;
   } else {
     const hls = new Hls({ lowLatencyMode: false });
     current.hls = hls;
     hls.on(Hls.Events.ERROR, (_event, error) => { if (error.fatal) fail(); });
     hls.attachMedia(video);
-    hls.loadSource(channel.stream);
+    hls.loadSource(source.url);
   }
   video.play().catch(error => {
     if (session !== current || error.name !== 'NotAllowedError') return;
@@ -452,8 +480,9 @@ function chooseChannel(channel, play = true) {
   selected = channel;
   renderSelection();
   renderChannels();
-  if (channel.stream && play) playSelected();
-  else setState(channel.stream ? 'ready' : 'official');
+  const source = preferredSource(channel);
+  if (play) playSelected();
+  else setState(source && !source.external ? 'ready' : 'official');
 }
 
 function selectFilter(next) {
@@ -700,6 +729,14 @@ playlistFile.addEventListener('change', async () => {
 });
 
 playButton.addEventListener('click', playSelected);
+sourceSelect.addEventListener('change', () => {
+  const sources = channelSources(selected);
+  if (!sources.some(source => source.id === sourceSelect.value)) return;
+  sourceChoices.set(selected.id, sourceSelect.value);
+  save();
+  renderChannels();
+  playSelected();
+});
 get('current-favorite').addEventListener('click', () => toggleFavorite(selected));
 search.addEventListener('input', () => selectFilter(filter));
 filters.forEach(button => button.addEventListener('click', () => selectFilter(button.dataset.tvFilter)));
@@ -727,7 +764,8 @@ i18n.onChange(() => {
 });
 window.addEventListener('pagehide', () => {
   stop();
-  if (selected) setState(selected.stream ? 'ready' : 'official');
+  const source = preferredSource(selected);
+  if (selected) setState(source && !source.external ? 'ready' : 'official');
 });
 function followGuideClock() {
   if (document.hidden) return;
@@ -739,7 +777,7 @@ setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
 
 async function loadBuiltIn() {
-  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261130priority', import.meta.url));
+  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261201sources', import.meta.url));
   if (!response.ok) throw new Error('Channel list request failed');
   const catalog = await response.json();
   if (!Array.isArray(catalog)) throw new Error('Invalid channel list');
@@ -753,7 +791,8 @@ rebuildChannelIndex();
 renderPlaylists();
 playlists.forEach(playlist => loadPlaylistGuide(playlist));
 playlistControls.disabled = false;
-const first = channels.find(channel => channel.stream && channel.id === recent[0]) ?? channels.find(channel => channel.stream) ?? channels[0];
+const first = channels.find(channel => channel.id === recent[0] && preferredSource(channel)) ??
+  channels.find(channel => preferredSource(channel)) ?? channels[0];
 if (first) {
   chooseChannel(first, false);
   loadGuide();
