@@ -45,6 +45,36 @@ jobs:
           npm run build
       - name: Package static site
         run: node scripts/package-pages.mjs
+      - name: Read live TV check date
+        id: tv-check-date
+        run: echo "day=$(TZ=Asia/Shanghai date +%F)" >> "$GITHUB_OUTPUT"
+      - name: Restore live TV directory check
+        id: tv-check-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .live-tv-check/status.json
+          key: live-tv-v1-${{ hashFiles('tools/media/data/live-tv-open-catalog.json', 'scripts/check-live-tv-catalog.mjs', 'tools/media/service/package-lock.json') }}-${{ steps.tv-check-date.outputs.day }}
+          restore-keys: live-tv-v1-${{ hashFiles('tools/media/data/live-tv-open-catalog.json', 'scripts/check-live-tv-catalog.mjs', 'tools/media/service/package-lock.json') }}-
+      - name: Check live TV in Chromium
+        id: tv-browser-check
+        if: steps.tv-check-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          npm ci --prefix tools/media/service
+          tools/media/service/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          node scripts/check-live-tv-catalog.mjs .live-tv-check/status.json
+      - name: Save today's live TV check
+        if: steps.tv-browser-check.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .live-tv-check/status.json
+          key: ${{ steps.tv-check-cache.outputs.cache-primary-key }}
+      - name: Include checked live TV directory
+        run: |
+          if test -f .live-tv-check/status.json; then
+            cp .live-tv-check/status.json .pages-build/tools/media/data/live-tv-open-status.json
+          fi
       - name: Collect public map data
         run: node tools/lifestyle/pokemon-map/deployment/export-data.mjs .pages-build/tools/lifestyle/pokemon-map/data
       - uses: actions/upload-pages-artifact@v3

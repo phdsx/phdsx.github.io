@@ -1,0 +1,47 @@
+{
+  "playlist": "https://iptv-org.github.io/iptv/countries/cn.m3u",
+  "channels": [
+    {
+      "id": "lanzhou-culture",
+      "tvgId": "LanzhouCultureTourismChannel.cn@SD",
+      "name": ["兰州文旅", "Lanzhou Culture & Tourism"],
+      "badge": "兰",
+      "source": ["兰州广播电视台", "Lanzhou Radio and Television"],
+      "official": "https://www.lzr.com.cn/folder25/folder26/folder30/",
+      "stream": "https://liveplus.lzr.com.cn/wlpd/HD/live.m3u8"
+    },
+    {
+      "id": "zhejiang-international",
+      "tvgId": "ZhejiangInternationalChannel.cn@SD",
+      "name": ["浙江国际", "Zhejiang International"],
+      "badge": "浙",
+      "source": ["浙江广播电视集团", "Zhejiang Radio and Television Group"],
+      "stream": "https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8"
+    },
+    {
+      "id": "xizang-chinese",
+      "tvgId": "XizangTVChinese.cn@SD",
+      "name": ["西藏卫视", "Xizang Satellite TV"],
+      "badge": "藏",
+      "source": ["西藏广播电视台", "Xizang Radio and Television"],
+      "stream": "https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8",
+      "guideConfigured": true
+    },
+    {
+      "id": "xizang-tibetan",
+      "tvgId": "XizangTVTibetan.cn@SD",
+      "name": ["西藏藏语卫视", "Xizang TV Tibetan"],
+      "badge": "藏",
+      "source": ["西藏广播电视台", "Xizang Radio and Television"],
+      "stream": "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8"
+    },
+    {
+      "id": "yanbian-news",
+      "tvgId": "YanbianCineseComprehensiveChannel.cn@SD",
+      "name": ["延边新闻综合", "Yanbian News & General"],
+      "badge": "延",
+      "source": ["延边广播电视台", "Yanbian Radio and Television"],
+      "stream": "https://srs.iybtv.cn/video/YBTV11/index.m3u8"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201sources';
-import { importM3uFile, importM3uLink, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
-import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201sources';
+import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201catalog';
+import { importM3uFile, importM3uLink, playlistAddress, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
+import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201catalog';
 import { createProgrammeReminders } from './live-tv-reminders.mjs?v=20261129bookings';
 import { createBookingsDialog } from './live-tv-bookings.mjs';
 
@@ -14,6 +14,8 @@ const sourceChoices = new Map(saved.sources);
 let recent = saved.recent;
 let channels = [];
 let builtIn = [];
+let openCheckedAt;
+let publicPlaylist;
 let playlists = [];
 const transientPlaylists = new Set();
 let playlistBusy = false;
@@ -42,6 +44,7 @@ const playlistControls = get('playlist-controls');
 const playlistItems = get('playlist-items');
 const playlistUrl = get('playlist-url');
 const playlistFile = get('playlist-file');
+const publicImport = get('public-import');
 const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
 const guideUrls = playlist => playlist.manualGuideUrls?.length ? playlist.manualGuideUrls : playlist.guideUrls ?? [];
 const noProgrammes = [];
@@ -243,6 +246,7 @@ function renderChannels() {
   const visible = channels.filter(channel => {
     if (filter === 'favorites' && !favorites.has(channel.id)) return false;
     if (filter === 'recent' && !recent.includes(channel.id)) return false;
+    if (filter === 'open' && !channel.openCatalogue) return false;
     if (['national', 'regional', 'custom'].includes(filter) && filter !== channel.group) return false;
     const labels = [channel.id, channel.badge, ...channel.name, ...channel.source, t(channel.group)].join(' ').normalize('NFKC').toLowerCase();
     return words.every(word => labels.includes(word));
@@ -304,9 +308,15 @@ function renderChannels() {
     return row;
   });
   const empty = get('empty');
+  const checked = get('open-checked');
+  checked.hidden = filter !== 'open' || !openCheckedAt;
+  if (!checked.hidden) {
+    const clock = new Intl.DateTimeFormat(i18n.getLocale(), { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai' });
+    checked.textContent = t('openChecked', { time: clock.format(openCheckedAt) });
+  }
   get('count').textContent = channels.length ? t('channelCount', { count: visible.length }) : '';
-  empty.hidden = rows.length > 0 || (!channels.length && filter !== 'custom');
-  const emptyMessages = { favorites: 'noFavorites', recent: 'noRecent', custom: 'noCustomChannels' };
+  empty.hidden = rows.length > 0 || (!channels.length && !['custom', 'open'].includes(filter));
+  const emptyMessages = { favorites: 'noFavorites', recent: 'noRecent', custom: 'noCustomChannels', open: 'noOpenChannels' };
   empty.textContent = t((!words.length && emptyMessages[filter]) || 'noMatches');
   get('more').hidden = rows.length >= visible.length;
   list.replaceChildren(...rows);
@@ -728,6 +738,12 @@ playlistFile.addEventListener('change', async () => {
   else playlistFile.focus();
 });
 
+publicImport.addEventListener('click', async () => {
+  if (publicPlaylist && await addPlaylist(() => importM3uLink(publicPlaylist))) {
+    filters.find(button => button.dataset.tvFilter === 'custom').focus();
+  }
+});
+
 playButton.addEventListener('click', playSelected);
 sourceSelect.addEventListener('change', () => {
   const sources = channelSources(selected);
@@ -784,8 +800,28 @@ async function loadBuiltIn() {
   return catalog;
 }
 
-const [catalog, custom] = await Promise.allSettled([loadBuiltIn(), savedM3uPlaylists()]);
+async function loadOpenCatalogue() {
+  const read = async filename => {
+    const response = await fetch(new URL(`../data/${filename}`, import.meta.url), { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('Public channel list request failed');
+    return response.json();
+  };
+  const [approved, report] = await Promise.all([read('live-tv-open-catalog.json'), read('live-tv-open-status.json').catch(() => undefined)]);
+  const results = Array.isArray(report?.streams) ? report.streams : [];
+  const passing = new Map(results.filter(item => item.status === 'passed').map(item => [item.id, item.stream]));
+  const entries = approved.channels.filter(channel => passing.get(channel.id) === channel.stream)
+    .map(channel => ({ ...channel, group: 'regional', openCatalogue: true, guideConfigured: Boolean(channel.guideConfigured) }));
+  return { entries, checkedAt: Date.parse(report?.checkedAt), playlist: playlistAddress(approved.playlist)?.href };
+}
+
+const [catalog, custom, open] = await Promise.allSettled([loadBuiltIn(), savedM3uPlaylists(), loadOpenCatalogue()]);
 builtIn = catalog.status === 'fulfilled' ? catalog.value : [];
+if (open.status === 'fulfilled') {
+  builtIn.push(...open.value.entries);
+  openCheckedAt = open.value.checkedAt;
+  publicPlaylist = open.value.playlist;
+  publicImport.hidden = !publicPlaylist;
+}
 playlists = custom.status === 'fulfilled' ? custom.value : [];
 rebuildChannelIndex();
 renderPlaylists();

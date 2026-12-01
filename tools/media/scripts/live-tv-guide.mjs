@@ -110,15 +110,15 @@ async function loadCgtn(now, id, queryChannel, responseChannel) {
   return { [id]: normalizePrograms(programmes) };
 }
 
-async function loadZhejiang(now) {
+async function loadLegacyCntv(now, id, code, name) {
   const programmes = await availableDays(now, async date => {
     const url = new URL('https://api.cntv.cn/epg/epginfo');
-    url.search = new URLSearchParams({ c: 'zhejiang', serviceId: 'tvcctv', d: date.replaceAll('-', '') });
-    const { zhejiang } = await request(url);
-    if (zhejiang?.channelName !== '浙江卫视' || !Array.isArray(zhejiang.program)) return [];
-    return zhejiang.program.map(row => ({ title: row.t, start: Number(row.st) * 1000, end: Number(row.et) * 1000 }));
+    url.search = new URLSearchParams({ c: code, serviceId: 'tvcctv', d: date.replaceAll('-', '') });
+    const data = (await request(url))[code];
+    if (data?.channelName !== name || !Array.isArray(data.program)) return [];
+    return data.program.map(row => ({ title: row.t, start: Number(row.st) * 1000, end: Number(row.et) * 1000 }));
   });
-  return { 'zhejiang-tv': normalizePrograms(programmes) };
+  return { [id]: normalizePrograms(programmes) };
 }
 
 async function loadDongguan(now) {
@@ -152,7 +152,8 @@ async function loadHarbin(now, id, channelId) {
 export function refreshLiveTvGuide(publish, now = Date.now()) {
   return Promise.allSettled([
     loadCntv(now),
-    loadZhejiang(now),
+    loadLegacyCntv(now, 'zhejiang-tv', 'zhejiang', '浙江卫视'),
+    loadLegacyCntv(now, 'xizang-chinese', 'xizang', '西藏卫视'),
     ...cgtnChannels.map(([id, query, channel]) => loadCgtn(now, id, query, channel)),
     loadDongguan(now),
     ...harbinChannels.map(([id, channel]) => loadHarbin(now, id, channel)),

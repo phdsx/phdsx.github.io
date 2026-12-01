@@ -10,6 +10,14 @@
 
 兰州新闻综合采用兰州广电的 1080p 线路，并已核对画面台标。兰州广电的节目接口目前未返回可用数据，频道提供直播和[官方频道页](https://www.lzr.com.cn/folder25/folder26/folder28/)。
 
+### 公开频道
+
+「公开频道」从 [iptv-org 中国区 M3U](https://iptv-org.github.io/iptv/countries/cn.m3u) 读取候选，逐一核对 `tvg-id` 和已人工核对台标的线路。页面只列出最近一次浏览器检查通过的频道和检查时间。「导入 M3U」也可一键将上游清单导入自定义频道。
+
+参考 [Guovin/iptv-api](https://github.com/Guovin/iptv-api) 和 [IPTV Nexus](https://github.com/StreamMaine/iptv-api) 的筛选流程，Pages 任务按北京时间每天缓存一次实播结果。检查使用网站的 hls.js 和浏览器跨域规则，确认直播画面与播放进度均前进。发布时采用新结果，源列表不可用或这一轮所有候选均播放失败时保留上次结果或已实测的初始记录。候选记录在 [`data/live-tv-open-catalog.json`](data/live-tv-open-catalog.json)，本地可运行 `node scripts/check-live-tv-catalog.mjs tools/media/data/live-tv-open-status.json --edge`。
+
+参考 [iptv-org/epg 的央视适配器](https://github.com/iptv-org/epg/tree/master/sites/tv.cctv.com)，西藏卫视使用核对过的 `xizang` 与频道名匹配节目。预览、预约和 XMLTV 自定义列表继续使用现有节目单机制。
+
 ### 自定义 M3U
 
 在频道列表展开「导入 M3U」，可粘贴 HTTPS 播放列表链接或选择本地 `.m3u`、`.m3u8` 文件。导入后在「自定义」选台。列表与频道信息保存在当前浏览器的 IndexedDB，刷新后可继续使用，也可在「已导入的列表」移除。重新导入同一个链接或同名文件会更新该列表。
