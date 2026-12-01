@@ -266,7 +266,7 @@ function renderChannels() {
     const copy = makeElement('span', 'tv-channel-copy', '');
     const source = preferredSource(channel);
     copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', source ? bilingual(source.name) : t('officialOnly')));
-    const hasGuide = channel.group !== 'custom' || channel.guideConfigured;
+    const hasGuide = channel.guideConfigured ?? (channel.group !== 'custom');
     if (hasGuide) {
       const programmes = makeElement('span', 'tv-programmes', '');
       programmes.dataset.programmes = channel.id;
@@ -777,7 +777,7 @@ setInterval(followGuideClock, 15_000);
 document.addEventListener('visibilitychange', followGuideClock);
 
 async function loadBuiltIn() {
-  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261201sources', import.meta.url));
+  const response = await fetch(new URL('../data/live-tv-channels.json?v=20261201lanzhou', import.meta.url));
   if (!response.ok) throw new Error('Channel list request failed');
   const catalog = await response.json();
   if (!Array.isArray(catalog)) throw new Error('Invalid channel list');

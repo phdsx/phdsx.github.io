@@ -122,6 +122,16 @@
     "stream": "https://h5cul1yar48um3t.wcetv.com/hls/gdsatellite.m3u8"
   },
   {
+    "id": "lanzhou-news",
+    "name": ["兰州新闻综合", "Lanzhou News & General"],
+    "group": "regional",
+    "badge": "兰",
+    "source": ["兰州广播电视台", "Lanzhou Radio and Television"],
+    "official": "https://www.lzr.com.cn/folder25/folder26/folder28/",
+    "stream": "https://liveplus.lzr.com.cn/xwzh/HD/live.m3u8",
+    "guideConfigured": false
+  },
+  {
     "id": "harbin-news",
     "name": ["哈尔滨新闻综合", "Harbin News & General"],
     "group": "regional",
