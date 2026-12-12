@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>轻图 · 本地图片处理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#181b21;background:linear-gradient(#d9ecff, #f4f6fb 390px) no-repeat #f4f6fb}
+main{width:min(92%,920px);margin:4vh auto}a{color:#076ace;text-decoration:none}h1{font-size:42px;letter-spacing:-.05em;margin:24px 0 2px}p{margin:0;color:#5c6676}
+section{background:white;display:grid;grid-template-columns:minmax(0,1fr) 280px;border-radius:26px;padding:22px;gap:22px;margin:28px 0;box-shadow:0 12px 50px #3b638712}
+#drop{background:#f4f7fc;border-radius:18px;border:2px dashed #bbd3ed;display:grid;place-items:center;cursor:pointer;overflow:hidden;min-height:330px;position:relative}
+#drop:focus-within,#drop.over{border-color:#066fdd;background:#e1f1ff}
+#drop span{display:block;text-align:center;color:#135fb5;font-size:18px;font-weight:600}
+#drop small{display:block;color:#65758b;font-weight:400;font-size:14px;margin:9px}
+input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+img{max-width:100%;max-height:430px;object-fit:contain}
+aside{display:flex;flex-direction:column;gap:16px;padding:8px}
+aside label{display:grid;gap:6px;color:#535c6a;font-size:14px}input,select{width:100%;min-width:0;accent-color:#0277f0;border:1px solid #d4d8df;border-radius:10px;font:inherit;padding:10px;background:#fafbfc}
+input[type=range]{padding:0;margin:8px 0}#save{background:#0572e6;color:white;border-radius:14px;padding:11px;text-align:center;margin-top:auto}
+#save:not([href]){background:#e5e9ef;color:#777e89;pointer-events:none}output,small{font-size:14px;color:#556174;white-space:pre-line}
+[hidden]{display:none!important}#other{border:0;background:none;font:inherit;color:#056bd7;cursor:pointer}
+@media(max-width:690px){section{grid-template-columns:100%;padding:14px;gap:10px}#drop{min-height:180px}img{max-height:230px}h1{font-size:34px;margin-top:12px}}
+#language{width:auto;float:right;border:1px solid #fff9;padding:7px 10px;border-radius:10px;background:#fffb;font-size:14px}
+p{clear:both}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+</style>
+</head>
+<body>
+<main>
+<select id="language" aria-label="语言">
+          <option lang="zh-CN" value="zh-CN">简体中文</option>
+          <option lang="zh-TW" value="zh-TW">繁體中文</option>
+          <option lang="en" value="en">English</option>
+        </select>
+<a id="back" href="./index.html">返回 Toolbox</a>
+<h1>轻图</h1>
+<p>压缩图片、调整尺寸或转换格式。图片仅在当前浏览器处理。</p>
+<section>
+<label id="drop">
+  <span>选择图片，或将它拖到这里<small>JPEG、PNG、WebP</small></span>
+  <img alt="导出图片预览" hidden>
+  <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择图片">
+</label>
+<aside>
+  <label>导出格式<select id="format"><option>WebP</option><option>JPEG</option><option>PNG</option></select></label>
+  <label>最大宽度（像素）<input id="width" type="number" min="1" max="16384" step="1" value="1920"></label>
+  <label id="quality"><span>质量</span><input type="range" min="1" max="100" value="85"></label>
+  <output aria-live="polite">选择图片后即可预览导出结果。</output>
+  <a id="save" download>保存图片</a>
+  <button id="other" hidden>更换图片</button>
+</aside>
+</section>
+<small>保留原始宽高比，不放大原图。导出 JPEG 时透明区域会填充为白色。</small>
+</main>
+<script>
+const messages = {
+ "语言": ["語言","Language"],
+ "轻图 · 本地图片处理": ["輕圖 · 本地圖片處理","LitePic · Local image editor"],
+ "返回 Toolbox": ["返回 Toolbox","Back to Toolbox"],
+ "轻图": ["輕圖","LitePic"],
+ "压缩图片、调整尺寸或转换格式。图片仅在当前浏览器处理。": ["壓縮圖片、調整尺寸或轉換格式。圖片僅在當前瀏覽器處理。","Compress, resize or convert images. Your images stay in this browser."],
+ "选择图片，或将它拖到这里": ["選擇圖片，或將它拖到這裡","Choose an image or drop it here"],
+ "导出图片预览": ["匯出圖片預覽","Output preview"],
+ "选择图片": ["選擇圖片","Choose an image"],
+ "导出格式": ["匯出格式","Output format"],
+ "最大宽度（像素）": ["最大寬度（像素）","Maximum width (pixels)"],
+ "质量": ["品質","Quality"],
+ "选择图片后即可预览导出结果。": ["選擇圖片後即可預覽匯出結果。","Choose an image to preview the result."],
+ "保存图片": ["儲存圖片","Save image"],
+ "更换图片": ["更換圖片","Change image"],
+ "保留原始宽高比，不放大原图。导出 JPEG 时透明区域会填充为白色。": ["保留原始寬高比，不放大原圖。匯出 JPEG 時透明區域會填充為白色。","The aspect ratio is preserved. Images are never enlarged. JPEG exports fill transparent areas with white."],
+ "请填写 1 到 16384 之间的整数宽度。": ["請填寫 1 到 16384 之間的整數寬度。","Enter a whole number between 1 and 16384."],
+ "输出尺寸过大，请减小宽度。": ["輸出尺寸過大，請減小寬度。","The output is too large. Reduce the width."],
+ "正在处理…": ["正在處理…","Processing…"],
+ "此浏览器无法导出该格式，请换一种格式。": ["此瀏覽器無法匯出該格式，請換一種格式。","This browser cannot export that format. Choose another one."],
+ "原图": ["原圖","Original"],
+ "导出": ["匯出","Output"],
+ "处理失败，请减小宽度或更换图片。": ["處理失敗，請減小寬度或更換圖片。","Could not process this image. Reduce the width or try another image."],
+ "请选择 JPEG、PNG 或 WebP 图片。": ["請選擇 JPEG、PNG 或 WebP 圖片。","Choose a JPEG, PNG or WebP image."],
+ "正在读取图片…": ["正在讀取圖片…","Loading image…"],
+ "图片无法读取，请重新选择。": ["圖片無法讀取，請重新選擇。","Could not read the image. Choose another one."]
+};
+const langSelect = document.getElementById("language");
+const languageKey = "toolbox.language";
+function savedLanguage() {
+  try { return localStorage.getItem(languageKey); } catch { return null; }
+}
+const languages = ["zh-CN","zh-TW","en"];
+const browserLanguage = /^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? "zh-TW"
+  : /^en/i.test(navigator.language) ? "en" : "zh-CN";
+const requested = new URL(location.href).searchParams.get("lang") || savedLanguage();
+let locale = languages.includes(requested) ? requested : browserLanguage;
+function tr(value) {
+  return messages[value]?.[languages.indexOf(locale)-1] ?? value;
+}
+function setLanguage(value) {
+  document.documentElement.lang = locale = langSelect.value = value;
+  try { localStorage.setItem(languageKey, value); } catch {}
+}
+document.documentElement.lang = langSelect.value = locale;
+
+// Bind only the static UI text. Never translate user input or converted data.
+function bindLabels(root) {
+  const labels = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode, original = node.nodeValue.trim();
+    if (Object.hasOwn(messages, original)) labels.push(()=>node.nodeValue=tr(original));
+  }
+  for (const element of root.querySelectorAll("[aria-label],[alt],[placeholder]")) {
+    for (const attr of ["aria-label","alt","placeholder"]) {
+      const original = element.getAttribute(attr);
+      if (original && Object.hasOwn(messages,original)) labels.push(()=>element.setAttribute(attr,tr(original)));
+    }
+  }
+  const refresh = ()=>labels.forEach(fn=>fn());
+  refresh();
+  return refresh;
+}
+const refreshUI = bindLabels(document.querySelector("main"));
+document.title=tr("轻图 · 本地图片处理");
+langSelect.onchange = () => {
+  setLanguage(langSelect.value);
+  document.title=tr("轻图 · 本地图片处理");
+  refreshUI();
+  update();
+};
+const el = selector=>document.querySelector(selector);
+const drop=el("#drop"),fileInput=el("[type=file]"), preview=el("img"), quality=el("[type=range]"), width=el("#width"), format=el("#format"), save=el("#save"), info=el("output");
+if(location.protocol==="file:") el("#back").hidden=true;
+else if(document.referrer.startsWith(location.origin+"/")) el("#back").onclick=e=>{e.preventDefault();history.back()};
+let original,filename,inputSize,url,revision=0,timeout;
+const size = bytes => (bytes<1048576?(bytes/1024).toFixed(1)+" KB":(bytes/1048576).toFixed(2)+" MB");
+function invalidate() {
+  revision++;
+  clearTimeout(timeout);
+  save.removeAttribute("href");
+}
+function update() {
+  invalidate();
+  const current=revision;
+  el("#quality").hidden=format.value==="PNG";
+  el("#quality span").textContent=tr("质量")+" "+quality.value+"%";
+  if(!original) return;
+  if(!width.value || !width.validity.valid) {info.textContent=tr("请填写 1 到 16384 之间的整数宽度。");return;}
+  const w=Math.min(original.width,+width.value),h=Math.max(1,Math.round(original.height*w/original.width));
+  if(h>16384||w*h>64000000){info.textContent=tr("输出尺寸过大，请减小宽度。");return;}
+  const type="image/"+format.value.toLowerCase();
+  info.textContent=tr("正在处理…");
+  timeout=setTimeout(()=>{
+    try {
+      const canvas=document.createElement("canvas");
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext("2d");
+      ctx.imageSmoothingQuality="high";
+      if(type==="image/jpeg"){ctx.fillStyle="white";ctx.fillRect(0,0,w,h)}
+      ctx.drawImage(original,0,0,w,h);
+      canvas.toBlob(blob=>{
+        if(current!==revision)return;
+        if(!blob || blob.type!==type) {info.textContent=tr("此浏览器无法导出该格式，请换一种格式。");return;}
+        if(url)URL.revokeObjectURL(url);
+        url=URL.createObjectURL(blob);
+        preview.src=url;preview.hidden=false;
+        el("#drop span").hidden=true;el("#other").hidden=false;
+        info.textContent=tr("原图")+" "+original.width+" × "+original.height+" · "+size(inputSize)+"\n"+tr("导出")+" "+w+" × "+h+" · "+size(blob.size);
+        save.download=filename+"-"+w+"."+({WebP:"webp",JPEG:"jpg",PNG:"png"})[format.value];
+        save.href=url;
+      },type,+quality.value/100);
+    }catch{info.textContent=tr("处理失败，请减小宽度或更换图片。")}
+  },110);
+}
+async function load(file){
+  if(!file)return;
+  invalidate();
+  original=null;preview.hidden=true;el("#drop span").hidden=false;el("#other").hidden=true;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){info.textContent=tr("请选择 JPEG、PNG 或 WebP 图片。");return;}
+  const source=URL.createObjectURL(file),image=new Image();
+  const seq=++loadNumber;
+  info.textContent=tr("正在读取图片…");
+  try{
+    image.src=source;await image.decode();
+    if(seq!==loadNumber)return;
+    original=image;filename=file.name.replace(/\.[^.]+$/,"");inputSize=file.size;
+    width.value=Math.min(image.width,1920);
+    update();
+  }catch{if(seq===loadNumber)info.textContent=tr("图片无法读取，请重新选择。")}
+  finally{URL.revokeObjectURL(source)}
+}
+let loadNumber=0;
+fileInput.onchange=()=>{load(fileInput.files[0]);fileInput.value=""};
+el("#other").onclick=()=>fileInput.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=()=>drop.classList.remove("over");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");load(e.dataTransfer.files[0])};
+width.oninput=quality.oninput=format.onchange=update;
+update();
+</script>
+</body>
+</html>

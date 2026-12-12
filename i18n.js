@@ -1,0 +1,268 @@
+// 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
+const messages = {
+ "首页": ["首頁","Home"],
+ "工具箱": ["工具箱","Tools"],
+ "软件": ["軟體","Software"],
+ "AI 导航": ["AI 導航","AI Hub"],
+ "实验室": ["實驗室","Lab"],
+ "资料库": ["資料庫","Library"],
+ "文章": ["文章","Articles"],
+ "主导航": ["主導航","Main navigation"],
+ "导航菜单": ["導航選單","Menu"],
+ "全站搜索": ["全站搜尋","Search all resources"],
+ "搜索工具、软件、项目、文章…": ["搜尋工具、軟體、專案、文章…","Search tools, apps, projects and articles…"],
+ "清空搜索": ["清空搜尋","Clear search"],
+ "搜索结果": ["搜尋結果","Search results"],
+ "常用工具": ["常用工具","Quick tools"],
+ "回到顶部": ["回到頂部","Back to top"],
+ "关闭": ["關閉","Close"],
+ "语言": ["語言","Language"],
+ "工具与资源": ["工具與資源","Tools & Resources"],
+ "常用在线工具、软件推荐、GitHub 开源项目、AI 工具、创意实验和文章资料。": ["常用線上工具、軟體推薦、GitHub 開源專案、AI 工具、創意實驗和文章資料。","Everyday tools, software picks, GitHub projects, AI apps, creative demos and articles."],
+ "软件中心": ["軟體中心","Software"],
+ "GitHub 导航": ["GitHub 導航","GitHub directory"],
+ "轻图": ["輕圖","LitePic"],
+ "本地图片处理工具": ["本地圖片處理工具","Local image editor"],
+ "立即使用": ["立即使用","Open app"],
+ "AI 工具集": ["AI 工具集","AI tools"],
+ "对话、绘画与创作": ["對話、繪畫與創作","Chat, art & more"],
+ "查看合集": ["檢視合集","Browse"],
+ "创意与交互实验": ["創意與互動實驗","Interactive demos"],
+ "探索 Demo": ["探索 Demo","Explore"],
+ "图片压缩": ["圖片壓縮","Compress"],
+ "调整尺寸、压缩与转换格式": ["調整尺寸、壓縮與轉換格式","Resize, compress and convert images"],
+ "JSON 格式化": ["JSON 格式化","Format JSON"],
+ "校验、美化和压缩 JSON": ["校驗、美化和壓縮 JSON","Validate, format and minify JSON"],
+ "二维码生成": ["QR 碼生成","QR code"],
+ "将文字或链接保存为二维码": ["將文字或連結儲存為QR 碼","Turn text or a link into a QR code"],
+ "时间戳转换": ["時間戳轉換","Timestamp"],
+ "Unix 时间戳与本地日期互转": ["Unix 時間戳與本地日期互轉","Convert Unix time to local time and back"],
+ "颜色转换": ["顏色轉換","Colors"],
+ "选取颜色，转换 HEX 和 RGB": ["選取顏色，轉換 HEX 和 RGB","Pick a color and convert HEX and RGB"],
+ "字数统计": ["字數統計","Word count"],
+ "统计字符、字节、汉字与单词": ["統計字元、位元組、漢字與單詞","Count characters, bytes and words"],
+ "URL 编解码": ["URL 編解碼","URL codec"],
+ "转义和还原网址参数": ["轉義和還原網址引數","Encode or decode URL parameters"],
+ "Base64 编解码": ["Base64 編解碼","Base64 codec"],
+ "编码与解码 UTF-8 文本": ["編碼與解碼 UTF-8 文本","Encode or decode UTF-8 text"],
+ "文本去重": ["文本去重","Clean text"],
+ "去除重复行和空白行": ["去除重複行和空白行","Remove duplicate or blank lines"],
+ "日期计算": ["日期計算","Date difference"],
+ "计算两个日期相隔的天数": ["計算兩個日期相隔的天數","Count the days between two dates"],
+ "UUID 生成": ["UUID 生成","UUID generator"],
+ "生成随机 UUID v4 标识符": ["生成隨機 UUID v4 識別符號","Generate a random UUID v4"],
+ "文件大小换算": ["檔案大小換算","File size converter"],
+ "换算字节与二进制容量单位": ["換算位元組與二進位制容量單位","Convert bytes and binary units"],
+ "调整图片尺寸、质量和格式。单文件版可离线使用。": ["調整圖片尺寸、品質和格式。單檔版可離線使用。","Resize and convert images. Download a single HTML file to use offline."],
+ "代码编辑与调试": ["程式碼編輯與除錯","Code editing and debugging"],
+ "本地双向链接笔记": ["本地雙向連結筆記","Linked notes on your device"],
+ "界面设计与原型协作": ["介面設計與原型協作","Design and prototyping"],
+ "团队文档与项目管理": ["團隊文件與專案管理","Team docs and projects"],
+ "开源网页浏览器": ["開源網頁瀏覽器","Open-source web browser"],
+ "3D 建模与动画制作": ["3D 建模與動畫製作","3D modeling and animation"],
+ "轻量文本编辑器": ["輕量文本編輯器","Lightweight text editor"],
+ "API 调试与测试": ["API 除錯與測試","API debugging and testing"],
+ "构建和运行容器": ["構建和執行容器","Build and run containers"],
+ "浏览热门开源仓库": ["瀏覽熱門開源倉庫","Discover trending repositories"],
+ "按主题发现项目": ["按主題發現專案","Browse projects by topic"],
+ "按领域整理的资源清单": ["按領域整理的資源清單","Curated lists by field"],
+ "Windows 效率工具集": ["Windows 效率工具集","Productivity tools for Windows"],
+ "局域网跨设备传输文件": ["區域網跨裝置傳輸檔案","Share files on a local network"],
+ "多系统启动盘制作工具": ["多系統啟動盤製作工具","Create multiboot USB drives"],
+ "任务栏网速与性能监控": ["工作列網速與效能監控","Monitor network speed and system usage"],
+ "截图和屏幕录制": ["截圖和螢幕錄製","Capture screenshots and video"],
+ "多语言编程学习资源": ["多語言程式設計學習資源","Programming books in many languages"],
+ "通用对话与内容创作": ["通用對話與內容創作","Chat and content creation"],
+ "对话与搜索": ["對話與搜尋","Chat & search"],
+ "写作与文档分析": ["寫作與文件分析","Writing and document analysis"],
+ "对话与推理": ["對話與推理","Chat and reasoning"],
+ "多模态对话": ["多模態對話","Multimodal chat"],
+ "联网搜索与资料整理": ["聯網搜尋與資料整理","Web search and research"],
+ "AI 编程编辑器": ["AI 程式設計編輯器","AI code editor"],
+ "编程": ["程式設計","Coding"],
+ "图像生成与创意探索": ["影像生成與創意探索","Image generation and visual ideas"],
+ "图像与影音": ["影像與影音","Creative media"],
+ "可灵 AI": ["可靈 AI","Kling AI"],
+ "图像与视频生成": ["影像與影片生成","Image and video generation"],
+ "音乐与歌曲生成": ["音樂與歌曲生成","Generate music and songs"],
+ "引力微光": ["引力微光","Gravity trails"],
+ "移动指针，拨动粒子光轨": ["移動指標，撥動粒子光軌","Guide glowing particles with your pointer"],
+ "渐变工坊": ["漸變工坊","Gradient studio"],
+ "调整色彩和角度，复制 CSS": ["調整色彩和角度，複製 CSS","Choose colors and an angle, then copy CSS"],
+ "品牌黑名单": ["品牌黑名單","Brand blacklist"],
+ "按品牌查看记录、日期与来源": ["按品牌檢視記錄、日期與來源","Browse records, dates and sources by brand"],
+ "开源字体库": ["開源字型庫","Open fonts"],
+ "Google Fonts 字体预览与下载": ["Google Fonts 字型預覽與下載","Preview and download Google Fonts"],
+ "配色参考": ["配色參考","Color palettes"],
+ "浏览 Color Hunt 配色方案": ["瀏覽 Color Hunt 配色方案","Browse palettes on Color Hunt"],
+ "Web 开发手册": ["Web 開發手冊","Web development guide"],
+ "MDN 中文文档": ["MDN 中文文件","MDN Web Docs"],
+ "图标资料库": ["圖示資料庫","Icon library"],
+ "Phosphor 多种字重的矢量图标": ["Phosphor 多種字重的向量圖示","Phosphor vector icons in multiple weights"],
+ "公共领域藏品": ["公共領域藏品","Public domain collections"],
+ "Smithsonian 开放获取资源": ["Smithsonian 開放獲取資源","Smithsonian Open Access"],
+ "图片压缩时，先调尺寸还是先调质量？": ["圖片壓縮時，先調尺寸還是先調品質？","Resizing or quality: which comes first?"],
+ "图片处理": ["圖片處理","Images"],
+ "打开轻图": ["開啟輕圖","Open LitePic"],
+ "把浏览器工具做成一个可以带走的文件": ["把瀏覽器工具做成一個可以帶走的檔案","How to make a browser tool portable"],
+ "开发笔记": ["開發筆記","Development"],
+ "同一个时间戳，为什么会显示不同的日期？": ["同一個時間戳，為什麼會顯示不同的日期？","How can one timestamp show different dates?"],
+ "实用技巧": ["實用技巧","Tips"],
+ "试试时间戳转换": ["試試時間戳轉換","Try the timestamp converter"],
+ "全部工具": ["全部工具","All tools"],
+ "查看分类": ["檢視分類","Browse category"],
+ "分类": ["分類","Category"],
+ "获取": ["獲取","Get"],
+ "精选推荐": ["精選推薦","Featured"],
+ "软件推荐": ["軟體推薦","App picks"],
+ "全部软件": ["全部軟體","All apps"],
+ "开源项目": ["開源專案","Open source"],
+ "文章与分享": ["文章與分享","Articles"],
+ "全部文章": ["全部文章","All articles"],
+ "资料与名单": ["資料與名單","Resources & lists"],
+ "全部资料": ["全部資料","All resources"],
+ "软件发布": ["軟體釋出","Releases"],
+ "打开": ["開啟","Open"],
+ "下载": ["下載","Download"],
+ "全部": ["全部","All"],
+ "查看来源": ["檢視來源","Source"],
+ "暂时没有公开记录。": ["暫時沒有公開記錄。","No public records yet."],
+ "没有找到匹配的内容，试试其他关键词。": ["沒有找到匹配的內容，試試其他關鍵詞。","No matches. Try another keyword."],
+ "原始文本": ["原始文本","Source text"],
+ "在这里输入或粘贴文本": ["在這裡輸入或貼上文本","Enter or paste text here"],
+ "已复制": ["已複製","Copied"],
+ "请手动复制": ["請手動複製","Copy manually"],
+ "格式化": ["格式化","Format"],
+ "压缩": ["壓縮","Minify"],
+ "编码": ["編碼","Encode"],
+ "解码": ["解碼","Decode"],
+ "去除重复行": ["去除重複行","Remove duplicates"],
+ "去除空行": ["去除空行","Remove blank lines"],
+ "复制": ["複製","Copy"],
+ "清空": ["清空","Clear"],
+ "粘贴 JSON，例如": ["貼上 JSON，例如","Paste JSON, for example"],
+ "请先输入内容。": ["請先輸入內容。","Enter some text first."],
+ "JSON 格式有误。": ["JSON 格式有誤。","Invalid JSON. "],
+ "无法转换，请检查输入的编码和字符。": ["無法轉換，請檢查輸入的編碼和字元。","Check the encoding and characters in your input."],
+ "字符": ["字元","Characters"],
+ "汉字": ["漢字","Han characters"],
+ "英文单词": ["英文單詞","English words"],
+ "UTF-8 字节": ["UTF-8 位元組","UTF-8 bytes"],
+ "生成的二维码": ["生成的QR 碼","Generated QR code"],
+ "生成二维码": ["生成QR 碼","Generate QR code"],
+ "下载 PNG": ["下載 PNG","Download PNG"],
+ "输入网址或文字": ["輸入網址或文字","Enter a URL or text"],
+ "请输入网址或文字。": ["請輸入網址或文字。","Enter a URL or some text."],
+ "内容过长，请缩短后再生成。": ["內容過長，請縮短後再生成。","The content is too long. Shorten it and try again."],
+ "Unix 时间戳": ["Unix 時間戳","Unix timestamp"],
+ "单位": ["單位","Unit"],
+ "秒": ["秒","Seconds"],
+ "毫秒": ["毫秒","Milliseconds"],
+ "本地时间": ["本地時間","Local time"],
+ "转为日期": ["轉為日期","To date"],
+ "转为时间戳": ["轉為時間戳","To timestamp"],
+ "当前时间": ["當前時間","Now"],
+ "请检查时间范围。": ["請檢查時間範圍。","Check the date range."],
+ "请输入时间戳。": ["請輸入時間戳。","Enter a timestamp."],
+ "点选颜色": ["點選顏色","Pick a color"],
+ "复制 HEX": ["複製 HEX","Copy HEX"],
+ "复制 RGB": ["複製 RGB","Copy RGB"],
+ "请输入三个 0 到 255 的数值。": ["請輸入三個 0 到 255 的數值。","Enter three numbers from 0 to 255."],
+ "请输入 3 位或 6 位十六进制颜色。": ["請輸入 3 位或 6 位十六進位制顏色。","Enter a 3- or 6-digit hex color."],
+ "起始日期": ["起始日期","Start date"],
+ "结束日期": ["結束日期","End date"],
+ "相隔 {0} 天，首尾都计入共 {1} 天。": ["相隔 {0} 天，首尾都計入共 {1} 天。","Days apart — {0}. Including both dates — {1}."],
+ "请选择两个日期。": ["請選擇兩個日期。","Select both dates."],
+ "文件大小": ["檔案大小","File size"],
+ "请输入有效的非负数值。": ["請輸入有效的非負數值。","Enter a valid non-negative number."],
+ "重新生成": ["重新生成","Regenerate"],
+ "起点": ["起點","Start"],
+ "终点": ["終點","End"],
+ "角度": ["角度","Angle"],
+ "复制 CSS": ["複製 CSS","Copy CSS"],
+ "移动指针改变粒子轨迹": ["移動指標改變粒子軌跡","Move the pointer to change the particle paths"],
+ "在画面里拖动，改变光点的旋转中心。": ["在畫面裡拖動，改變光點的旋轉中心。","Drag to change the center of rotation."],
+ "暂停": ["暫停","Pause"],
+ "继续": ["繼續","Resume"],
+ "先看图片最终会显示多大。一张 4000 像素宽的照片，如果只放在 600 像素宽的卡片里，可以先试试导出成 1200 像素宽的图片，给高像素密度屏幕留出余量。": ["先看圖片最終會顯示多大。一張 4000 像素寬的照片，如果只放在 600 像素寬的卡片裡，可以先試試匯出成 1200 像素寬的圖片，給高像素密度螢幕留出餘量。","Start with the size at which the image will appear. If a 4,000-pixel photo is going into a 600-pixel card, try exporting it at 1,200 pixels wide. That leaves room for high-density displays."],
+ "在轻图中打开原图，设置最大宽度，再选择 WebP 或 JPEG。把质量先设为 85，对比文件大小和预览。放大查看发丝、树叶、暗部渐变，这些地方比较容易出现压缩痕迹。": ["在輕圖中開啟原圖，設定最大寬度，再選擇 WebP 或 JPEG。把品質先設為 85，對比檔案大小和預覽。放大檢視髮絲、樹葉、暗部漸變，這些地方比較容易出現壓縮痕跡。","Open the original in LitePic, set the maximum width and choose WebP or JPEG. Start at 85% quality and compare the file size with the preview. Zoom in on hair, foliage and dark gradients to spot compression artifacts."],
+ "带有小字的截图适合保留 PNG。需要透明背景时，选择 PNG 或 WebP。导出后留一份原稿，下一次修改时从原稿开始。": ["帶有小字的截圖適合保留 PNG。需要透明背景時，選擇 PNG 或 WebP。匯出後留一份原稿，下一次修改時從原稿開始。","Keep PNG for screenshots with small text. For transparent backgrounds, use PNG or WebP. Keep the original so you can start from it the next time you edit."],
+ "试着断开网络，再双击下载好的轻图。选图、预览和导出都可以工作，因为页面用到的样式和脚本都放在同一个 HTML 文件里。": ["試著斷開網路，再雙擊下載好的輕圖。選圖、預覽和匯出都可以工作，因為頁面用到的樣式和指令碼都放在同一個 HTML 檔案裡。","Disconnect from the internet and open the downloaded copy of LitePic. Image selection, previews and exports still work because the styles and code live inside one HTML file."],
+ "图片由文件选择器交给浏览器，通过对象 URL 加载，再按目标尺寸绘制到 Canvas。导出时用 toBlob 得到新文件，用带 download 属性的链接交给用户保存。": ["圖片由檔案選擇器交給瀏覽器，通過物件 URL 載入，再按目標尺寸繪製到 Canvas。匯出時用 toBlob 得到新檔案，用帶 download 屬性的連結交給使用者儲存。","A file picker supplies the image to the browser. An object URL loads it, then a canvas draws it at the chosen dimensions. The toBlob method creates a new file, and a link with the download attribute lets you save it."],
+ "这种做法适用于处理本地输入的小工具。若要引用外部字体、脚本或图片，要逐项检查离线情况下它们是否仍然可用。": ["這種做法適用於處理本地輸入的小工具。若要引用外部字型、指令碼或圖片，要逐項檢查離線情況下它們是否仍然可用。","This approach works well for small tools that process local input. If your page uses external fonts, scripts or images, check each one offline."],
+ "时间戳表示一个确定的瞬间，日历上的日期取决于所在时区。比如时间戳 0 在 UTC 是 1970 年 1 月 1 日零点，在上海是当天早上八点。": ["時間戳表示一個確定的瞬間，日曆上的日期取決於所在時區。比如時間戳 0 在 UTC 是 1970 年 1 月 1 日零點，在上海是當天早上八點。","A timestamp points to a single instant. The calendar date depends on the time zone. Unix timestamp 0 means midnight on January 1, 1970 in UTC and 8 a.m. that day in Shanghai."],
+ "遇到相差几十年的转换结果，先确认单位。JavaScript 的 Date 使用毫秒，许多接口返回秒。把秒数乘以 1000，就能得到对应的毫秒数。": ["遇到相差幾十年的轉換結果，先確認單位。JavaScript 的 Date 使用毫秒，許多介面返回秒。把秒數乘以 1000，就能得到對應的毫秒數。","If your result is decades off, check the units first. JavaScript dates use milliseconds, while many APIs return seconds. Multiply seconds by 1,000 to get milliseconds."],
+ "可以在时间戳工具里输入 0，切换单位，然后对照本地时间和 UTC 时间。两者指向同一个瞬间。": ["可以在時間戳工具裡輸入 0，切換單位，然後對照本地時間和 UTC 時間。兩者指向同一個瞬間。","Enter 0 in the timestamp converter, switch units and compare local time with UTC. Both represent the same instant."]
+};
+const langSelect = document.getElementById("language");
+const languageKey = "toolbox.language";
+function savedLanguage() {
+  try { return localStorage.getItem(languageKey); } catch { return null; }
+}
+const languages = ["zh-CN","zh-TW","en"];
+const browserLanguage = /^zh-(TW|HK|MO|Hant)/i.test(navigator.language) ? "zh-TW"
+  : /^en/i.test(navigator.language) ? "en" : "zh-CN";
+const requested = new URL(location.href).searchParams.get("lang") || savedLanguage();
+let locale = languages.includes(requested) ? requested : browserLanguage;
+function tr(value) {
+  return messages[value]?.[languages.indexOf(locale)-1] ?? value;
+}
+function setLanguage(value) {
+  document.documentElement.lang = locale = langSelect.value = value;
+  try { localStorage.setItem(languageKey, value); } catch {}
+}
+document.documentElement.lang = langSelect.value = locale;
+
+// Bind only the static UI text. Never translate user input or converted data.
+function bindLabels(root) {
+  const labels = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode, original = node.nodeValue.trim();
+    if (Object.hasOwn(messages, original)) labels.push(()=>node.nodeValue=tr(original));
+  }
+  for (const element of root.querySelectorAll("[aria-label],[alt],[placeholder]")) {
+    for (const attr of ["aria-label","alt","placeholder"]) {
+      const original = element.getAttribute(attr);
+      if (original && Object.hasOwn(messages,original)) labels.push(()=>element.setAttribute(attr,tr(original)));
+    }
+  }
+  const refresh = ()=>labels.forEach(fn=>fn());
+  refresh();
+  return refresh;
+}
+
+// Translate the static catalog before building the search index.
+for (const key of Object.keys(categories)) categories[key] = tr(categories[key]);
+for (const item of [...tools,...features,...releases,...software,...ai,...github,...lab,...articles,...resources]) {
+  item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
+  for (const key of ["title","desc","subtitle","action","group"]) {
+    if (item[key]) item[key] = tr(item[key]);
+  }
+  if (item.body) item.body = item.body.map(tr);
+  if (item.href === "https://developer.mozilla.org/zh-CN/" && locale !== "zh-CN") {
+    item.href = "https://developer.mozilla.org/" + (locale === "en" ? "en-US" : locale) + "/";
+  }
+}
+bindLabels(document.body);
+const compactSearch = matchMedia("(max-width: 460px)");
+function fitSearch() {
+  document.getElementById("query").placeholder = compactSearch.matches ?
+    {"zh-CN":"搜索工具与资源…","zh-TW":"搜尋工具與資源…",en:"Search Toolbox…"}[locale] :
+    tr("搜索工具、软件、项目、文章…");
+}
+fitSearch();
+compactSearch.addEventListener("change",fitSearch);
+const meta = document.querySelector('meta[name="description"]');
+meta.content=tr(meta.content);
+langSelect.onchange = () => {
+  setLanguage(langSelect.value);
+  const url = new URL(location.href);
+  if (savedLanguage() === locale) url.searchParams.delete("lang");
+  else url.searchParams.set("lang",locale);
+  if (url.href === location.href) location.reload();
+  else location.replace(url);
+};
+window.addEventListener("pageshow",event=>{
+  if(event.persisted && savedLanguage() && savedLanguage()!==locale) location.reload();
+});
