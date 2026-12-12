@@ -3,6 +3,17 @@ const messages = {
  "我的作品": ["我的作品","My work"],
  "资源导航": ["資源導航","Resources"],
  "在线工具": ["線上工具","Online tools"],
+ "工具": ["工具","Tools"],
+ "全站": ["全站","Site"],
+ "搜索范围": ["搜尋範圍","Search scope"],
+ "筛选工具": ["篩選工具","Filter tools"],
+ "按名称、用途或格式筛选，如取色、压缩、WebP": ["依名稱、用途或格式篩選，如取色、壓縮、WebP","Filter by name, task or format, e.g. resize or WebP"],
+ "筛选工具或关联词…": ["篩選工具或關聯詞…","Filter tools…"],
+ "常用关联词": ["常用關聯詞","Common keywords"],
+ "清除筛选": ["清除篩選","Clear filters"],
+ "没有匹配的工具": ["沒有符合的工具","No matching tools"],
+ "共 {n} 个工具": ["共 {n} 個工具","{n} tools"],
+ "共 1 个工具": ["共 1 個工具","1 tool"],
  "网站收藏": ["網站收藏","Bookmarks"],
  "其他名单": ["其他名單","Other lists"],
  "工具与资源导航站源码": ["工具與資源導覽站原始碼","Source for this directory"],
@@ -277,6 +288,24 @@ function bindLabels(root) {
   return refresh;
 }
 
+// Keep all keyword translations searchable, regardless of the selected language.
+const keywordLabels = {
+  "设计": ["設計","Design"], "压缩": ["壓縮","Compress"], "缩放": ["縮放","Resize"],
+  "转换": ["轉換","Convert"], "开发": ["開發","Dev"], "校验": ["驗證","Validate"],
+  "生成": ["產生","Generate"], "链接": ["連結","Links"], "文本": ["文字","Text"],
+  "日期": ["日期","Date"], "统计": ["統計","Count"], "字节": ["位元組","Bytes"],
+  "编解码": ["編解碼","Encoding"], "转义": ["跳脫","Escape"], "清理": ["清理","Clean"],
+  "去重": ["去重","Deduplicate"], "计算": ["計算","Calculate"], "天数": ["天數","Days"],
+  "随机": ["隨機","Random"], "容量": ["容量","Storage"]
+};
+function keywordLabel(word) {
+  return keywordLabels[word]?.[languages.indexOf(locale)-1] ?? tr(word);
+}
+for (const tool of tools) {
+  const aliases = tool.keywords.flatMap(word=>[word, ...(keywordLabels[word] || messages[word] || [])]);
+  tool.tags = [tool.tags, ...aliases].join(" ");
+}
+
 // Translate the static catalog before building the search index.
 for (const item of [...tools,...Object.values(pages),...projects,...collections,...features,...explore,...releases,...software,...ai,...desktopProjects,...lab,...articles,...bookmarks]) {
   item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
@@ -291,7 +320,12 @@ for (const item of [...tools,...Object.values(pages),...projects,...collections,
 bindLabels(document.body);
 const compactSearch = matchMedia("(max-width: 460px)");
 function fitSearch() {
-  document.getElementById("query").placeholder = compactSearch.matches ?
+  const input = document.getElementById("query");
+  if (document.getElementById("scope")?.value === "tools") {
+    input.placeholder = tr(compactSearch.matches ? "筛选工具或关联词…" : "按名称、用途或格式筛选，如取色、压缩、WebP");
+    return;
+  }
+  input.placeholder = compactSearch.matches ?
     {"zh-CN":"搜索工具与资源…","zh-TW":"搜尋工具與資源…",en:"Search Toolbox…"}[locale] :
     tr("搜索工具、软件、项目、文章…");
 }

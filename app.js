@@ -128,8 +128,91 @@ function mountStars() {
   language.onchange = order.onchange = refresh;
   refresh();
 }
+const normalizeTerm = value => value.normalize("NFKC").trim().toLowerCase();
+const toolKeywords = new Map();
+for (const tool of tools) {
+  for (const word of tool.keywords) {
+    for (const label of [word, ...(keywordLabels[word] || messages[word] || [])]) {
+      toolKeywords.set(normalizeTerm(label),word);
+    }
+  }
+}
+function matchesTerms(item,terms) {
+  const index = normalizeTerm([item.title,item.desc,item.tags,item.group,pages[item.key]?.title,item.key].join(" "));
+  return terms.every(term=>{
+    if (item.keywords && toolKeywords.has(term)) return item.keywords.includes(toolKeywords.get(term));
+    return index.includes(term);
+  });
+}
+function toolDirectory() {
+  const common = ["文本","开发","设计","日期","转换","生成","压缩","编解码"];
+  const chip = word => '<button type="button" data-keyword="'+esc(word)+'" aria-pressed="false">'+
+    esc(word ? keywordLabel(word) : tr("全部"))+'</button>';
+  const cards = tools.map(tool=>
+    '<div class="toolCard" id="tool-'+tool.id+'">'+
+      '<a class="entry" '+link(tool.href || "#tools/"+tool.id)+'>'+badge(tool)+
+        '<span class="label"><strong>'+esc(tool.title)+'</strong><small>'+esc(tool.desc)+'</small></span>'+
+        icon("caret-right")+'</a>'+
+      '<div class="toolKeywords">'+tool.keywords.map(chip).join("")+'</div>'+
+    '</div>').join("");
+  return '<div class="toolBar"><div class="toolFilters" role="group" aria-label="常用关联词">'+
+    ["", ...common].map(chip).join("")+'</div><span role="status" id="toolCount"></span></div>'+
+    '<div id="toolGrid">'+cards+'</div>'+
+    '<div class="empty" id="noTools" hidden><p>没有匹配的工具</p><button class="secondary" data-keyword="">清除筛选</button></div>';
+}
+function filteringTools() {
+  return $("#scope")?.value==="tools";
+}
+function filterTools() {
+  const text = filteringTools() ? normalizeTerm(query.value) : "";
+  const terms = text.split(/\s+/);
+  let count = 0;
+  for (const tool of tools) {
+    const card = document.getElementById("tool-"+tool.id);
+    card.hidden = !matchesTerms(tool,terms);
+    if (!card.hidden) count++;
+  }
+  for (const button of document.querySelectorAll("[data-keyword][aria-pressed]")) {
+    button.setAttribute("aria-pressed",text ? toolKeywords.get(text)===button.dataset.keyword : !button.dataset.keyword);
+  }
+  $("#toolCount").textContent = count===1 ? tr("共 1 个工具") : tr("共 {n} 个工具").replace("{n}",count);
+  $("#noTools").hidden = count!==0;
+}
+function mountToolDirectory() {
+  query.insertAdjacentHTML("beforebegin",'<select id="scope" aria-label="'+tr("搜索范围")+'">'+
+    '<option value="tools">'+tr("工具")+'</option><option value="all">'+tr("全站")+'</option></select>');
+  const scope = $("#scope");
+  function setScope() {
+    const localOnly = filteringTools();
+    query.setAttribute("role",localOnly ? "searchbox" : "combobox");
+    query.setAttribute("aria-label",tr(localOnly ? "筛选工具" : "全站搜索"));
+    query.setAttribute("aria-controls",localOnly ? "toolGrid" : "results");
+    if (localOnly) query.removeAttribute("aria-autocomplete");
+    else query.setAttribute("aria-autocomplete","list");
+    fitSearch();
+    hideResults();
+    if (!localOnly) filterTools();
+    search();
+  }
+  scope.onchange = ()=>{ setScope(); query.focus(); };
+  $("#content").addEventListener("click",event=>{
+    const button = event.target.closest("[data-keyword]");
+    if (!button) return;
+    const word = button.getAttribute("aria-pressed")==="true" ? "" : button.dataset.keyword;
+    query.value = keywordLabel(word);
+    scope.value = "tools";
+    setScope();
+    if (button.closest(".toolCard, #noTools")) {
+      if (!button.offsetWidth) $(".toolFilters button").focus({preventScroll:true});
+      const bar = $(".toolBar");
+      if (bar.getBoundingClientRect().top < $("header").offsetHeight) bar.scrollIntoView({block:"start"});
+    }
+  });
+  setScope();
+}
 function section(key) {
   if (key === "home") return home();
+  if (key === "tools") return toolDirectory();
   if (key === "github") return starBrowser();
   if (key === "works" || key === "resources") return overview(key);
   if (key === "library") return rows(libraryLinks,key,"libraryGrid");
@@ -170,7 +253,7 @@ function navigate() {
     return;
   }
   toggleMenu(false);
-  resetSearch();
+  if (!filteringTools()) resetSearch();
   const item = id && directory.find(o=>o.href===location.hash);
   document.title = (item?.title || pages[page]?.title || tr("工具与资源")) + " · Toolbox";
   if (location.hash === "#quick") $("#quick")?.scrollIntoView({block:"start"});
@@ -226,7 +309,8 @@ let selected = -1;
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $("kbd").textContent = "⌘ K";
 function hideResults() {
   results.hidden = true;
-  query.setAttribute("aria-expanded","false");
+  if (filteringTools()) query.removeAttribute("aria-expanded");
+  else query.setAttribute("aria-expanded","false");
   query.removeAttribute("aria-activedescendant");
 }
 function resetSearch() {
@@ -234,6 +318,7 @@ function resetSearch() {
   query.value = "";
   $("#clear").hidden = true;
   $("kbd").hidden = false;
+  if (filteringTools()) filterTools();
 }
 function highlight(i) {
   const options = [...results.querySelectorAll("a")];
@@ -244,15 +329,14 @@ function highlight(i) {
   options[selected].scrollIntoView({block:"nearest"});
 }
 function search() {
-  const text = query.value.trim().toLowerCase();
+  const text = normalizeTerm(query.value);
   $("#clear").hidden = !query.value;
   $("kbd").hidden = !!query.value;
+  if (filteringTools()) return filterTools();
   if (!text) return hideResults();
   const terms = text.split(/\s+/);
-  const hits = searchIndex.filter(o=>{
-    const index = [o.title,o.desc,o.tags,o.group,pages[o.key].title,o.key].join(" ").toLowerCase();
-    return terms.every(term=>index.includes(term));
-  }).sort((a,b)=>Number(b.title.toLowerCase().includes(text))-Number(a.title.toLowerCase().includes(text)));
+  const hits = searchIndex.filter(o=>matchesTerms(o,terms))
+    .sort((a,b)=>Number(b.title.toLowerCase().includes(text))-Number(a.title.toLowerCase().includes(text)));
   results.innerHTML = hits.map((o,i)=>'<a role="option" id="result'+i+'" '+link(o.href)+'>'+badge(o)+
     '<strong>'+esc(o.owner ? o.owner+'/'+o.title : o.title)+'</strong><small>'+(o.desc==="查看分类" ? tr("分类") : pages[o.key].title)+'</small></a>').join("") ||
     '<p class="empty">'+tr("没有找到匹配的内容，试试其他关键词。")+'</p>';
@@ -264,6 +348,13 @@ function search() {
 }
 query.oninput = query.onfocus = search;
 query.onkeydown = e => {
+  if (filteringTools() && !e.isComposing && e.key==="Enter") {
+    e.preventDefault();
+    const links = document.querySelectorAll(".toolCard:not([hidden]) a");
+    if (links.length===1) links[0].click();
+    else links[0]?.focus();
+    return;
+  }
   if (e.isComposing || results.hidden) return;
   if (["ArrowDown","ArrowUp"].includes(e.key)) {
     e.preventDefault();
@@ -313,6 +404,7 @@ document.addEventListener("keydown",e=>{
 $("#content").innerHTML = section(page);
 bindLabels($("#content"));
 if (page==="github") mountStars();
+if (page==="tools") mountToolDirectory();
 const currentFile = pages[page]?.href || "index.html";
 for (const anchor of document.querySelectorAll("nav a, .siblings a")) {
   if (anchor.href === local(currentFile)) {

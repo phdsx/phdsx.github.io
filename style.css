@@ -141,6 +141,47 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-.035em}
 .libraryGrid .entry{background:white;border-radius:var(--radius);padding:32px}
 .libraryGrid .label strong{font-size:20px}
 .overview .feature small{max-width:56%;line-height:1.4}
+#scope{appearance:none;flex:none;font-size:15px;font-weight:500;color:#343943;background:transparent url(icons/caret-down.svg) right 12px center / 13px no-repeat;padding:5px 30px 5px 0;cursor:pointer;border:0;border-right:1px solid #dfe3ea;border-radius:0}
+body[data-page=tools] .search input{font-size:16px}
+.toolBar,.toolFilters,.toolKeywords{display:flex;align-items:center;flex-wrap:wrap}
+.toolBar{gap:12px;justify-content:space-between;margin-bottom:20px;scroll-margin-top:calc(var(--bar) + 20px)}
+.toolFilters{gap:8px}
+.toolFilters button{border-radius:20px;padding:9px 16px;background:#e9ecf1;font-size:14px;color:#474c56;font-weight:500}
+.toolFilters [aria-pressed=true]{background:#202126;color:#fff}
+#toolCount{font-size:14px;color:var(--muted);white-space:nowrap}
+#toolGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.toolCard{display:flex;flex-direction:column;position:relative;padding:20px;background:#fff;border-radius:21px;box-shadow:0 2px 8px #17283706;transition:box-shadow .2s}
+.toolCard .entry{padding:0 0 16px;position:static;gap:13px}
+.toolCard .entry::before{content:"";position:absolute;inset:0;border-radius:inherit}
+.toolCard .appIcon{width:46px}
+.toolCard .label{gap:5px}
+.toolCard small{font-size:13px}
+.toolKeywords{gap:6px;margin-top:auto}
+.toolKeywords button{position:relative;padding:6px 11px;background:#f2f5fa;font-size:13px;color:#526681;line-height:1.25;border-radius:10px}
+.toolKeywords [aria-pressed=true]{color:#075fb9;background:#e1efff;font-weight:600}
+#noTools{padding:44px 12px;border-radius:var(--radius);background:white}
+#noTools button{margin-top:16px}
+@media(hover:hover){
+  .toolFilters button[aria-pressed=false]:hover,.toolKeywords button:hover{color:#075fb9;background:#e1efff}
+  .toolCard:hover{box-shadow:0 6px 20px #1b345510}
+}
+@media(max-width:1010px){#toolGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .toolBar{gap:10px;margin-bottom:14px}
+  .toolFilters{gap:6px}
+  .toolFilters button{font-size:13px;padding:8px 13px}
+  .toolCard{padding:16px}
+  .toolKeywords button{padding:8px 11px}
+  #toolGrid{gap:12px}
+  #toolCount{font-size:13px}
+  #scope{font-size:14px}
+}
+@media(max-width:640px){#toolGrid{grid-template-columns:100%}}
+@media(max-width:390px){
+  body[data-page=tools] .search>img{display:none}
+  .toolFilters button{padding:8px 11px}
+  .toolKeywords button{font-size:12px;padding:8px 10px}
+}
 .starBar,.starControls,.repoOwner,.repoMeta,.repoMeta>span{display:flex;align-items:center}
 .starBar,.repoMeta{justify-content:space-between}
 .starBar{margin:3px 0 20px;flex-wrap:wrap;gap:14px}
