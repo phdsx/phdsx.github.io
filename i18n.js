@@ -1,5 +1,26 @@
 // 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
 const messages = {
+ "我的作品": ["我的作品","My work"],
+ "资源导航": ["資源導航","Resources"],
+ "在线工具": ["線上工具","Online tools"],
+ "网站收藏": ["網站收藏","Bookmarks"],
+ "其他名单": ["其他名單","Other lists"],
+ "工具与资源导航站源码": ["工具與資源導覽站原始碼","Source for this directory"],
+ "单文件图片工具源码": ["單檔圖片工具原始碼","Single-file image editor source"],
+ "开源桌面软件": ["開源桌面軟體","Open-source desktop apps"],
+ "设计资源": ["設計資源","Design resources"],
+ "按主题整理的软件和网站": ["按主題整理的軟體和網站","Apps and sites by topic"],
+ "查看名单": ["檢視名單","View lists"],
+ "在线使用或下载": ["線上使用或下載","Use online or offline"],
+ "图片、文本与开发": ["圖片、文字與開發","Images, text & code"],
+ "查看工具": ["檢視工具","Browse tools"],
+ "浏览源码": ["瀏覽原始碼","View source"],
+ "桌面与效率应用": ["桌面與生產力應用","Desktop apps"],
+ "查看软件": ["檢視軟體","Browse apps"],
+ "字体、图标与文档": ["字型、圖示與文件","Fonts, icons & docs"],
+ "浏览网站": ["瀏覽網站","Browse sites"],
+ "子栏目": ["子欄目","Subsections"],
+ "当前位置": ["目前位置","Breadcrumbs"],
  "首页": ["首頁","Home"],
  "工具箱": ["工具箱","Tools"],
  "软件": ["軟體","Software"],
@@ -250,8 +271,7 @@ function bindLabels(root) {
 }
 
 // Translate the static catalog before building the search index.
-for (const key of Object.keys(categories)) categories[key] = tr(categories[key]);
-for (const item of [...tools,...categoryLinks,...features,...explore,...releases,...software,...ai,...github,...lab,...articles,...resources]) {
+for (const item of [...tools,...Object.values(pages),...projects,...collections,...features,...explore,...releases,...software,...ai,...github,...lab,...articles,...bookmarks]) {
   item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
   for (const key of ["title","label","desc","subtitle","action","group"]) {
     if (item[key]) item[key] = tr(item[key]);

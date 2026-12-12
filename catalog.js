@@ -6,26 +6,37 @@ const shortDescriptions = {
   color: "HEX 与 RGB 互转", count: "统计字符、单词与字节",
   url: "转义和还原网址参数", base64: "UTF-8 文本编解码"
 };
-const categoryLinks = [
-  { title: "常用工具", href: "#quick", icon: "toolbox-fill", tone: "blue" },
-  { title: "软件推荐", href: "#software", icon: "stack-simple-fill", tone: "jade" },
-  { title: "开源项目", href: "#github", icon: "github-logo-fill", tone: "steel" },
-  { title: "AI 工具", href: "#ai", icon: "sparkle-fill", tone: "purple" },
-  { title: "实验室", href: "#lab", icon: "flask-fill", tone: "orange" },
-  { title: "资料库", href: "#data", icon: "folder-open-fill", tone: "cyan" }
-];
-const categories = {
-  tools: "工具箱", software: "软件中心", github: "GitHub 导航", ai: "AI 导航",
-  lab: "实验室", data: "资料库", articles: "文章"
+// Each key corresponds to a public HTML file. The build script uses the same tree.
+const tree = {
+  works: ["releases", "tools", "projects"],
+  resources: ["software", "github", "bookmarks"],
+  ai: [], lab: [], library: ["blacklist", "lists"], articles: []
 };
+const pages = {
+  works: { title: "我的作品", icon: "toolbox-fill", tone: "blue", href: "works.html" },
+  releases: { title: "软件发布", icon: "image-fill", tone: "blue", href: "releases.html" },
+  tools: { title: "在线工具", icon: "toolbox-fill", tone: "jade", href: "tools.html" },
+  projects: { title: "开源项目", icon: "brackets-curly-bold", tone: "indigo", href: "projects.html" },
+  resources: { title: "资源导航", icon: "stack-simple-fill", tone: "jade", href: "resources.html" },
+  software: { title: "软件推荐", icon: "stack-simple-fill", tone: "jade", href: "software.html" },
+  github: { title: "GitHub 精选", icon: "github-logo-fill", tone: "steel", href: "github.html" },
+  bookmarks: { title: "网站收藏", icon: "link-bold", tone: "purple", href: "bookmarks.html" },
+  ai: { title: "AI 工具", icon: "sparkle-fill", tone: "purple", href: "ai.html" },
+  lab: { title: "实验室", icon: "flask-fill", tone: "orange", href: "lab.html" },
+  library: { title: "资料库", icon: "folder-open-fill", tone: "cyan", href: "library.html" },
+  blacklist: { title: "品牌黑名单", icon: "shield-warning", tone: "steel", href: "blacklist.html" },
+  lists: { title: "其他名单", icon: "list", tone: "blue", href: "lists.html" },
+  articles: { title: "文章", icon: "book-open-text", tone: "indigo", href: "articles.html" }
+};
+const categoryLinks = Object.keys(tree).map(key=>pages[key]);
 const features = [
-  { label: "软件发布", title: "轻图", subtitle: "本地图片处理工具", action: "查看发布", href: "#software", cover: "lens" },
+  { label: "软件发布", title: "轻图", subtitle: "本地图片处理工具", action: "查看发布", href: "releases.html", cover: "lens" },
   { label: "精选项目", title: "LocalSend", subtitle: "局域网跨设备传输文件", action: "查看项目", href: "https://github.com/localsend/localsend", cover: "transfer" }
 ];
 const explore = [
-  { title: "AI 工具集", subtitle: "对话、绘画与创作", action: "查看合集", href: "#ai", cover: "spark" },
-  { title: "GitHub 精选", subtitle: "开源项目与资源", action: "浏览项目", href: "#github", cover: "code" },
-  { title: "Demo 实验室", subtitle: "创意与交互实验", action: "探索 Demo", href: "#lab", cover: "lab" }
+  { title: "AI 工具集", subtitle: "对话、绘画与创作", action: "查看合集", href: "ai.html", cover: "spark" },
+  { title: "GitHub 精选", subtitle: "开源项目与资源", action: "浏览项目", href: "github.html", cover: "code" },
+  { title: "Demo 实验室", subtitle: "创意与交互实验", action: "探索 Demo", href: "lab.html", cover: "lab" }
 ];
 const tools = [
   { id: "image", title: "图片压缩", desc: "调整尺寸、压缩与转换格式", icon: "image-fill", tone: "blue", href: "litepic.html", tags: "图片处理 png jpg jpeg webp 缩放" },
@@ -44,6 +55,10 @@ const tools = [
 
 const releases = [
   { title: "轻图", desc: "调整图片尺寸、质量和格式。单文件版可离线使用。", version: "1.0", href: "litepic.html", download: "litepic.html", art: "assets/lens.webp" }
+];
+const projects = [
+  { title: "Toolbox", desc: "工具与资源导航站源码", icon: "stack-fill", tone: "blue", href: "https://github.com/phdsx/phdsx.github.io" },
+  { title: "轻图", desc: "单文件图片工具源码", icon: "image-fill", tone: "indigo", href: "https://github.com/phdsx/phdsx.github.io/blob/master/litepic.html" }
 ];
 const software = [
   { title: "Visual Studio Code", desc: "代码编辑与调试", logo: "visual-studio-code", href: "https://code.visualstudio.com/", tags: "vscode 开发 编辑器" },
@@ -85,8 +100,7 @@ const lab = [
 
 // 只添加已核实的记录。格式为 { name: "名称", reason: "说明", source: "https://…", date: "年-月-日" }
 const brands = [];
-const resources = [
-  { id: "brands", title: "品牌黑名单", desc: "按品牌查看记录、日期与来源", icon: "shield-warning", tone: "steel" },
+const bookmarks = [
   { title: "开源字体库", desc: "Google Fonts 字体预览与下载", icon: "text-aa", tone: "purple", href: "https://fonts.google.com/" },
   { title: "配色参考", desc: "浏览 Color Hunt 配色方案", icon: "palette", tone: "rose", href: "https://colorhunt.co/" },
   { title: "Web 开发手册", desc: "MDN 中文文档", icon: "book-open-text", tone: "blue", href: "https://developer.mozilla.org/zh-CN/" },
@@ -110,3 +124,11 @@ const articles = [
     "可以在时间戳工具里输入 0，切换单位，然后对照本地时间和 UTC 时间。两者指向同一个瞬间。"
   ], more: "#tools/time", action: "试试时间戳转换" }
 ];
+
+const collections = [
+  { title: "开源桌面软件", items: [...software, ...github].filter(item =>
+    ["Firefox", "Blender", "LocalSend", "PowerToys", "Ventoy", "ShareX"].includes(item.title)) },
+  { title: "设计资源", items: bookmarks.filter(item =>
+    ["开源字体库", "配色参考", "图标资料库"].includes(item.title)) }
+];
+if (typeof module !== "undefined") module.exports = { tree, pages };

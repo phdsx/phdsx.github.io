@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7fa">
+  <meta name="description" content="常用在线工具、软件推荐、GitHub 开源项目、AI 工具、创意实验和文章资料。">
+  <link rel="icon" href="icons/stack-fill.svg">
+  <title>文章 · Toolbox</title>
+  <link rel="stylesheet" href="style.css?v=38d3a52">
+  <script src="catalog.js?v=38d3a52" defer></script>
+  <script src="i18n.js?v=38d3a52" defer></script>
+  <script src="vendor/qrcode.js?v=38d3a52" defer></script>
+  <script src="tools.js?v=38d3a52" defer></script>
+  <script src="app.js?v=38d3a52" defer></script>
+</head>
+<body data-page="articles" class="inner">
+  <header>
+    <div class="wrap bar">
+      <a href="index.html" class="brand"><img src="icons/stack-fill.svg" alt="">Toolbox</a>
+      <nav id="navigation" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <div class="branch">
+          <a href="works.html">我的作品</a>
+          <button aria-expanded="false" aria-controls="nav-works"><span class="srOnly">我的作品</span><span class="srOnly">子栏目</span><img src="icons/caret-down.svg" alt=""></button>
+          <div class="submenu" id="nav-works" hidden><a href="releases.html">软件发布</a><a href="tools.html">在线工具</a><a href="projects.html">开源项目</a></div>
+        </div>
+        <div class="branch">
+          <a href="resources.html">资源导航</a>
+          <button aria-expanded="false" aria-controls="nav-resources"><span class="srOnly">资源导航</span><span class="srOnly">子栏目</span><img src="icons/caret-down.svg" alt=""></button>
+          <div class="submenu" id="nav-resources" hidden><a href="software.html">软件推荐</a><a href="github.html">GitHub 精选</a><a href="bookmarks.html">网站收藏</a></div>
+        </div>
+        <a href="ai.html">AI 工具</a>
+        <a href="lab.html">实验室</a>
+        <div class="branch">
+          <a href="library.html">资料库</a>
+          <button aria-expanded="false" aria-controls="nav-library"><span class="srOnly">资料库</span><span class="srOnly">子栏目</span><img src="icons/caret-down.svg" alt=""></button>
+          <div class="submenu" id="nav-library" hidden><a href="blacklist.html">品牌黑名单</a><a href="lists.html">其他名单</a></div>
+        </div>
+        <a href="articles.html">文章</a>
+      </nav>
+      <div class="extras">
+        <a href="github.html"><img src="icons/github-logo-fill.svg" alt="">GitHub</a>
+        <label class="language">
+          <img src="icons/globe.svg" alt="">
+          <select id="language" aria-label="语言">
+            <option lang="zh-CN" value="zh-CN">简体中文</option>
+            <option lang="zh-TW" value="zh-TW">繁體中文</option>
+            <option lang="en" value="en">English</option>
+          </select>
+          <img src="icons/caret-down.svg" alt="">
+        </label>
+        <button id="menu" aria-expanded="false" aria-controls="navigation" aria-label="导航菜单"><img src="icons/list.svg" alt=""></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="searchArea" role="search">
+        <div class="search">
+          <img src="icons/magnifying-glass.svg" alt="">
+          <input id="query" type="text" aria-label="全站搜索" placeholder="搜索工具、软件、项目、文章…" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search">
+          <kbd>Ctrl K</kbd>
+          <button id="clear" hidden aria-label="清空搜索"><img src="icons/x.svg" alt=""></button>
+        </div>
+        <div id="results" role="listbox" aria-label="搜索结果" hidden></div>
+      </div>
+      <div id="dock" aria-label="快捷分类" role="group"></div>
+    </div>
+    <div class="wrap">
+      <div class="crumbs" role="navigation" aria-label="当前位置"><a href="index.html">首页</a><img src="icons/caret-right.svg" alt=""><span aria-current="page">文章</span></div>
+      <div class="pageTitle"><h1>文章</h1></div>
+      <div id="content"></div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="index.html"><img src="icons/stack-fill.svg" alt="">Toolbox</a>
+    <a href="tools.html">全部工具</a><a href="releases.html">软件发布</a><a href="library.html">资料库</a>
+    <button id="top" aria-label="回到顶部"><img alt="" src="icons/arrow-up.svg"></button>
+  </footer>
+  <dialog aria-labelledby="panelTitle">
+    <div class="panelTop">
+      <h2 id="panelTitle"></h2>
+      <button id="close" aria-label="关闭"><img src="icons/x.svg" alt=""></button>
+    </div>
+    <div id="panel"></div>
+  </dialog>
+  <noscript>请允许浏览器运行 JavaScript，使用本地工具和搜索。</noscript>
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

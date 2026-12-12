@@ -3,15 +3,21 @@ const esc = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;"
 const scriptBase = document.currentScript.src;
 const local = path => new URL(path, scriptBase).href;
 const icon = name => '<img src="' + local("icons/"+name+".svg") + '" alt="">';
-const groups = { tools, software: [...releases, ...software], github, ai, lab, data: resources, articles };
+const page = document.body.dataset.page || "home";
+const groups = { releases, tools, projects, software, github, bookmarks, ai, lab, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
-const categoryIcons = ["squares-four", "stack", "github-logo-fill", "sparkle", "flask", "archive", "book-open-text"];
-const searchIndex = [...directory, ...Object.keys(groups).map((key,i) => ({
-  key, title: categories[key], desc: "查看分类", href: "#" + key, icon: categoryIcons[i], tone: "steel"
-}))];
+const searchIndex = [
+  ...Object.entries(pages).map(([key, item]) => ({...item, key, desc: "查看分类"})),
+  ...collections.map(item => ({...item, key:"lists", href:pages.lists.href, icon:"list"})),
+  ...directory
+];
+const libraryLinks = [
+  {...pages.blacklist, desc: tr("按品牌查看记录、日期与来源")},
+  {...pages.lists, desc: tr("按主题整理的软件和网站")}
+];
 const dialog = $("dialog"), query = $("#query"), results = $("#results");
-let page, focusBeforePanel, dispose;
+let focusBeforePanel, dispose;
 const link = url => 'href="' + esc(url.startsWith("#") ? url : local(url)) + '"' + (/^https?:/.test(url) ? ' target="_blank" rel="noopener noreferrer"' : "");
 function badge(item) {
   if (item.logo) return '<span class="softwareIcon"><img src="'+local("logos/"+item.logo+".svg")+'" alt=""></span>';
@@ -22,7 +28,7 @@ $("#dock").innerHTML = categoryLinks.map(item =>
   '<a '+link(item.href)+'>'+badge(item)+'<span>'+esc(item.title)+'</span></a>'
 ).join("");
 function heading(title, more, key) {
-  return '<div class="heading"><h2>'+title+'</h2>'+(more ? '<a href="#'+key+'">'+more+icon("caret-right")+'</a>' : '')+'</div>';
+  return '<div class="heading"><h2>'+title+'</h2>'+(more ? '<a '+link(pages[key].href)+'>'+more+icon("caret-right")+'</a>' : '')+'</div>';
 }
 function rows(items, key, className="") {
   return '<div class="rows '+className+'">' + items.map(t =>
@@ -52,20 +58,42 @@ function home() {
     '<section>'+heading("软件推荐","全部软件","software")+rows(software.slice(0,6),"software")+'</section>'+
     '<section>'+heading("探索更多")+banners(explore,"explore")+'</section>'+
     '<div class="columns"><section>'+heading("文章与分享","全部文章","articles")+articleRows()+'</section>'+
-    '<section>'+heading("资料与名单","全部资料","data")+rows(resources.slice(0,3),"data","one")+'</section></div>';
+    '<section>'+heading("资料与名单","全部资料","library")+rows(libraryLinks,"library","one")+'</section></div>';
 }
-function softwarePage() {
-  return '<section>'+heading("软件发布")+releases.map(s =>
-    '<div class="release">'+badge(s)+'<div><h3>'+esc(s.title)+' <small>v'+esc(s.version)+'</small></h3><p>'+esc(s.desc)+'</p></div>'+
-    '<div class="actions"><a class="primary" '+link(s.href)+'>打开</a><a class="secondary" href="'+esc(local(s.download))+'" download>下载'+icon("download-simple")+'</a></div></div>'
-  ).join("")+'</section><section>'+heading("软件推荐")+rows(software,"software")+'</section>';
+function overview(key) {
+  const art = {
+    releases: ["lens","在线使用或下载","查看发布"],
+    tools: ["transfer","图片、文本与开发","查看工具"],
+    projects: ["code","Toolbox · "+tr("轻图"),"浏览源码"],
+    software: ["transfer","桌面与效率应用","查看软件"],
+    github: ["code","开源项目与资源","浏览项目"],
+    bookmarks: ["spark","字体、图标与文档","浏览网站"]
+  };
+  const cards = tree[key].map(id=>{
+    const [cover,subtitle,action] = art[id];
+    return {...pages[id],cover,subtitle:tr(subtitle),action:tr(action)};
+  });
+  const preview = key==="works" ? rows(shortcuts.slice(0,6).map(id=>tools.find(t=>t.id===id)).filter(Boolean),"tools") : rows(software.slice(0,6),"software");
+  const more = key==="works" ? heading("常用工具","全部工具","tools") : heading("软件推荐","全部软件","software");
+  return '<section>'+banners(cards,"explore overview")+'</section><section>'+more+preview+'</section>';
 }
 function section(key) {
   if (key === "home") return home();
-  if (key === "software") return softwarePage();
+  if (key === "works" || key === "resources") return overview(key);
+  if (key === "library") return rows(libraryLinks,key,"libraryGrid");
+  if (key === "blacklist") return brands.length ? brands.map(b =>
+    '<article class="record"><h2>'+esc(b.name)+'</h2><p>'+esc(b.reason)+'</p><a class="secondary" '+
+      link(b.source)+'>'+tr("查看来源")+' · '+esc(b.date)+'</a></article>').join("") :
+    '<div class="empty archiveEmpty">'+badge(pages.blacklist)+'<p>'+tr("暂时没有公开记录。")+'</p></div>';
+  if (key === "lists") return collections.map(c=>'<section>'+heading(esc(c.title))+rows(c.items,key)+'</section>').join("");
+  if (key === "releases") return releases.map(s =>
+    '<div class="release">'+badge(s)+'<div><h3>'+esc(s.title)+' <small>v'+esc(s.version)+'</small></h3><p>'+esc(s.desc)+'</p></div>'+
+    '<div class="actions"><a class="primary" '+link(s.href)+'>打开</a><a class="secondary" href="'+esc(local(s.download))+'" download>下载'+icon("download-simple")+'</a></div></div>'
+  ).join("");
+  if (key === "articles") return articleRows();
   const filters = key === "ai" ? '<div class="filter">'+["全部", ...new Set(ai.map(item=>item.group))].map((label,i) =>
     '<button aria-pressed="'+(i===0)+'">'+label+'</button>').join("")+'</div>' : "";
-  return '<section>'+heading(categories[key])+filters+(key==="articles" ? articleRows() : rows(groups[key],key))+'</section>';
+  return filters+rows(groups[key],key);
 }
 function openPanel(item) {
   if (!dialog.open) focusBeforePanel = document.activeElement;
@@ -77,10 +105,6 @@ function openPanel(item) {
   if (item.body) {
     panel.innerHTML = '<article>'+item.body.map(p=>'<p>'+esc(p)+'</p>').join("")+
       (item.more ? '<a class="secondary" '+link(item.more)+'>'+esc(item.action)+'</a>' : "")+'</article>';
-  } else if (item.id === "brands") {
-    panel.innerHTML = brands.length ? brands.map(b => '<article><h3>'+esc(b.name)+'</h3><p>'+esc(b.reason)+
-      '</p><a class="secondary" '+link(b.source)+'>'+tr("查看来源")+' · '+esc(b.date)+'</a></article>').join("") :
-      '<p class="empty">'+tr("暂时没有公开记录。")+'</p>';
   } else {
     dispose = renderTool(item.id, panel);
   }
@@ -89,25 +113,18 @@ function openPanel(item) {
   dialog.querySelector("textarea, input:not([type=color]), #panel button")?.focus({preventScroll:true});
 }
 function navigate() {
-  let [key,id] = location.hash.slice(1).split("/");
-  if (!Object.hasOwn(groups,key)) key = "home";
+  const [key,id] = location.hash.slice(1).split("/");
+  // Preserve links shared before the directories had their own files.
+  const legacy = key==="data" ? (id==="brands" ? "blacklist" : "library") : key;
+  if ((!id || key==="data") && Object.hasOwn(pages,legacy)) {
+    location.replace(local(pages[legacy].href) + location.search);
+    return;
+  }
   toggleMenu(false);
   resetSearch();
-  const item = id && directory.find(o=>o.key===key && o.id===id && !o.href.startsWith("http"));
-  // Opening a tool from search or the fixed grid preserves the underlying page.
-  if (page !== key && (!item || !page)) {
-    page = key;
-    document.body.classList.toggle("inner", key !== "home");
-    $("#content").innerHTML = section(key);
-    bindLabels($("#content"));
-    for (const el of document.querySelectorAll("header a:not(.brand)")) {
-      if (el.hash === "#"+key) el.setAttribute("aria-current","page");
-      else el.removeAttribute("aria-current");
-    }
-    window.scrollTo(0,0);
-  }
-  document.title = (item?.title || categories[page] || tr("工具与资源")) + " · Toolbox";
-  if (location.hash === "#quick") $("#quick").scrollIntoView({block:"start"});
+  const item = id && directory.find(o=>o.href===location.hash);
+  document.title = (item?.title || pages[page]?.title || tr("工具与资源")) + " · Toolbox";
+  if (location.hash === "#quick") $("#quick")?.scrollIntoView({block:"start"});
   if (location.hash === "#home" && !dialog.open) window.scrollTo(0,0);
   if (item) openPanel(item);
   else if (dialog.open) {
@@ -119,7 +136,7 @@ function navigate() {
 }
 function closePanel() {
   if (history.state?.panel) return history.back();
-  history.replaceState(null,"","#"+page);
+  history.replaceState(null,"",location.pathname+location.search);
   navigate();
 }
 $("#close").onclick = closePanel;
@@ -129,7 +146,19 @@ dialog.onclick = event => {
   const r = dialog.getBoundingClientRect();
   if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closePanel();
 };
+function showBranch(active) {
+  for (const button of document.querySelectorAll(".branch button")) {
+    const open = active === button;
+    button.setAttribute("aria-expanded", open);
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+  }
+}
+$("#navigation").onclick = e=>{
+  const button = e.target.closest(".branch button");
+  if (button) showBranch(button.getAttribute("aria-expanded")==="true" ? null : button);
+};
 function toggleMenu(open) {
+  if (!open) showBranch(null);
   $("#menu").setAttribute("aria-expanded",open);
   $("#navigation").classList.toggle("open",open);
 }
@@ -172,11 +201,11 @@ function search() {
   if (!text) return hideResults();
   const terms = text.split(/\s+/);
   const hits = searchIndex.filter(o=>{
-    const index = [o.title,o.desc,o.tags,o.group,categories[o.key],o.key].join(" ").toLowerCase();
+    const index = [o.title,o.desc,o.tags,o.group,pages[o.key].title,o.key].join(" ").toLowerCase();
     return terms.every(term=>index.includes(term));
   }).sort((a,b)=>Number(b.title.toLowerCase().includes(text))-Number(a.title.toLowerCase().includes(text)));
   results.innerHTML = hits.map((o,i)=>'<a role="option" id="result'+i+'" '+link(o.href)+'>'+badge(o)+
-    '<strong>'+esc(o.title)+'</strong><small>'+(o.desc==="查看分类" ? tr("分类") : categories[o.key])+'</small></a>').join("") ||
+    '<strong>'+esc(o.title)+'</strong><small>'+(o.desc==="查看分类" ? tr("分类") : pages[o.key].title)+'</small></a>').join("") ||
     '<p class="empty">'+tr("没有找到匹配的内容，试试其他关键词。")+'</p>';
   results.hidden = false;
   query.setAttribute("aria-expanded","true");
@@ -197,7 +226,7 @@ query.onkeydown = e => {
 };
 $("#clear").onclick = () => { resetSearch(); query.focus(); };
 document.addEventListener("click",e=>{
-  if (!e.target.closest("#menu")) toggleMenu(false);
+  if (!e.target.closest("#menu, .branch button")) toggleMenu(false);
   const anchor = e.target.closest("a");
   if (anchor?.getAttribute("href")?.startsWith("#") && anchor.hash.includes("/") &&
       !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
@@ -212,6 +241,8 @@ document.addEventListener("click",e=>{
   if (anchor?.hash && anchor.hash === location.hash && anchor.hash !== "#quick") window.scrollTo(0,0);
 });
 document.addEventListener("focusin",e=>{
+  if (!e.target.closest("nav, #menu")) toggleMenu(false);
+  else if (!e.target.closest(".branch")?.querySelector('button[aria-expanded="true"]')) showBranch(null);
   if (!e.target.closest(".searchArea")) hideResults();
 });
 document.addEventListener("keydown",e=>{
@@ -223,7 +254,31 @@ document.addEventListener("keydown",e=>{
     query.focus();
     query.select();
   }
-  if (e.key==="Escape") { resetSearch(); query.blur(); toggleMenu(false); }
+  if (e.key==="Escape") {
+    const active = $('.branch button[aria-expanded="true"]');
+    if (active) { showBranch(null); active.focus(); return; }
+    if ($("#navigation").classList.contains("open")) $("#menu").focus();
+    resetSearch(); query.blur(); toggleMenu(false);
+  }
 });
+$("#content").innerHTML = section(page);
+bindLabels($("#content"));
+const currentFile = pages[page]?.href || "index.html";
+for (const anchor of document.querySelectorAll("nav a, .siblings a")) {
+  if (anchor.href === local(currentFile)) {
+    anchor.setAttribute("aria-current","page");
+    anchor.closest(".submenu")?.parentElement.classList.add("active");
+  }
+}
+// When storage is unavailable, keep an explicit language choice across pages.
+if (new URL(location.href).searchParams.has("lang")) {
+  for (const anchor of document.querySelectorAll("a[href]")) {
+    if (anchor.href.startsWith(local("./")) && !anchor.getAttribute("href").startsWith("#") && !anchor.hasAttribute("download")) {
+      const destination = new URL(anchor.href);
+      destination.searchParams.set("lang",locale);
+      anchor.href = destination.href;
+    }
+  }
+}
 window.addEventListener("hashchange",navigate);
 navigate();
