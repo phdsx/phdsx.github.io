@@ -1,0 +1,23 @@
+:root{--muted:#676e79;--line:#e5e8ed;--brand:#076ddd;--shadow-sm:0 3px 18px #24375b0b;--text:#191a20}
+body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#191a20;background:#f6f7f9}
+*,*:before,*:after{box-sizing:border-box}
+button{cursor:pointer;font:inherit}
+.table-game main{width:min(94%,1100px);margin:24px auto}
+.table-game h1{margin:0;font-size:28px}
+.table-game .section-lede{color:var(--muted)}
+.table-game .button{color:var(--brand);background:#eaf4ff;border:0;border-radius:20px;padding:9px 18px}
+.table-game .button.primary{background:var(--brand);color:white}
+.table-game .button:disabled{opacity:.5}
+.board-wrap { display: grid; gap: 22px; grid-template-columns: minmax(280px, 560px) minmax(240px, 1fr); align-items: start; }
+.chess-board { width: 100%; max-width: 560px; aspect-ratio: 9 / 10; display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(10, 1fr); padding: 10px; border: 1px solid #b69a74; border-radius: 8px; background: #f4d9aa; box-shadow: var(--shadow-lg); }
+.chess-cell { position: relative; display: grid; place-items: center; padding: 0; border: 1px solid rgba(98,58,23,.4); background: rgba(255,255,255,.14); }
+.chess-cell.river::after { content: '楚河        汉界'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(98,58,23,.48); font-weight: 800; font-size: clamp(12px, 2.4vw, 20px); pointer-events: none; }
+.piece { width: 72%; aspect-ratio: 1; border-radius: 50%; border: 2px solid currentColor; background: #fff8e8; display: grid; place-items: center; font-weight: 900; font-size: clamp(18px, 4vw, 30px); box-shadow: 0 5px 12px rgba(98,58,23,.2); cursor: pointer; }
+.piece.red { color: #bd2831; }
+.piece.black { color: #101828; }
+.chess-cell.selected { outline: 3px solid var(--brand); outline-offset: -3px; }
+.chess-cell.legal { background: rgba(23,105,224,.17); }
+.chess-panel { padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: var(--shadow-sm); }
+.chess-panel h3 { margin-top: 0; }
+.move-list { max-height: 320px; overflow: auto; padding-left: 20px; color: var(--muted); line-height: 1.75; }
+@media(max-width:770px){.board-wrap{grid-template-columns:1fr}}

@@ -1,5 +1,10 @@
 // 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
 const messages = {
+ "游戏厅": ["遊戲廳","Game Room"],
+ "从 A 股模拟器到双人棋局，探索 33 款游戏": ["從 A 股模擬器到雙人棋局，探索 33 款遊戲","Explore 33 games, from stock trading to board games"],
+ "红果短剧电脑版": ["紅果短劇電腦版","Hongguo Desktop"],
+ "Windows 第三方播放器 · 原下载页已失效": ["Windows 第三方播放器 · 原下載頁已失效","Windows player · Original download unavailable"],
+ "在兼容的安卓车机上使用 CarPlay": ["在相容的 Android 車機上使用 CarPlay","CarPlay for compatible Android head units"],
  "3D 云游": ["3D 雲遊","3D tours"],
  "在北京、福建和青海探索 11 个三维场景": ["在北京、福建和青海探索 11 個三維場景","Explore 11 scenes in Beijing, Fujian and Qinghai"],
  "鹈鹕自行车测试": ["鵜鶘自行車測試","The pelican bicycle test"],
@@ -231,6 +236,7 @@ const messages = {
  "全部工具": ["全部工具","All tools"],
  "查看分类": ["檢視分類","Browse category"],
  "分类": ["分類","Category"],
+ "介绍": ["介紹","Info"],
  "获取": ["獲取","Get"],
  "精选推荐": ["精選推薦","Featured"],
  "软件推荐": ["軟體推薦","App picks"],

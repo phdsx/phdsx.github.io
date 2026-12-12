@@ -1,0 +1,15 @@
+.heading{flex-wrap:wrap;gap:10px 14px}
+#find{margin-left:auto;background:#e9ecf1 url(../icons/magnifying-glass.svg) 14px center/17px no-repeat;border:0;border-radius:24px;padding:10px 14px 10px 40px;font:inherit;width:270px;color:inherit}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tile{display:flex;gap:15px;align-items:center;padding:18px;border:1px solid #e9ebef;border-radius:20px;background:white;color:inherit;box-shadow:0 3px 17px #23344909;transition:box-shadow .18s}
+.tile:hover{text-decoration:none;box-shadow:0 7px 24px #23344916}
+.tile img{width:66px;height:66px;object-fit:cover;flex:none;background:#f0f3fa;border-radius:23%}
+.tile h3{font-size:16px;letter-spacing:-.015em}
+.tile p{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.tile span,#reset{color:#066bde;background:#edf5ff;border-radius:22px;margin-left:auto;padding:6px 13px;font-size:13px;font-weight:600;white-space:nowrap}
+.tile:hover span{color:white;background:#066bde}
+#reset{padding:12px 18px;margin:16px 0}
+@media(max-width:1160px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:775px){.games{grid-template-columns:1fr;gap:10px}.tile{padding:15px}.tile img{width:58px;height:58px}}
+@media(max-width:555px){#find{width:100%}.tile{gap:12px}.tile span{padding:6px 11px}.tile h3{font-size:15px}}
+@media(max-width:420px){body[data-app=scene] .expand{padding:5px 8px}}

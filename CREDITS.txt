@@ -29,4 +29,5 @@ SOFTWARE.
 
 Migrated tools and libraries: see assets/apps/NOTICES.md and assets/apps/LICENSE.
 3D tours and preview images: see tours/NOTICES.md.
+Game Room: see games/NOTICES.md.
 Pelican bicycle test (Gemini demo): see content/blog/pelican-bicycle/demos/Tailwind-LICENSE.txt.

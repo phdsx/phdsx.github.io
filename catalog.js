@@ -128,6 +128,8 @@ const projects = [
   { title: "轻图", desc: "单文件图片工具源码", icon: "image-fill", tone: "indigo", href: "https://github.com/phdsx/phdsx.github.io/blob/master/litepic.html" }
 ];
 const software = [
+  { title: "红果短剧电脑版", infoOnly: true, desc: "Windows 第三方播放器 · 原下载页已失效", icon: "television", tone: "rose", href: "https://github.com/kirinmin/hongguo", tags: "红果 紅果 Hongguo 短剧 追剧 Windows" },
+  { title: "DiPlay", desc: "在兼容的安卓车机上使用 CarPlay", icon: "car", tone: "indigo", href: "https://github.com/shihabal3amri/DiPlay", tags: "比亚迪 BYD Android iPhone 车载 导航" },
   { title: "Visual Studio Code", desc: "代码编辑与调试", logo: "visual-studio-code", href: "https://code.visualstudio.com/", tags: "vscode 开发 编辑器" },
   { title: "Obsidian", desc: "本地双向链接笔记", logo: "obsidian-icon", href: "https://obsidian.md/", tags: "知识库 markdown" },
   { title: "Figma", desc: "界面设计与原型协作", logo: "figma", href: "https://www.figma.com/" },
@@ -157,6 +159,7 @@ const ai = [
   { title: "Suno", desc: "音乐与歌曲生成", group: "图像与影音", logo: "suno", href: "https://suno.com/" }
 ];
 const lab = [
+  { id: "games", title: "游戏厅", desc: "从 A 股模拟器到双人棋局，探索 33 款游戏", icon: "gamepad", tone: "indigo", href: "games.html", tags: "小游戏 遊戲 Game Arcade 股票 模拟经营 模擬經營 A股模拟器 A股模擬器 益智 街机 棋牌 五子棋 俄罗斯方块" },
   { id: "tours", title: "3D 云游", desc: "在北京、福建和青海探索 11 个三维场景", icon: "globe", tone: "blue", href: "tours.html",
     tags: "3D云游 三维 漫游 旅行 景点 旅遊 雲遊 天坛 天壇 故宫 故宮 颐和园 頤和園 圆明园 圓明園 北京动物园 北京動物園 香山 国家植物园 國家植物園 马尾船政 馬尾船政 福州 三坊七巷 平潭 海坛岛 海壇島 西宁野生动物园 西寧野生動物園 Beijing Fujian Qinghai WebGL 3D tours" },
   { id: "flow", title: "引力微光", desc: "移动指针，拨动粒子光轨", icon: "sparkle", tone: "indigo" },

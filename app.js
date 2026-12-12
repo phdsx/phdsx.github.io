@@ -12,6 +12,11 @@ const groups = { releases, tools, projects, software, github, bookmarks, ai, lab
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
 const searchIndex = [
+  ...(typeof gameList === "undefined" ? [] : gameList.map(game => ({
+    title:game.title[languages.indexOf(locale)], key:"lab", icon:"gamepad", tone:"indigo",
+    tags:[game.id,...game.title,...game.title.map(t=>t.replaceAll(" ","")),...game.desc].join(" "),
+    href:game.url.startsWith("https:") ? "games.html?q="+encodeURIComponent(game.id) : "play.html?play="+game.id
+  }))),
   ...Object.entries(pages).map(([key, item]) => ({...item, key, desc: "查看分类"})),
   ...collections.map(item => ({...item, key:"lists", href:pages.lists.href, icon:"list"})),
   ...directory.filter(item=>item.key!=="releases" || !tools.some(tool=>tool.href===item.href))
@@ -22,7 +27,15 @@ const libraryLinks = [
 ];
 const dialog = $("dialog"), query = $("#query"), results = $("#results");
 let focusBeforePanel, dispose;
-const link = url => 'href="' + esc(url.startsWith("#") ? url : local(url)) + '"' + (/^https?:/.test(url) && url !== pages.blacklist.href ? ' target="_blank" rel="noopener noreferrer"' : "");
+function link(url) {
+  let destination = url.startsWith("#") ? url : local(url);
+  if (/^(games|play)\.html/.test(url) && new URL(location.href).searchParams.has("lang")) {
+    const scoped = new URL(destination);
+    scoped.searchParams.set("lang",locale);
+    destination = scoped.href;
+  }
+  return 'href="' + esc(destination) + '"' + (/^https?:/.test(url) && url !== pages.blacklist.href ? ' target="_blank" rel="noopener noreferrer"' : "");
+}
 function badge(item) {
   if (item.logo) return '<span class="softwareIcon"><img src="'+local("logos/"+item.logo+".svg")+'" alt=""></span>';
   if (item.art) return '<img class="releaseIcon" src="' + local(item.art) + '" alt="">';
@@ -38,7 +51,7 @@ function rows(items, key, className="") {
   return '<div class="rows '+className+'">' + items.map(t =>
     '<a class="entry" '+link(t.href || "#"+key+"/"+t.id)+'>'+badge(t)+
     '<span class="label"><strong>'+esc(t.title)+'</strong><small>'+esc(t.desc)+'</small></span>'+
-    (key === "software" ? '<span class="get">获取</span>' : className==="quickGrid" ? "" : icon(t.href?.startsWith("https:") ? "arrow-up-right":"caret-right"))+'</a>'
+    (key === "software" ? '<span class="get">'+(t.infoOnly ? '介绍' : '获取')+'</span>' : className==="quickGrid" ? "" : icon(t.href?.startsWith("https:") ? "arrow-up-right":"caret-right"))+'</a>'
   ).join("")+'</div>';
 }
 function articleRows() {

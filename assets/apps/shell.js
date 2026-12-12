@@ -26,6 +26,7 @@
       const parents = {
         articles: ["文章","文章","Articles"],
         lab: ["实验室","實驗室","Lab"],
+        games: ["游戏厅","遊戲廳","Game Room"],
         tours: ["3D 云游","3D 雲遊","3D tours"],
         ai: ["AI 工具","AI 工具","AI tools"],
         tools: ["在线工具","線上工具","Online tools"]
