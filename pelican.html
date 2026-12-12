@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="用同一条提示词，比较 9 个模型系列生成的 15 份鹈鹕骑自行车 SVG 动画。">
+  <title>鹈鹕自行车测试 · Toolbox</title>
+  <link rel="icon" href="icons/stack-fill.svg">
+  <link rel="stylesheet" href="assets/showcase.css">
+  <script src="assets/apps/shell.js?v=20261212d"></script>
+  <script defer src="assets/showcase.js"></script>
+</head>
+<body data-app="pelican">
+  <toolbox-bar data-parent="articles" data-icon="book-open-text" data-cn="鹈鹕自行车测试" data-tw="鵜鶘自行車測試" data-en="The pelican bicycle test" style="--start:#9681ff;--end:#5646dc"></toolbox-bar>
+  <main>
+    <div class="meta"><span data-tw="AI 實驗" data-en="AI experiment">AI 实验</span><span>·</span><time datetime="2026-09-25">2026-09-25</time></div>
+    <section class="prompt">
+      <div><h2><span data-tw="提示詞" data-en="Prompt">提示词</span></h2>
+        <p id="prompt">创建一个HTML，内容是SVG绘制一个鹈鹕骑自行车的2D动画。</p>
+        <p data-tw="建立一個 HTML，內容是用 SVG 繪製一個鵜鶘騎自行車的 2D 動畫。" data-en="Create an HTML page with a 2D SVG animation of a pelican riding a bicycle." class="translation"></p>
+      </div>
+      <button class="copy" type="button" aria-live="polite"><span data-tw="複製原文" data-en="Copy original">复制原文</span></button>
+    </section>
+    <div class="heading"><h2 data-tw="成果展示" data-en="Results" id="galleryTitle">成果展示</h2><span class="total" aria-live="polite"></span></div>
+    <div class="filters" data-key="model" role="group" aria-labelledby="galleryTitle"><button data-tw="全部" data-en="All" type="button" data-value="all" aria-pressed="true">全部</button><button data-tw="DeepSeek" data-en="DeepSeek" type="button" data-value="DeepSeek" aria-pressed="false">DeepSeek</button><button data-tw="Gemini" data-en="Gemini" type="button" data-value="Gemini" aria-pressed="false">Gemini</button><button data-tw="GLM" data-en="GLM" type="button" data-value="GLM" aria-pressed="false">GLM</button><button data-tw="GPT" data-en="GPT" type="button" data-value="GPT" aria-pressed="false">GPT</button><button data-tw="Grok" data-en="Grok" type="button" data-value="Grok" aria-pressed="false">Grok</button><button data-tw="HY" data-en="HY" type="button" data-value="HY" aria-pressed="false">HY</button><button data-tw="Kimi" data-en="Kimi" type="button" data-value="Kimi" aria-pressed="false">Kimi</button><button data-tw="Qwen" data-en="Qwen" type="button" data-value="Qwen" aria-pressed="false">Qwen</button><button data-tw="MiniMax" data-en="MiniMax" type="button" data-value="MiniMax" aria-pressed="false">MiniMax</button></div>
+    <section class="demos" aria-labelledby="galleryTitle">
+      <article class="demo" data-group="DeepSeek" id="deepseek-4.1-flash">
+        <div class="demo-head"><h3>DeepSeek 4.1 · Flash</h3><a href="content/blog/pelican-bicycle/demos/deepseek-4.1-flash.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/deepseek-4.1-flash.html" title="DeepSeek 4.1 · Flash" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Gemini" id="gemini-3.6-flash">
+        <div class="demo-head"><h3>Gemini 3.6 · Flash</h3><a href="content/blog/pelican-bicycle/demos/gemini-3.6-flash.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gemini-3.6-flash.html" title="Gemini 3.6 · Flash" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GLM" id="glm-5.3-workbuddy">
+        <div class="demo-head"><h3>GLM 5.3 · WorkBuddy</h3><a href="content/blog/pelican-bicycle/demos/glm-5.3-workbuddy.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/glm-5.3-workbuddy.html" title="GLM 5.3 · WorkBuddy" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GPT" id="gpt-6-astra-medium">
+        <div class="demo-head"><h3>GPT 6 · Astra · Medium</h3><a href="content/blog/pelican-bicycle/demos/gpt-6-astra-medium.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gpt-6-astra-medium.html" title="GPT 6 · Astra · Medium" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GPT" id="gpt-6-sol-high">
+        <div class="demo-head"><h3>GPT 6 · Sol · High</h3><a href="content/blog/pelican-bicycle/demos/gpt-6-sol-high.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gpt-6-sol-high.html" title="GPT 6 · Sol · High" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GPT" id="gpt-6-luna-high">
+        <div class="demo-head"><h3>GPT 6 · Luna · High</h3><a href="content/blog/pelican-bicycle/demos/gpt-6-luna-high.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gpt-6-luna-high.html" title="GPT 6 · Luna · High" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GPT" id="gpt-6-luna-ultra">
+        <div class="demo-head"><h3>GPT 6 · Luna · Ultra</h3><a href="content/blog/pelican-bicycle/demos/gpt-6-luna-ultra.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gpt-6-luna-ultra.html" title="GPT 6 · Luna · Ultra" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="GPT" id="gpt-5.6-luna-ultra">
+        <div class="demo-head"><h3>GPT 5.6 · Luna · Ultra</h3><a href="content/blog/pelican-bicycle/demos/gpt-5.6-luna-ultra.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/gpt-5.6-luna-ultra.html" title="GPT 5.6 · Luna · Ultra" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Grok" id="grok-4.6-flash">
+        <div class="demo-head"><h3>Grok 4.6 · Flash</h3><a href="content/blog/pelican-bicycle/demos/grok-4.6-flash.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/grok-4.6-flash.html" title="Grok 4.6 · Flash" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="HY" id="hy3-workbuddy">
+        <div class="demo-head"><h3>HY 3 · WorkBuddy</h3><a href="content/blog/pelican-bicycle/demos/hy3-workbuddy.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/hy3-workbuddy.html" title="HY 3 · WorkBuddy" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Kimi" id="kimi-k3-workbuddy">
+        <div class="demo-head"><h3>Kimi K3 · WorkBuddy</h3><a href="content/blog/pelican-bicycle/demos/kimi-k3-workbuddy.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/kimi-k3-workbuddy.html" title="Kimi K3 · WorkBuddy" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Qwen" id="qwen-3.7">
+        <div class="demo-head"><h3>Qwen 3.7</h3><a href="content/blog/pelican-bicycle/demos/qwen-3.7.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/qwen-3.7.html" title="Qwen 3.7" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Qwen" id="qwen-3.7-max">
+        <div class="demo-head"><h3>Qwen 3.7 · Max</h3><a href="content/blog/pelican-bicycle/demos/qwen-3.7-max.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/qwen-3.7-max.html" title="Qwen 3.7 · Max" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="Qwen" id="qwen-3.6-flash">
+        <div class="demo-head"><h3>Qwen 3.6 · Flash</h3><a href="content/blog/pelican-bicycle/demos/qwen-3.6-flash.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/qwen-3.6-flash.html" title="Qwen 3.6 · Flash" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+      <article class="demo" data-group="MiniMax" id="minimax-m3-workbuddy">
+        <div class="demo-head"><h3>MiniMax M3 · WorkBuddy</h3><a href="content/blog/pelican-bicycle/demos/minimax-m3-workbuddy.html" target="_blank" rel="noopener noreferrer"><span data-tw="單獨開啟" data-en="Open">单独打开</span> <img src="icons/arrow-up-right.svg" alt=""></a></div>
+        <div class="preview"><iframe data-src="content/blog/pelican-bicycle/demos/minimax-m3-workbuddy.html" title="MiniMax M3 · WorkBuddy" sandbox="allow-scripts" loading="lazy"></iframe></div>
+      </article>
+    </section>
+  </main>
+  <!-- Cloudflare Web Analytics -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -1,5 +1,9 @@
 // 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
 const messages = {
+ "3D 云游": ["3D 雲遊","3D tours"],
+ "在北京、福建和青海探索 11 个三维场景": ["在北京、福建和青海探索 11 個三維場景","Explore 11 scenes in Beijing, Fujian and Qinghai"],
+ "鹈鹕自行车测试": ["鵜鶘自行車測試","The pelican bicycle test"],
+ "AI 实验": ["AI 實驗","AI experiment"],
  "相机快门次数": ["相機快門次數","Shutter count"],
  "读取原片中的快门与拍摄计数": ["讀取原片中的快門與拍攝計數","Read shutter counts from original files"],
  "图片裁剪": ["圖片裁剪","Crop images"],

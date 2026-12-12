@@ -23,8 +23,15 @@
 
   class ToolboxBar extends HTMLElement {
     connectedCallback() {
-      const backAI = document.body.dataset.app==="ai-radar";
-      const parent = backAI ? choose(["AI 工具","AI 工具","AI tools"]) : choose(["在线工具","線上工具","Online tools"]);
+      const parents = {
+        articles: ["文章","文章","Articles"],
+        lab: ["实验室","實驗室","Lab"],
+        tours: ["3D 云游","3D 雲遊","3D tours"],
+        ai: ["AI 工具","AI 工具","AI tools"],
+        tools: ["在线工具","線上工具","Online tools"]
+      };
+      const section = this.dataset.parent || (document.body.dataset.app==="ai-radar" ? "ai" : "tools");
+      const parent = choose(parents[section]);
       const title = choose([this.dataset.cn,this.dataset.tw,this.dataset.en]) || document.title.split(" · ")[0];
       document.title = title+" · Toolbox";
       const shadow = this.attachShadow({mode:"open"});
@@ -51,11 +58,12 @@
         @media(max-width:395px){a:first-child{font-size:0;gap:0}}
       </style><div class="bar"><nav>
         <a href="${asset("index.html")}" aria-label="Toolbox"><img src="${asset("icons/stack-fill.svg")}" alt="">Toolbox</a>
-        <a class="back" href="${asset(backAI?"ai.html":"tools.html")}"><img src="${asset("icons/caret-right.svg")}" alt="">${parent}</a>
+        <a class="back" href="${asset(section+".html")}"><img src="${asset("icons/caret-right.svg")}" alt="">${parent}</a>
+        <slot></slot>
         <div class="lang"><img src="${asset("icons/globe.svg")}" width="18" alt=""><select aria-label="${choose(["语言","語言","Language"])}">
           <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option>
         </select></div></nav></div>`;
-      if (document.body.dataset.app!=="index") {
+      if (document.body.dataset.app!=="index" && !this.hasAttribute("compact")) {
         const band = document.createElement("div");
         band.className = "band";
         band.innerHTML = '<div class="heading"><span class="mark"><img alt=""></span><h1></h1></div>';

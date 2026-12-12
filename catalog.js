@@ -157,6 +157,8 @@ const ai = [
   { title: "Suno", desc: "音乐与歌曲生成", group: "图像与影音", logo: "suno", href: "https://suno.com/" }
 ];
 const lab = [
+  { id: "tours", title: "3D 云游", desc: "在北京、福建和青海探索 11 个三维场景", icon: "globe", tone: "blue", href: "tours.html",
+    tags: "3D云游 三维 漫游 旅行 景点 旅遊 雲遊 天坛 天壇 故宫 故宮 颐和园 頤和園 圆明园 圓明園 北京动物园 北京動物園 香山 国家植物园 國家植物園 马尾船政 馬尾船政 福州 三坊七巷 平潭 海坛岛 海壇島 西宁野生动物园 西寧野生動物園 Beijing Fujian Qinghai WebGL 3D tours" },
   { id: "flow", title: "引力微光", desc: "移动指针，拨动粒子光轨", icon: "sparkle", tone: "indigo" },
   { id: "gradient", title: "渐变工坊", desc: "调整色彩和角度，复制 CSS", icon: "swatches", tone: "rose" }
 ];
@@ -169,6 +171,8 @@ const bookmarks = [
   { title: "公共领域藏品", desc: "Smithsonian 开放获取资源", icon: "archive", tone: "orange", href: "https://www.si.edu/openaccess" }
 ];
 const articles = [
+  { id: "pelican", title: "鹈鹕自行车测试", desc: "AI 实验", icon: "book-open-text", tone: "indigo", href: "pelican.html",
+    tags: "鹈鹕测试 鹈鹕骑自行车 鵜鶘測試 鵜鶘騎自行車 AI 模型 SVG 2D 动画 動畫 提示词 pelican bicycle animation DeepSeek Gemini GLM GPT Grok HY Kimi Qwen MiniMax" },
   { id: "pictures", title: "图片压缩时，先调尺寸还是先调质量？", desc: "图片处理", body: [
     "先看图片最终会显示多大。一张 4000 像素宽的照片，如果只放在 600 像素宽的卡片里，可以先试试导出成 1200 像素宽的图片，给高像素密度屏幕留出余量。",
     "在轻图中打开原图，设置最大宽度，再选择 WebP 或 JPEG。把质量先设为 85，对比文件大小和预览。放大查看发丝、树叶、暗部渐变，这些地方比较容易出现压缩痕迹。",

@@ -43,7 +43,7 @@ function rows(items, key, className="") {
 }
 function articleRows() {
   return '<div class="articleRows">'+articles.map(a =>
-    '<a href="#articles/'+a.id+'"><span><small>'+esc(a.desc)+'</small><strong>'+esc(a.title)+'</strong></span>'+icon("caret-right")+'</a>'
+    '<a '+link(a.href || "#articles/"+a.id)+'><span><small>'+esc(a.desc)+'</small><strong>'+esc(a.title)+'</strong></span>'+icon("caret-right")+'</a>'
   ).join("")+'</div>';
 }
 function banners(items, layout) {
@@ -252,7 +252,7 @@ function openPanel(item) {
 }
 function navigate() {
   const [key,id] = location.hash.slice(1).split("/");
-  const standalone = key==="tools" && id && tools.find(t=>t.id===id && t.href);
+  const standalone = id && ["tools","articles","lab"].includes(key) && groups[key].find(t=>t.id===id && t.href);
   if (standalone) {
     const destination = new URL(local(standalone.href));
     if (new URL(location.href).searchParams.has("lang")) destination.searchParams.set("lang",locale);
