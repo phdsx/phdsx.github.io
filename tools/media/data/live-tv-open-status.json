@@ -1,0 +1,40 @@
+{
+  "checkedAt": "2026-12-01T12:31:14.847Z",
+  "streams": [
+    {
+      "id": "lanzhou-culture",
+      "stream": "https://liveplus.lzr.com.cn/wlpd/HD/live.m3u8",
+      "status": "passed",
+      "height": 1080,
+      "startupMs": 603
+    },
+    {
+      "id": "zhejiang-international",
+      "stream": "https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8",
+      "status": "passed",
+      "height": 1080,
+      "startupMs": 803
+    },
+    {
+      "id": "xizang-chinese",
+      "stream": "https://pili-live-hls-zdzz-tv.zzxwcm.cn/zdzz-tv/nqzh.m3u8",
+      "status": "passed",
+      "height": 1080,
+      "startupMs": 1402
+    },
+    {
+      "id": "xizang-tibetan",
+      "stream": "https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8",
+      "status": "passed",
+      "height": 1080,
+      "startupMs": 1003
+    },
+    {
+      "id": "yanbian-news",
+      "stream": "https://srs.iybtv.cn/video/YBTV11/index.m3u8",
+      "status": "passed",
+      "height": 1080,
+      "startupMs": 406
+    }
+  ]
+}

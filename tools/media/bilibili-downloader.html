@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>视频在线解析 · 多平台下载</title>
+  <link rel="stylesheet" href="../../assets/apps/theme.css">
+  <script src="../../assets/apps/shell.js"></script>
+</head>
+<body data-app="bilibili-downloader">
+  <toolbox-bar data-icon="video" data-cn="视频在线解析 · 多平台下载" data-tw="影片線上解析 · 多平台下載" data-en="Multi-platform video" style="--start:#ff8299;--end:#fa2758"></toolbox-bar>
+  <main class="frame-launcher">
+    <section class="frame-sheet">
+      <h2><label for="video">视频链接或分享文案</label></h2>
+      <p>支持识别哔哩哔哩、抖音、小红书、YouTube 等平台链接。使用取帧本地版解析有权下载的公开视频。</p>
+      <input id="video" type="text" autocomplete="off" placeholder="粘贴播放页地址或分享文字" maxlength="8192">
+      <p id="platform" role="status"></p>
+      <div class="actions">
+        <a class="action" id="launch" href="http://127.0.0.1:8765/" target="_blank" rel="noreferrer">打开取帧本地版 ↗</a>
+        <a href="frames/index.html">直链与 M3U8 下载 ↗</a>
+      </div>
+      <small>平台播放页需要先启动本地服务。点击打开后，链接会带入本地版，你可以选择格式和清晰度。</small>
+    </section>
+    <section class="frame-sheet">
+      <h2>首次使用</h2>
+      <ol>
+        <li>安装 Python 3.11 或更新版本，下载并解压取帧源码。</li>
+        <li>Windows 下双击 start.cmd，等待本地服务启动。</li>
+        <li>返回此页，带着视频链接打开取帧。合并独立音视频轨道需要 FFmpeg。</li>
+      </ol>
+      <div class="actions"><a href="https://github.com/phdsx/videodownloader/archive/refs/heads/main.zip">下载源码 ZIP</a><a href="https://github.com/phdsx/videodownloader#readme">使用说明 ↗</a></div>
+    </section>
+  </main>
+  <script>
+    const input = document.getElementById("video");
+    const link = document.getElementById("launch");
+    const base = link.href;
+    const statusText = document.getElementById("platform");
+    const platforms = {"bilibili.com":"哔哩哔哩","b23.tv":"哔哩哔哩","youtube.com":"YouTube","youtu.be":"YouTube","douyin.com":"抖音","xiaohongshu.com":"小红书","xhslink.com":"小红书"};
+    input.oninput = ()=>{
+      link.href = base;
+      statusText.textContent = "";
+      if (!input.value.trim()) return;
+      const found = input.value.match(/https?:\/\/[^\s<>"，。！、]+/i);
+      let url;
+      try {
+        url = new URL(found?.[0]);
+        if (url.username || url.password) throw new Error();
+      } catch {
+        statusText.textContent = "请输入完整的 HTTP 或 HTTPS 视频链接。";
+        link.removeAttribute("href");
+        return;
+      }
+      const domain = Object.keys(platforms).find(d=>url.hostname===d || url.hostname.endsWith("."+d));
+      statusText.textContent = (platforms[domain] || url.hostname)+" · 已识别链接";
+      link.href = base+"#"+new URLSearchParams({url:url.href});
+    };
+  </script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+</body>
+</html>

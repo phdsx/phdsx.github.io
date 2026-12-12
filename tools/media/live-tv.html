@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
+  <title>电视直播 · Toolbox</title>
+  <link rel="stylesheet" href="../../assets/apps/base.css?v=20261119searchnav">
+  <link rel="stylesheet" href="styles/live-tv.css?v=20261201sources">
+
+  <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
+  <script type="module" src="scripts/live-tv.mjs?v=20261201catalog"></script>
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="stylesheet" href="../../assets/apps/theme.css">
+  <script src="../../assets/apps/shell.js"></script>
+  <script src="../../assets/apps/locales.js"></script>
+</head>
+<body data-app="live-tv" class="live-tv-page">
+  <toolbox-bar data-icon="television" data-cn="电视直播" data-tw="電視直播" data-en="Live TV" style="--start:#bb8fff;--end:#773ff3"></toolbox-bar>
+
+  <a class="skip-link" href="#main" data-i18n="common.skip">跳到主要内容</a>
+
+  <main class="toolbox-container tv-main" id="main" tabindex="-1">
+    <header class="tv-heading">
+      <div>
+        <h1 data-i18n="liveTV.name">电视直播</h1>
+        <p data-i18n="liveTV.intro">在浏览器里收看央视、卫视和地方台。</p>
+      </div>
+      <button class="tv-bookings-open" id="tv-bookings-open" type="button" aria-haspopup="dialog" aria-controls="tv-bookings">
+        <span data-i18n="liveTV.bookingsTitle">我的预约</span><span id="tv-bookings-count" aria-hidden="true" hidden></span>
+      </button>
+    </header>
+    <div class="tv-layout">
+      <section class="tv-player" aria-labelledby="tv-channel-name">
+        <div class="tv-stage" id="tv-stage" data-state="loading">
+          <div class="tv-video-slot" id="tv-video-slot"></div>
+          <div class="tv-stage-message" id="tv-stage-message">
+            <button type="button" class="tv-play" id="tv-play" hidden>
+              <span class="tv-play-icon" aria-hidden="true"></span><span id="tv-play-label">播放直播</span>
+            </button>
+            <p id="tv-stage-detail" data-i18n="liveTV.loadingChannels">正在加载频道…</p>
+            <a class="tv-stage-link" id="tv-stage-link" target="_blank" rel="noopener noreferrer" data-i18n="liveTV.official" hidden>去官网观看</a>
+          </div>
+        </div>
+        <div class="tv-player-details">
+          <div class="tv-channel-meta">
+            <span class="tv-monogram" id="tv-current-badge" aria-hidden="true" hidden></span>
+            <div>
+              <h2 id="tv-channel-name" data-i18n="liveTV.player">直播播放器</h2>
+              <p id="tv-channel-source" hidden></p>
+            </div>
+          </div>
+          <div class="tv-player-actions" id="tv-player-actions" hidden>
+            <label class="tv-source-control" id="tv-source-control" hidden>
+              <span data-i18n="liveTV.sourceSelect">播放线路</span>
+              <select id="tv-source-select"></select>
+            </label>
+            <button type="button" class="tv-current-favorite" id="tv-current-favorite" aria-pressed="false"><span aria-hidden="true">☆</span> <span id="tv-favorite-label">收藏</span></button>
+            <a id="tv-official" target="_blank" rel="noopener noreferrer"><span data-i18n="liveTV.official">去官网观看</span><span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <p class="sr-only" id="tv-status" role="status" aria-atomic="true"></p>
+      </section>
+      <section class="tv-guide" aria-labelledby="tv-guide-title">
+        <div class="tv-guide-head">
+          <div class="tv-guide-heading"><h2 id="tv-guide-title" data-i18n="liveTV.guide">频道列表</h2><p id="tv-count"></p></div>
+          <div class="tv-searchbox">
+            <img src="../../icons/magnifying-glass.svg" alt="" width="17" height="17">
+            <label class="sr-only" for="tv-search" data-i18n="liveTV.search">搜索频道</label>
+            <input id="tv-search" type="search" placeholder="搜索频道" maxlength="100" autocomplete="off" data-i18n-attr="placeholder:liveTV.search">
+          </div>
+          <div class="tv-filters" role="group" aria-label="频道筛选" data-i18n-attr="aria-label:liveTV.filters">
+            <button type="button" data-tv-filter="all" aria-pressed="true" data-i18n="liveTV.all">全部</button>
+            <button type="button" data-tv-filter="national" aria-pressed="false" data-i18n="liveTV.national">央视与总台</button>
+            <button type="button" data-tv-filter="regional" aria-pressed="false" data-i18n="liveTV.regional">地方台</button>
+            <button type="button" data-tv-filter="open" aria-pressed="false" data-i18n="liveTV.openCatalogue">公开频道</button>
+            <button type="button" data-tv-filter="custom" aria-pressed="false" data-i18n="liveTV.custom">自定义</button>
+            <button type="button" data-tv-filter="favorites" aria-pressed="false" data-i18n="liveTV.favorites">收藏</button>
+            <button type="button" data-tv-filter="recent" aria-pressed="false" data-i18n="liveTV.recent">最近</button>
+          </div>
+          <p class="tv-guide-note" id="tv-open-checked" hidden></p>
+          <details class="tv-import" id="tv-import">
+            <summary data-i18n="liveTV.playlistImport">导入 M3U</summary>
+            <div class="tv-import-body">
+              <form id="tv-playlist-form" novalidate>
+                <fieldset id="tv-playlist-controls" disabled>
+                  <label for="tv-playlist-url" data-i18n="liveTV.playlistLink">播放列表链接</label>
+                  <div class="tv-import-link">
+                    <input id="tv-playlist-url" name="playlist" type="url" inputmode="url" placeholder="https://…/channels.m3u" autocomplete="off" spellcheck="false" aria-describedby="tv-playlist-help">
+                    <button type="submit" data-i18n="liveTV.playlistLoadLink">导入链接</button>
+                  </div>
+                  <input class="sr-only" id="tv-playlist-file" type="file" accept=".m3u,.m3u8,application/x-mpegurl,application/vnd.apple.mpegurl" aria-describedby="tv-playlist-help">
+                  <label for="tv-playlist-file" class="tv-file-picker" data-i18n="liveTV.playlistFile">导入本地文件</label>
+                  <button type="button" id="tv-public-import" data-i18n="liveTV.importPublic" hidden>导入 iptv-org 中国区</button>
+                </fieldset>
+              </form>
+              <p id="tv-playlist-help" class="tv-import-hint" data-i18n="liveTV.playlistHelp">支持 .m3u 和 .m3u8。已导入的列表保存在当前浏览器。</p>
+              <p id="tv-playlist-status" role="status" aria-atomic="true" hidden></p>
+              <section class="tv-saved-lists" id="tv-playlist-manager" aria-labelledby="tv-playlist-title" hidden>
+                <h3 id="tv-playlist-title" data-i18n="liveTV.playlistSaved">已导入的列表</h3>
+                <ul id="tv-playlist-items"></ul>
+              </section>
+            </div>
+          </details>
+        </div>
+        <ul class="tv-channel-list" id="tv-channel-list"></ul>
+        <p class="tv-empty" id="tv-empty" hidden></p>
+        <button class="tv-more-channels" id="tv-more" type="button" data-i18n="liveTV.moreChannels" hidden>显示更多频道</button>
+        <p class="tv-guide-note" data-i18n="liveTV.guideTimezone">节目时间为北京时间</p>
+      </section>
+    </div>
+    <p class="tv-note" data-i18n="liveTV.note">直播由频道方提供。节目信号暂不可用时，可以使用官网入口。收藏和最近观看保存在当前浏览器。</p>
+    <div class="tv-reminder-notice tv-reminder-toast" data-tv-reminder-notice hidden>
+      <p data-tv-reminder-messages role="status" aria-atomic="true"></p>
+      <button type="button" data-tv-reminder-dismiss data-i18n="liveTV.reminderDismiss">关闭提醒</button>
+    </div>
+    <dialog class="tv-schedule" id="tv-schedule" aria-labelledby="tv-schedule-title">
+      <div class="tv-schedule-layout">
+        <header class="tv-schedule-head">
+          <div><h2 id="tv-schedule-title"></h2><p data-i18n="liveTV.guideTimezone">节目时间为北京时间</p></div>
+          <form method="dialog"><button type="submit" autofocus data-i18n="liveTV.scheduleClose">关闭</button></form>
+        </header>
+        <div class="tv-schedule-dates" role="group" aria-label="节目日期" data-i18n-attr="aria-label:liveTV.scheduleDates">
+          <button type="button" data-schedule-day="0" aria-pressed="true"></button>
+          <button type="button" data-schedule-day="1" aria-pressed="false"></button>
+        </div>
+        <div class="tv-reminder-options">
+          <p data-i18n="liveTV.reminderHelp">提前 5 分钟提醒，请保持电视直播页打开。</p>
+          <button type="button" id="tv-notification-enable" data-i18n="liveTV.reminderNotificationEnable" hidden>开启桌面通知</button>
+        </div>
+        <p id="tv-reminder-status" class="tv-reminder-status" role="status" tabindex="-1"></p>
+        <div class="tv-reminder-notice" data-tv-reminder-notice hidden>
+          <p data-tv-reminder-messages role="status" aria-atomic="true"></p>
+          <button type="button" data-tv-reminder-dismiss data-i18n="liveTV.reminderDismiss">关闭提醒</button>
+        </div>
+        <div class="tv-schedule-content" tabindex="0" role="region" aria-label="播出安排" data-i18n-attr="aria-label:liveTV.scheduleList">
+          <ol class="tv-schedule-list" id="tv-schedule-list"></ol>
+          <p class="tv-schedule-empty" id="tv-schedule-empty" role="status" hidden></p>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="tv-schedule" id="tv-bookings" aria-labelledby="tv-bookings-title">
+      <div class="tv-schedule-layout">
+        <header class="tv-schedule-head">
+          <div><h2 id="tv-bookings-title" data-i18n="liveTV.bookingsTitle">我的预约</h2><p data-i18n="liveTV.guideTimezone">节目时间为北京时间</p></div>
+          <form method="dialog"><button type="submit" autofocus data-i18n="liveTV.scheduleClose">关闭</button></form>
+        </header>
+        <p id="tv-bookings-status" class="tv-reminder-status" role="status"></p>
+        <div class="tv-reminder-notice" data-tv-reminder-notice hidden>
+          <p data-tv-reminder-messages role="status" aria-atomic="true"></p>
+          <button type="button" data-tv-reminder-dismiss data-i18n="liveTV.reminderDismiss">关闭提醒</button>
+        </div>
+        <div class="tv-schedule-content" tabindex="0" role="region" aria-label="已预约节目" data-i18n-attr="aria-label:liveTV.bookingsList">
+          <ol class="tv-schedule-list" id="tv-bookings-list"></ol>
+          <p class="tv-schedule-empty" id="tv-bookings-empty" data-i18n="liveTV.bookingsEmpty">还没有预约。可以在频道的节目单里预约未开播的节目。</p>
+        </div>
+      </div>
+    </dialog>
+    <noscript><p class="tv-note">请启用 JavaScript 播放直播，或前往<a href="https://tv.cctv.com/live/">央视网直播</a>。</p></noscript>
+  </main>
+  <footer hidden></footer>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+</body>
+</html>

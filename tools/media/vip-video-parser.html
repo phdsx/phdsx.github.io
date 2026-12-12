@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="video-sniff-endpoint" content="">
+  <title>VIP 视频解析 · Toolbox</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #fff;
+      --ink: #101828;
+      --muted: #667085;
+      --line: #dfe6ee;
+      --brand: #1769e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+    main { width: min(calc(100% - 36px), 880px); margin: 0 auto; padding: clamp(42px, 7vw, 76px) 0; }
+    .intro { margin-bottom: 24px; }
+    .eyebrow { color: var(--brand); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    h1 { margin: 12px 0 10px; font-size: clamp(32px, 6vw, 52px); line-height: 1.1; }
+    .intro p { max-width: 650px; margin: 0; color: var(--muted); line-height: 1.75; }
+    .tool-panel { padding: clamp(20px, 5vw, 34px); border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 16px 40px rgba(16,24,40,.08); }
+    label { display: block; margin-bottom: 9px; font-weight: 750; }
+    .input-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+    input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #cbd5e1; border-radius: 7px; outline: none; font: inherit; }
+    input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(23,105,224,.11); }
+    button { min-height: 48px; padding: 0 20px; border: 1px solid var(--brand); border-radius: 7px; background: var(--brand); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+    button:hover { background: #0f4fae; }
+    .status { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+    .status[data-error] { color: #b42318; }
+    #sources { list-style: none; padding: 0; margin: 0; }
+    #sources li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding: 12px 0; }
+    #sources strong { font-size: 13px; max-width: 8em; overflow-wrap: anywhere; }
+    #sources a { overflow-wrap: anywhere; color: var(--brand); }
+    #sources button { min-height: 36px; padding: 0 10px; }
+    .notice { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 1.65; }
+    @media (max-width: 560px) {
+      .input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <meta name="theme-color" content="#f6f7f9">
+  <link rel="stylesheet" href="../../assets/apps/theme.css">
+  <script src="../../assets/apps/shell.js"></script>
+  <script src="../../assets/apps/locales.js"></script>
+</head>
+<body data-app="vip-video-parser">
+  <toolbox-bar data-icon="film-strip" data-cn="VIP 视频解析" data-tw="VIP 影片解析" data-en="Video link parser" style="--start:#505765;--end:#17181e"></toolbox-bar>
+
+  <main>
+    <section class="intro">
+      <span class="eyebrow">VIDEO TOOL</span>
+      <h1>VIP 视频解析</h1>
+      <p>粘贴网页链接后自动嗅探视频。找到的媒体地址可以直接打开或复制。</p>
+    </section>
+    <section class="tool-panel">
+      <form id="parse-form" novalidate>
+        <label for="video-url">视频页面地址</label>
+        <div class="input-row">
+          <input id="video-url" type="url" inputmode="url" placeholder="https://..." autocomplete="off" maxlength="8192" aria-describedby="status">
+          <button type="submit" id="parse-button">嗅探视频</button>
+        </div>
+      </form>
+      <p class="status" id="status" role="status"></p>
+      <ul id="sources" aria-label="视频地址"></ul>
+      <p id="local-help" hidden>动态网页或不支持跨域的链接请使用 <a href="../media/bilibili-downloader.html">取帧本地版</a>。</p>
+      <p class="notice">本工具仅供学习与技术测试，请遵守视频平台服务条款和当地法律法规。</p>
+    </section>
+  </main>
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('local-help').hidden = false;
+      document.getElementById('video-url').disabled = true;
+      document.getElementById('parse-button').disabled = true;
+    }
+  </script>
+  <script type="module" src="./scripts/video-parser.mjs"></script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+</body>
+</html>

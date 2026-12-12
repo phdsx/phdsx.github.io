@@ -1,0 +1,84 @@
+:root {
+  --paper:#f6f7f9; --ink:#191a20; --muted:#656b76; --blue:#066bde;
+  --accent:#0675ed; --brand:#066bde; --line:#e5e8ed;
+  --app-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  color-scheme:light;background:var(--paper);font-family:var(--app-font);
+}
+body[data-app]{margin:0!important;padding:0!important;display:block;min-height:100dvh;background:var(--paper)!important;color:var(--ink);font:15px/1.55 var(--app-font);-webkit-font-smoothing:antialiased}
+body[data-app] *{box-sizing:border-box}
+body[data-app] [hidden]{display:none!important}
+body[data-app] :is(input,textarea,button,select){font-family:inherit}
+body[data-app] :is(button,select){cursor:pointer}
+body[data-app] :focus-visible{outline:3px solid #0675ed61;outline-offset:2px}
+body[data-app] :is(button,input,textarea,select){border-radius:12px}
+body[data-app] :is(input,textarea,select):not([type=range],[type=checkbox],[type=radio],[type=color]){border-color:#dce2eb}
+body[data-app] button:not(:disabled):active{scale:.98}
+body[data-app] :is(button.primary,.btn-primary,.button.primary,.bg-primary){background:#0675ed;border-color:transparent;color:white}
+body[data-app] .text-primary{color:var(--blue)}
+body[data-app] h1,body[data-app]>header.bg-white,body[data-app]>div.container.flex.justify-end,
+body[data-app] :is(.json-eyebrow,.shutter-eyebrow,.diff-eyebrow,.intro>.eyebrow,.qr-eyebrow){display:none!important}
+body[data-app] h2{letter-spacing:-.02em}
+body[data-app] :is(.shutter-tool,.diff-tool,.json-tool,.share-tool,.toolbox-container,.qr-main,main.container,div.container:not(.flex),.app,.frame-launcher){
+  font-family:var(--app-font);color:var(--ink);width:min(1180px,90%);max-width:1180px;margin:0 auto;padding:0 0 48px!important;min-width:0
+}
+body[data-app] :is(.shutter-panel,.diff-panel,.json-tool .panel,.share-panel,.eq-panel,.qr-panel,.tool-panel,.frame-sheet,.timer-card,.rounded-xl.bg-white,.rounded-2xl,.word-compare .panel,.card,.ai-source,.tv-panel){
+  border-radius:22px;background:#fff;box-shadow:0 3px 15px #193a6006;border-color:#e9edf2
+}
+body[data-app] :is(.shutter-heading,.diff-tool>header,.json-tool>header,.share-tool>.intro,.eq-intro,.qr-heading,.word-container>.intro,.tv-heading,.intro){
+  margin:0 0 22px;padding-top:0;text-align:left
+}
+body[data-app] :is(.json-tool,.shutter-tool,.diff-tool,.share-tool,.qr-main) header>p:last-child{font:15px/1.6 var(--app-font);color:var(--muted);margin:0}
+body[data-app] :is(.shutter-drop,.qr-preview,.drop-zone,#dropArea){border-radius:17px}
+body[data-app] :is(.bg-white.shadow-md,.shadow-lg,.shadow-xl,.shadow-soft){box-shadow:0 3px 15px #193a6008}
+body[data-app] .pt-24>.bg-white.mb-8:first-child{box-shadow:none;background:none;margin:0 0 18px;padding:0}
+body[data-app] .pt-24>.bg-white.mb-8:first-child h2{display:none}
+body[data-app] .pt-24>.bg-white.mb-8:first-child p{margin:0;color:var(--muted);font-size:14px}
+body[data-app] .pt-24 .gap-8{gap:20px}
+body[data-app] .pt-24 .rounded-t-xl{border-radius:20px 20px 0 0}
+body[data-app] .pt-24 .rounded-b-xl{border-radius:0 0 20px 20px}
+body[data-app] .pt-24 textarea{background:white}
+body[data-app] .pt-24 .rounded-xl{border-radius:20px}
+body[data-app] .json-tool textarea,body[data-app] .diff-tool textarea{font-family:ui-monospace,Consolas,monospace}
+body[data-app="vip-video-parser"] main{padding:0 0 48px;width:min(1180px,90%)}
+body[data-app="work-countdown"]>.max-w-md{margin:8px auto;width:min(90%,460px)}
+body[data-app="work-countdown"]>.max-w-md>.bg-primary{background:linear-gradient(125deg,#087de9,#544ddc)}
+body[data-app="countdown"] .timer-card{width:min(680px,90%);margin:12px auto;padding:clamp(20px,5vw,48px);text-align:center}
+.timer-card input{border:1px solid var(--line);padding:12px 5px;background:var(--paper);width:19%;min-width:0;font-size:16px;text-align:center}
+.timer-card #startButton,.frame-launcher .action,.presentation-help button{display:inline-block;background:var(--blue);border:none;color:#fff;border-radius:22px;font-size:15px;font-weight:500;padding:11px 20px;text-decoration:none}
+.timer-card #startButton{display:block;margin:26px auto 0}
+.timer-card #countdown{font-size:clamp(28px,6vw,52px);font-variant-numeric:tabular-nums}
+.timer-card #progressBar{width:100%;border-radius:14px;overflow:hidden}
+.timer-card #progress{background:#0878ec}
+body[data-app="image-watermark-editor"]{--muted:#525d72;--accent:#0675ed;height:auto}
+body[data-app="image-watermark-editor"] .preview-wrap{min-height:260px;height:43vh;flex:none;border-radius:20px;background:#e7ebf1}
+body[data-app="image-watermark-editor"] .panel{flex:1;min-width:0;color:var(--ink);border-radius:18px;background:white;padding:16px}
+body[data-app="image-watermark-editor"] :is(.panel h3,input,select,textarea,.muted){color:var(--ink);border-color:#dadee6;max-width:100%}
+body[data-app="image-watermark-editor"] .panel :is(input,select,textarea){background:#f2f4f8}
+body[data-app="image-watermark-editor"] .panel .row{flex-wrap:wrap}
+body[data-app="image-watermark-editor"] :is(.col,.topbar>div,.exif-field input){min-width:0}
+body[data-app="image-watermark-editor"] .topbar{flex-wrap:wrap}
+body[data-app="image-watermark-editor"] .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+body[data-app="image-watermark-editor"] .dragger{color:white}
+body[data-app="ppt-countdown"]{overflow:auto}
+.presentation-help,.frame-sheet{background:white;border-radius:22px;padding:28px;margin:0 auto 20px}
+.presentation-help{width:min(580px,90%);margin-top:205px;text-align:center}
+.presentation-help p,.frame-sheet p{color:var(--muted);margin:12px 0 20px}
+.frame-sheet h2{font-size:21px;margin:0 0 15px}
+.frame-sheet a{color:var(--blue);text-decoration:none}
+.frame-sheet .actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.frame-sheet input{width:100%;padding:14px 16px;border:1px solid var(--line);background:var(--paper);font-size:16px}
+.frame-sheet small{display:block;margin-top:16px;color:var(--muted)}
+.frame-sheet ol{line-height:2.1;padding-left:24px}
+.frame-sheet #platform{font-weight:600;color:#175caa}
+@media(max-width:700px){
+  body[data-app] .pt-24>.bg-white.mb-8:first-child{font-size:13px}
+  body[data-app] :is(.frame-sheet,.presentation-help,.panel,.qr-panel,.eq-panel){padding:16px}
+  body[data-app] :is(.qr-main,.share-tool,.json-tool,.diff-tool,.shutter-tool) :is(input,textarea,select){min-width:0}
+  .timer-card input{width:20%;margin:0}
+  .frame-sheet .actions{gap:12px;font-size:14px}
+  .presentation-help{margin-top:215px}
+}
+
+.more-formats{font-size:14px;margin:8px auto;color:var(--muted)}
+.more-formats a{color:var(--blue);font-weight:500}
+.more-formats a:hover{text-decoration:underline}

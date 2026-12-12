@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>宝可梦视野地图 · 在线工具 · Toolbox</title><meta name="description" content="按地图视野查看宝可梦、道馆和补给站，支持地区数据源与筛选。"><link rel="icon" href="public/favicon.svg">  <meta name="theme-color" content="#f6f7f9">
+  <link rel="stylesheet" href="assets/app.css">
+  <style>
+    body{margin:0;--nav-height:66px}
+    #root .app-shell{height:calc(100dvh - var(--nav-height))}
+    #root .app-header{background:linear-gradient(#ffffffce,#fffe),url(../../../assets/wave.webp) center/cover}
+    @media(max-width:600px){body{--nav-height:59px}}
+    @media(max-width:750px) and (max-height:700px){#root .app-shell{height:auto;min-height:calc(100dvh - var(--nav-height))}}
+  </style>
+  <script src="../../../assets/apps/shell.js"></script>
+</head>
+<body data-app="index">
+  <toolbox-bar data-icon="map-pin" data-cn="宝可梦视野地图" data-tw="寶可夢視野地圖" data-en="Pokémon map" style="--start:#47e6a4;--end:#05ae64"></toolbox-bar>
+
+  <div id="root"></div>
+  <script type="module" src="assets/app.js"></script>
+  <noscript>请启用 JavaScript 以使用宝可梦地图。</noscript>
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
+</body></html>

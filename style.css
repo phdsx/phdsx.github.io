@@ -146,6 +146,14 @@ body[data-page=tools] .search input{font-size:16px}
 .toolBar,.toolFilters,.toolKeywords{display:flex;align-items:center;flex-wrap:wrap}
 .toolBar{gap:12px;justify-content:space-between;margin-bottom:20px;scroll-margin-top:calc(var(--bar) + 20px)}
 .toolFilters{gap:8px}
+#toolCategory{border:1px solid #dfe4eb;border-radius:12px;color:#222731;background:#fff url(icons/caret-down.svg) right 12px center/14px no-repeat;appearance:none;padding:9px 33px 9px 14px;cursor:pointer;font-size:14px}
+.toolBar .toolFilters{flex:1 1 auto}
+.release+.release{margin-top:16px}
+.release .appIcon{width:76px}
+@media(max-width:900px){
+  .toolBar .toolFilters{order:3;flex-basis:100%}
+  .release .appIcon{width:60px}
+}
 .toolFilters button{border-radius:20px;padding:9px 16px;background:#e9ecf1;font-size:14px;color:#474c56;font-weight:500}
 .toolFilters [aria-pressed=true]{background:#202126;color:#fff}
 #toolCount{font-size:14px;color:var(--muted);white-space:nowrap}

@@ -14,7 +14,7 @@ const directory = Object.entries(groups).flatMap(([key, items]) =>
 const searchIndex = [
   ...Object.entries(pages).map(([key, item]) => ({...item, key, desc: "查看分类"})),
   ...collections.map(item => ({...item, key:"lists", href:pages.lists.href, icon:"list"})),
-  ...directory
+  ...directory.filter(item=>item.key!=="releases" || !tools.some(tool=>tool.href===item.href))
 ];
 const libraryLinks = [
   {...pages.blacklist, desc: tr("按品牌查看记录、日期与来源")},
@@ -145,7 +145,9 @@ function matchesTerms(item,terms) {
   });
 }
 function toolDirectory() {
-  const common = ["文本","开发","设计","日期","转换","生成","压缩","编解码"];
+  const common = ["文本","图片","视频","转换","生成","压缩","倒计时"];
+  const category = '<select id="toolCategory" aria-label="'+tr("工具分类")+'"><option value="">'+tr("全部分类")+'</option>'+
+    [...new Set(tools.map(t=>t.group))].map(group=>'<option>'+esc(group)+'</option>').join("")+'</select>';
   const chip = word => '<button type="button" data-keyword="'+esc(word)+'" aria-pressed="false">'+
     esc(word ? keywordLabel(word) : tr("全部"))+'</button>';
   const cards = tools.map(tool=>
@@ -155,7 +157,7 @@ function toolDirectory() {
         icon("caret-right")+'</a>'+
       '<div class="toolKeywords">'+tool.keywords.map(chip).join("")+'</div>'+
     '</div>').join("");
-  return '<div class="toolBar"><div class="toolFilters" role="group" aria-label="常用关联词">'+
+  return '<div class="toolBar">'+category+'<div class="toolFilters" role="group" aria-label="常用关联词">'+
     ["", ...common].map(chip).join("")+'</div><span role="status" id="toolCount"></span></div>'+
     '<div id="toolGrid">'+cards+'</div>'+
     '<div class="empty" id="noTools" hidden><p>没有匹配的工具</p><button class="secondary" data-keyword="">清除筛选</button></div>';
@@ -164,16 +166,17 @@ function filteringTools() {
   return $("#scope")?.value==="tools";
 }
 function filterTools() {
+  const category = $("#toolCategory").value;
   const text = filteringTools() ? normalizeTerm(query.value) : "";
   const terms = text.split(/\s+/);
   let count = 0;
   for (const tool of tools) {
     const card = document.getElementById("tool-"+tool.id);
-    card.hidden = !matchesTerms(tool,terms);
+    card.hidden = Boolean(category && tool.group!==category) || !matchesTerms(tool,terms);
     if (!card.hidden) count++;
   }
   for (const button of document.querySelectorAll("[data-keyword][aria-pressed]")) {
-    button.setAttribute("aria-pressed",text ? toolKeywords.get(text)===button.dataset.keyword : !button.dataset.keyword);
+    button.setAttribute("aria-pressed",text ? toolKeywords.get(text)===button.dataset.keyword : !category && !button.dataset.keyword);
   }
   $("#toolCount").textContent = count===1 ? tr("共 1 个工具") : tr("共 {n} 个工具").replace("{n}",count);
   $("#noTools").hidden = count!==0;
@@ -182,6 +185,7 @@ function mountToolDirectory() {
   query.insertAdjacentHTML("beforebegin",'<select id="scope" aria-label="'+tr("搜索范围")+'">'+
     '<option value="tools">'+tr("工具")+'</option><option value="all">'+tr("全站")+'</option></select>');
   const scope = $("#scope");
+  $("#toolCategory").onchange = filterTools;
   function setScope() {
     const localOnly = filteringTools();
     query.setAttribute("role",localOnly ? "searchbox" : "combobox");
@@ -198,6 +202,7 @@ function mountToolDirectory() {
   $("#content").addEventListener("click",event=>{
     const button = event.target.closest("[data-keyword]");
     if (!button) return;
+    if (!button.dataset.keyword) $("#toolCategory").value = "";
     const word = button.getAttribute("aria-pressed")==="true" ? "" : button.dataset.keyword;
     query.value = keywordLabel(word);
     scope.value = "tools";
@@ -218,8 +223,10 @@ function section(key) {
   if (key === "library") return rows(libraryLinks,key,"libraryGrid");
   if (key === "lists") return collections.map(c=>'<section>'+heading(esc(c.title))+rows(c.items,key)+'</section>').join("");
   if (key === "releases") return releases.map(s =>
-    '<div class="release">'+badge(s)+'<div><h3>'+esc(s.title)+' <small>v'+esc(s.version)+'</small></h3><p>'+esc(s.desc)+'</p></div>'+
-    '<div class="actions"><a class="primary" '+link(s.href)+'>打开</a><a class="secondary" href="'+esc(local(s.download))+'" download>下载'+icon("download-simple")+'</a></div></div>'
+    '<div class="release">'+badge(s)+'<div><h3>'+esc(s.title)+(s.version ? ' <small>v'+esc(s.version)+'</small>' : '')+'</h3><p>'+esc(s.desc)+'</p></div>'+
+    '<div class="actions"><a class="primary" '+link(s.href)+'>打开</a>'+
+    (s.source ? '<a class="secondary" '+link(s.source)+'>本地版源码'+icon("arrow-up-right")+'</a>' :
+      '<a class="secondary" href="'+esc(local(s.download))+'" download>下载'+icon("download-simple")+'</a>')+'</div></div>'
   ).join("");
   if (key === "articles") return articleRows();
   const filters = key === "ai" ? '<div class="filter">'+["全部", ...new Set(ai.map(item=>item.group))].map((label,i) =>
@@ -245,6 +252,11 @@ function openPanel(item) {
 }
 function navigate() {
   const [key,id] = location.hash.slice(1).split("/");
+  const standalone = key==="tools" && id && tools.find(t=>t.id===id && t.href);
+  if (standalone) {
+    location.replace(local(standalone.href));
+    return;
+  }
   // Preserve links shared before the directories had their own files.
   const legacy = key==="data" ? (id==="brands" ? "blacklist" : "library") : key;
   if ((!id || key==="data") && Object.hasOwn(pages,legacy)) {
