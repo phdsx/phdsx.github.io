@@ -8,16 +8,18 @@
 
 新文案可在 `i18n.js` 按「简体原文 → 繁体、英文」追加翻译。没有翻译时保留原文。轻图的翻译内置于 `litepic.html`，单独下载也可用。Cloudflare Web Analytics 在主页 `index.html` 加载。
 
-编辑 UTF-8 编码的 `catalog.js` 即可更新首页、分类和搜索内容。列表顺序完全由文件决定，网站不收集访问记录。
+编辑 UTF-8 编码的 `catalog.js` 即可更新首页、分类和搜索内容。列表顺序完全由文件决定，不根据使用频率排序。
 
 | 位置 | 用途 |
 | --- | --- |
-| shortcuts | 首页固定工具的 ID，最后的 tools 是全部工具入口 |
-| features | 三张精选卡片。封面建议宽高比约 1.85，左半部分留给文字 |
+| categoryLinks | 搜索下的六个分类入口，其中 #quick 定位到常用工具 |
+| shortcuts / shortDescriptions | 常用工具区的八个固定 ID 和简短说明。默认使用工具箱中的描述 |
+| features | 软件发布与精选项目两张大卡，建议封面宽高比约 2，左半部分留给文字 |
+| explore | 探索更多的三张卡片，封面建议宽高比约 1.85 |
 | tools | 工具箱。独立工具设置 href，内置弹窗的处理逻辑位于 tools.js |
 | releases | 软件发布。填写名称、版本、说明、运行链接和下载文件路径 |
 | software | 推荐软件，首页展示前六项 |
-| github | GitHub 导航，首页展示第 4 到 6 项 |
+| github | GitHub 导航的项目列表 |
 | ai | AI 导航，按 group 自动生成筛选按钮 |
 | lab | 交互实验，支持独立页面和内置 Demo |
 | resources / brands | 资料与品牌记录。品牌数据为空时显示暂无公开记录 |

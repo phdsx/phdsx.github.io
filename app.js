@@ -6,7 +6,6 @@ const icon = name => '<img src="' + local("icons/"+name+".svg") + '" alt="">';
 const groups = { tools, software: [...releases, ...software], github, ai, lab, data: resources, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
-const allTools = { title: tr("全部工具"), tone: "silver", icon: "squares-four-fill", href: "#tools" };
 const categoryIcons = ["squares-four", "stack", "github-logo-fill", "sparkle", "flask", "archive", "book-open-text"];
 const searchIndex = [...directory, ...Object.keys(groups).map((key,i) => ({
   key, title: categories[key], desc: "查看分类", href: "#" + key, icon: categoryIcons[i], tone: "steel"
@@ -19,10 +18,9 @@ function badge(item) {
   if (item.art) return '<img class="releaseIcon" src="' + local(item.art) + '" alt="">';
   return '<span class="appIcon '+ (item.tone || "steel") +'">' + icon(item.icon || "github-logo-fill") + '</span>';
 }
-$("#dock").innerHTML = shortcuts.map(id => {
-  const t = id === "tools" ? allTools : directory.find(item => item.key === "tools" && item.id === id);
-  return '<a '+link(t.href)+'>'+badge(t)+'<span>'+esc(t.title)+'</span></a>';
-}).join("");
+$("#dock").innerHTML = categoryLinks.map(item =>
+  '<a '+link(item.href)+'>'+badge(item)+'<span>'+esc(item.title)+'</span></a>'
+).join("");
 function heading(title, more, key) {
   return '<div class="heading"><h2>'+title+'</h2>'+(more ? '<a href="#'+key+'">'+more+icon("caret-right")+'</a>' : '')+'</div>';
 }
@@ -30,7 +28,7 @@ function rows(items, key, className="") {
   return '<div class="rows '+className+'">' + items.map(t =>
     '<a class="entry" '+link(t.href || "#"+key+"/"+t.id)+'>'+badge(t)+
     '<span class="label"><strong>'+esc(t.title)+'</strong><small>'+esc(t.desc)+'</small></span>'+
-    (key === "software" ? '<span class="get">获取</span>' : icon(t.href?.startsWith("https:") ? "arrow-up-right":"caret-right"))+'</a>'
+    (key === "software" ? '<span class="get">获取</span>' : className==="quickGrid" ? "" : icon(t.href?.startsWith("https:") ? "arrow-up-right":"caret-right"))+'</a>'
   ).join("")+'</div>';
 }
 function articleRows() {
@@ -38,13 +36,21 @@ function articleRows() {
     '<a href="#articles/'+a.id+'"><span><small>'+esc(a.desc)+'</small><strong>'+esc(a.title)+'</strong></span>'+icon("caret-right")+'</a>'
   ).join("")+'</div>';
 }
+function banners(items, layout) {
+  return '<div class="features '+layout+'">'+items.map(f =>
+    '<a class="feature" '+link(f.href)+'><img src="'+local("assets/"+f.cover+".webp")+'" alt=""><span>'+
+    (f.label ? '<span class="eyebrow">'+esc(f.label)+'</span>' : "")+'<strong>'+esc(f.title)+
+    '</strong><small>'+esc(f.subtitle)+'</small></span><span class="action">'+esc(f.action)+
+    icon(f.href.startsWith("https:") ? "arrow-up-right" : "caret-right")+'</span></a>'
+  ).join("")+'</div>';
+}
 function home() {
-  return '<section>'+heading("精选推荐")+'<div class="features">'+features.map(f =>
-    '<a class="feature" '+link(f.href)+'><img src="'+local("assets/"+f.cover+".webp")+'" alt=""><span><strong>'+esc(f.title)+
-    '</strong><small>'+esc(f.subtitle)+'</small></span><span class="action">'+esc(f.action)+icon("caret-right")+'</span></a>'
-  ).join("")+'</div></section>'+
+  const fixedTools = shortcuts.map(id=>tools.find(t=>t.id===id)).filter(Boolean)
+    .map(item=>({...item,desc:tr(shortDescriptions[item.id] || item.desc)}));
+  return '<section id="quick">'+heading("常用工具","全部工具","tools")+rows(fixedTools,"tools","quickGrid")+'</section>'+
+    '<section>'+heading("精选推荐")+banners(features,"spotlight")+'</section>'+
     '<section>'+heading("软件推荐","全部软件","software")+rows(software.slice(0,6),"software")+'</section>'+
-    '<section>'+heading("开源项目","GitHub 导航","github")+rows(github.slice(3,6),"github")+'</section>'+
+    '<section>'+heading("探索更多")+banners(explore,"explore")+'</section>'+
     '<div class="columns"><section>'+heading("文章与分享","全部文章","articles")+articleRows()+'</section>'+
     '<section>'+heading("资料与名单","全部资料","data")+rows(resources.slice(0,3),"data","one")+'</section></div>';
 }
@@ -88,7 +94,7 @@ function navigate() {
   toggleMenu(false);
   resetSearch();
   const item = id && directory.find(o=>o.key===key && o.id===id && !o.href.startsWith("http"));
-  // Opening a tool from search or the home dock preserves the underlying page.
+  // Opening a tool from search or the fixed grid preserves the underlying page.
   if (page !== key && (!item || !page)) {
     page = key;
     document.body.classList.toggle("inner", key !== "home");
@@ -101,6 +107,8 @@ function navigate() {
     window.scrollTo(0,0);
   }
   document.title = (item?.title || categories[page] || tr("工具与资源")) + " · Toolbox";
+  if (location.hash === "#quick") $("#quick").scrollIntoView({block:"start"});
+  if (location.hash === "#home" && !dialog.open) window.scrollTo(0,0);
   if (item) openPanel(item);
   else if (dialog.open) {
     dialog.close();
@@ -201,7 +209,7 @@ document.addEventListener("click",e=>{
   }
   if (e.target.closest("#results a")) resetSearch();
   if (!e.target.closest(".searchArea")) hideResults();
-  if (anchor?.hash && anchor.hash === location.hash) window.scrollTo(0,0);
+  if (anchor?.hash && anchor.hash === location.hash && anchor.hash !== "#quick") window.scrollTo(0,0);
 });
 document.addEventListener("focusin",e=>{
   if (!e.target.closest(".searchArea")) hideResults();

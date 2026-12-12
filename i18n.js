@@ -14,6 +14,23 @@ const messages = {
  "清空搜索": ["清空搜尋","Clear search"],
  "搜索结果": ["搜尋結果","Search results"],
  "常用工具": ["常用工具","Quick tools"],
+ "缩放图片与转换格式": ["縮放圖片與轉換格式","Resize & convert images"],
+ "校验、美化与压缩": ["驗證、排版與壓縮","Validate, format & minify"],
+ "文字或链接生成二维码": ["文字或連結轉 QR 碼","Convert text or links"],
+ "日期与时间戳互转": ["日期與時間戳互轉","Convert dates & times"],
+ "HEX 与 RGB 互转": ["HEX 與 RGB 互轉","Convert HEX and RGB"],
+ "统计字符、单词与字节": ["統計字元、單字與位元組","Count words and bytes"],
+ "UTF-8 文本编解码": ["UTF-8 文字編解碼","Convert UTF-8 text"],
+ "快捷分类": ["快捷分類","Categories"],
+ "AI 工具": ["AI 工具","AI tools"],
+ "精选项目": ["精選專案","Featured project"],
+ "查看发布": ["檢視發佈","View release"],
+ "查看项目": ["檢視專案","View project"],
+ "探索更多": ["探索更多","Explore more"],
+ "GitHub 精选": ["GitHub 精選","GitHub picks"],
+ "开源项目与资源": ["開源專案與資源","Open-source projects"],
+ "浏览项目": ["瀏覽專案","Browse"],
+ "Demo 实验室": ["Demo 實驗室","Demo lab"],
  "回到顶部": ["回到頂部","Back to top"],
  "关闭": ["關閉","Close"],
  "语言": ["語言","Language"],
@@ -234,9 +251,9 @@ function bindLabels(root) {
 
 // Translate the static catalog before building the search index.
 for (const key of Object.keys(categories)) categories[key] = tr(categories[key]);
-for (const item of [...tools,...features,...releases,...software,...ai,...github,...lab,...articles,...resources]) {
+for (const item of [...tools,...categoryLinks,...features,...explore,...releases,...software,...ai,...github,...lab,...articles,...resources]) {
   item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
-  for (const key of ["title","desc","subtitle","action","group"]) {
+  for (const key of ["title","label","desc","subtitle","action","group"]) {
     if (item[key]) item[key] = tr(item[key]);
   }
   if (item.body) item.body = item.body.map(tr);

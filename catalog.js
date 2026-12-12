@@ -1,13 +1,31 @@
 // 首页和搜索共用这份静态目录。工具顺序由 shortcuts 指定，与访问记录无关。
-const shortcuts = ["image", "json", "qr", "time", "color", "count", "url", "tools"];
+const shortcuts = ["image", "json", "qr", "time", "color", "count", "url", "base64"];
+const shortDescriptions = {
+  image: "缩放图片与转换格式", json: "校验、美化与压缩",
+  qr: "文字或链接生成二维码", time: "日期与时间戳互转",
+  color: "HEX 与 RGB 互转", count: "统计字符、单词与字节",
+  url: "转义和还原网址参数", base64: "UTF-8 文本编解码"
+};
+const categoryLinks = [
+  { title: "常用工具", href: "#quick", icon: "toolbox-fill", tone: "blue" },
+  { title: "软件推荐", href: "#software", icon: "stack-simple-fill", tone: "jade" },
+  { title: "开源项目", href: "#github", icon: "github-logo-fill", tone: "steel" },
+  { title: "AI 工具", href: "#ai", icon: "sparkle-fill", tone: "purple" },
+  { title: "实验室", href: "#lab", icon: "flask-fill", tone: "orange" },
+  { title: "资料库", href: "#data", icon: "folder-open-fill", tone: "cyan" }
+];
 const categories = {
   tools: "工具箱", software: "软件中心", github: "GitHub 导航", ai: "AI 导航",
   lab: "实验室", data: "资料库", articles: "文章"
 };
 const features = [
-  { title: "轻图", subtitle: "本地图片处理工具", action: "立即使用", href: "litepic.html", cover: "lens" },
+  { label: "软件发布", title: "轻图", subtitle: "本地图片处理工具", action: "查看发布", href: "#software", cover: "lens" },
+  { label: "精选项目", title: "LocalSend", subtitle: "局域网跨设备传输文件", action: "查看项目", href: "https://github.com/localsend/localsend", cover: "transfer" }
+];
+const explore = [
   { title: "AI 工具集", subtitle: "对话、绘画与创作", action: "查看合集", href: "#ai", cover: "spark" },
-  { title: "实验室", subtitle: "创意与交互实验", action: "探索 Demo", href: "#lab", cover: "lab" }
+  { title: "GitHub 精选", subtitle: "开源项目与资源", action: "浏览项目", href: "#github", cover: "code" },
+  { title: "Demo 实验室", subtitle: "创意与交互实验", action: "探索 Demo", href: "#lab", cover: "lab" }
 ];
 const tools = [
   { id: "image", title: "图片压缩", desc: "调整尺寸、压缩与转换格式", icon: "image-fill", tone: "blue", href: "litepic.html", tags: "图片处理 png jpg jpeg webp 缩放" },
