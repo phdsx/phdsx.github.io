@@ -6,13 +6,13 @@ const mediaTypes = {
   ts: "video/mp2t", mp4: "video/mp4", m4a: "audio/mp4",
   aac: "audio/aac", mp3: "audio/mpeg", ac3: "audio/ac3", ec3: "audio/eac3",
 };
-const unsupported = "这条清单需要本地版处理，网页版支持未加密、分片连续的点播。";
+const unsupported = toolText("这条清单需要本地版处理，网页版支持未加密、分片连续的点播。");
 
 function mediaUrl(uri, base) {
   const url = new URL(uri, base);
   const localExample = ["demo.m3u8", "demo-hls.ts"].some(name => new URL(name, import.meta.url).href === url.href);
   if ((!localExample && url.protocol !== "https:") || url.username || url.password) {
-    throw new Error("网页版需要 HTTPS 清单和分片地址。请用本地版处理此链接。");
+    throw new Error(toolText("网页版需要 HTTPS 清单和分片地址。请用本地版处理此链接。"));
   }
   return url.href;
 }
@@ -22,11 +22,11 @@ async function getResource(url, headers) {
   try {
     response = await fetch(url, { headers, credentials: "omit", referrerPolicy: "no-referrer" });
   } catch {
-    throw new Error("浏览器无法读取清单或分片。源站可能限制跨域读取，可用本地版下载。");
+    throw new Error(toolText("浏览器无法读取清单或分片。源站可能限制跨域读取，可用本地版下载。"));
   }
-  if (!response.ok) throw new Error("源站返回 HTTP " + response.status + "。请检查链接是否仍然有效。");
+  if (!response.ok) throw new Error(toolText("源站返回 HTTP ") + response.status + toolText("。请检查链接是否仍然有效。"));
   if (response.headers.get("Content-Type")?.toLowerCase().startsWith("text/html")) {
-    throw new Error("源站返回了网页，请检查 M3U8 地址。");
+    throw new Error(toolText("源站返回了网页，请检查 M3U8 地址。"));
   }
   return response;
 }
@@ -35,7 +35,7 @@ async function readPlaylist(uri, mainDefinitions) {
   const response = await getResource(uri);
   const url = mediaUrl(response.url || uri);
   const data = (await response.text()).trimStart();
-  if (!/^#EXTM3U\s*(?:\r?\n|$)/.test(data)) throw new Error("链接没有返回有效的 M3U8 清单。");
+  if (!/^#EXTM3U\s*(?:\r?\n|$)/.test(data)) throw new Error(toolText("链接没有返回有效的 M3U8 清单。"));
   if (/^#EXT-X-(?:SESSION-KEY|I-FRAMES-ONLY|GAP|SKIP)\b/m.test(data) ||
       /^#EXT-X-KEY:(?![^\r\n]*\bMETHOD=NONE(?:[,\r\n]|$))/m.test(data)) {
     throw new Error(unsupported);
@@ -47,14 +47,14 @@ async function readPlaylist(uri, mainDefinitions) {
 }
 
 function getPart(item, base) {
-  if (!item.uri) throw new Error("M3U8 缺少分片地址。");
+  if (!item.uri) throw new Error(toolText("M3U8 缺少分片地址。"));
   const url = mediaUrl(item.uri, base);
   const range = item.byterange;
   if (!range) return { url };
   const { offset, length } = range;
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(length) ||
       length <= 0 || !Number.isSafeInteger(offset + length)) {
-    throw new Error("M3U8 分片的字节范围无效。");
+    throw new Error(toolText("M3U8 分片的字节范围无效。"));
   }
   return { url, offset, length };
 }
@@ -69,8 +69,8 @@ function extensionOf(url) {
 
 function planDownload({ manifest, url }, kind) {
   const segments = manifest.segments || [];
-  if (!manifest.endList) throw new Error("这条 M3U8 尚未结束。请使用完整的点播清单。");
-  if (!segments.length) throw new Error("M3U8 清单里没有可下载的分片。");
+  if (!manifest.endList) throw new Error(toolText("这条 M3U8 尚未结束。请使用完整的点播清单。"));
+  if (!segments.length) throw new Error(toolText("M3U8 清单里没有可下载的分片。"));
 
   const init = segments[0].map ? getPart(segments[0].map, url) : null;
   const parts = init ? [init] : [];
@@ -183,22 +183,22 @@ async function downloadPart(part, wholeFiles) {
   try {
     blob = await response.blob();
   } catch {
-    throw new Error("读取视频分片中断，请重试。");
+    throw new Error(toolText("读取视频分片中断，请重试。"));
   }
-  if (!blob.size) throw new Error("源站返回了空分片，请检查链接后重试。");
+  if (!blob.size) throw new Error(toolText("源站返回了空分片，请检查链接后重试。"));
   if (!part.length) return blob;
   if (response.status === 200) {
     wholeFiles.set(part.url, blob);
     return slicePart(blob, part);
   }
   if (response.status !== 206 || blob.size !== part.length) {
-    throw new Error("源站返回的分片字节数有误，下载已停止。");
+    throw new Error(toolText("源站返回的分片字节数有误，下载已停止。"));
   }
   return blob;
 }
 
 function slicePart(blob, { offset, length }) {
-  if (offset + length > blob.size) throw new Error("提供的媒体文件不包含清单指定的字节范围。");
+  if (offset + length > blob.size) throw new Error(toolText("提供的媒体文件不包含清单指定的字节范围。"));
   return blob.slice(offset, offset + length);
 }
 

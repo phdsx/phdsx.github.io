@@ -102,7 +102,7 @@ function readRelationships(data, part) {
 
 const MATH_NAMESPACE = /(?:openxmlformats\.org\/officeDocument\/2006|purl\.oclc\.org\/ooxml\/officeDocument)\/math$/;
 const IMAGE_FORMATS = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp' };
-const GRAPHIC_LABELS = { image: '图片', chart: '图表', shape: '形状', diagram: 'SmartArt', math: '公式', object: '嵌入对象' };
+const GRAPHIC_LABELS = { image: toolText('图片'), chart: toolText('图表'), shape: toolText('形状'), diagram: 'SmartArt', math: toolText('公式'), object: toolText('嵌入对象') };
 
 function isMath(element) {
   return MATH_NAMESPACE.test(element.namespaceURI || '') && ['oMath', 'oMathPara'].includes(element.localName);
@@ -193,7 +193,7 @@ function graphicReader(archive, main, body) {
   }
   let availablePreviewBytes = 32 * 1024 * 1024;
   for (const [i, node] of items.entries()) {
-    if (i >= 2000) throw new DocumentError('可比较的图形对象超过 2,000 个。请拆分文档后再比较。');
+    if (i >= 2000) throw new DocumentError(toolText('可比较的图形对象超过 2,000 个。请拆分文档后再比较。'));
     const descendants = [node, ...node.getElementsByTagName('*')];
     const refs = descendants.flatMap(element => Array.from(element.attributes)
       .filter(relationshipAttribute).map(attr => links.get(attr.value)).filter(Boolean));
@@ -278,9 +278,9 @@ function parseXml(data) {
   const encoding = data[0] === 0xff && data[1] === 0xfe ? 'utf-16le'
     : data[0] === 0xfe && data[1] === 0xff ? 'utf-16be' : 'utf-8';
   const source = new TextDecoder(encoding, { fatal: true }).decode(data);
-  if (/<!DOCTYPE/i.test(source)) throw new DocumentError('文件包含无法读取的 XML 结构。');
+  if (/<!DOCTYPE/i.test(source)) throw new DocumentError(toolText('文件包含无法读取的 XML 结构。'));
   const doc = new DOMParser().parseFromString(source, 'application/xml');
-  if (doc.getElementsByTagNameNS('*', 'parsererror').length) throw new DocumentError('文件中的 Word 内容已损坏。');
+  if (doc.getElementsByTagNameNS('*', 'parsererror').length) throw new DocumentError(toolText('文件中的 Word 内容已损坏。'));
   return doc;
 }
 
@@ -290,11 +290,11 @@ function readParts(bytes, names) {
   let total = 0;
   return unzipSync(bytes, { filter(entry) {
     if (!wanted.has(entry.name)) return false;
-    if (seen.has(entry.name)) throw new DocumentError('文件内有重复的 Word 内容。');
+    if (seen.has(entry.name)) throw new DocumentError(toolText('文件内有重复的 Word 内容。'));
     seen.add(entry.name);
     total += entry.originalSize;
     if (entry.originalSize > XML_LIMIT || total > XML_LIMIT * 1.5) {
-      throw new DocumentError('文件解压后的正文过大。请将文档拆分后再比较。');
+      throw new DocumentError(toolText('文件解压后的正文过大。请将文档拆分后再比较。'));
     }
     return true;
   } });
@@ -303,10 +303,10 @@ function readParts(bytes, names) {
 export function validateFile(file) {
   if (!/\.docx$/i.test(file.name)) {
     throw new DocumentError(/\.doc$/i.test(file.name)
-      ? '旧版 .doc 请在 Word 中另存为 .docx 后重试。' : '请选择 .docx 文件。');
+      ? toolText('旧版 .doc 请在 Word 中另存为 .docx 后重试。') : toolText('请选择 .docx 文件。'));
   }
-  if (!file.size) throw new DocumentError('文件为空。请选择有效的 .docx 文件。');
-  if (file.size > FILE_LIMIT) throw new DocumentError('文件超过 20 MB。请缩小文件或拆分后重试。');
+  if (!file.size) throw new DocumentError(toolText('文件为空。请选择有效的 .docx 文件。'));
+  if (file.size > FILE_LIMIT) throw new DocumentError(toolText('文件超过 20 MB。请缩小文件或拆分后重试。'));
 }
 
 export async function readDocument(file) {
@@ -314,15 +314,15 @@ export async function readDocument(file) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     if ([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((value, i) => bytes[i] === value)) {
-      throw new DocumentError('文件可能受密码保护，或使用了旧版 Word 格式。请在 Word 中打开并另存为未加密的 .docx。');
+      throw new DocumentError(toolText('文件可能受密码保护，或使用了旧版 Word 格式。请在 Word 中打开并另存为未加密的 .docx。'));
     }
-    if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new DocumentError('文件不是有效的 .docx，或已损坏。');
+    if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new DocumentError(toolText('文件不是有效的 .docx，或已损坏。'));
     let parts = readParts(bytes, ['[Content_Types].xml', 'word/document.xml', 'word/styles.xml', 'word/numbering.xml']);
     const types = parseXml(parts['[Content_Types].xml']);
     const main = Array.from(types?.getElementsByTagNameNS('*', 'Override') || [])
       .find(item => item.getAttribute('ContentType') === MAIN_CONTENT_TYPE)?.getAttribute('PartName')?.replace(/^\//, '');
     if (!main || /(^|\/)\.\.?($|\/)|[\\:\u0000]/.test(main)) {
-      throw new DocumentError('文件缺少有效的 Word 正文。');
+      throw new DocumentError(toolText('文件缺少有效的 Word 正文。'));
     }
     if (main !== 'word/document.xml') {
       const folder = main.slice(0, main.lastIndexOf('/') + 1);
@@ -332,7 +332,7 @@ export async function readDocument(file) {
     }
     const doc = parseXml(parts[main]);
     const body = child(doc?.documentElement, 'body');
-    if (!body) throw new DocumentError('文件缺少可读取的正文。');
+    if (!body) throw new DocumentError(toolText('文件缺少可读取的正文。'));
     const styles = readStyles(parseXml(parts['word/styles.xml']));
     const numbering = readNumbering(parseXml(parts['word/numbering.xml']));
     const archive = zipIndex(bytes);
@@ -341,7 +341,7 @@ export async function readDocument(file) {
     return { ...buildDocument(body, styles, numbering, graphicData.byNode), main, signed, previews: graphicData.previewBytes };
   } catch (error) {
     if (error instanceof DocumentError) throw error;
-    throw new DocumentError('无法读取这个 .docx。文件可能已损坏或受密码保护。');
+    throw new DocumentError(toolText('无法读取这个 .docx。文件可能已损坏或受密码保护。'));
   }
 }
 
@@ -510,9 +510,9 @@ function buildDocument(body, styles, numberLabel, graphics) {
   let unitCount = 0;
   let complexTable = false;
   const tracked = contains(body, ['ins', 'del', 'moveFrom', 'moveTo', 'cellIns', 'cellDel']);
-  if (tracked) warnings.push('含已有修订，比较可提取的修订后正文。');
+  if (tracked) warnings.push(toolText('含已有修订，比较可提取的修订后正文。'));
   const skippedContent = contains(body, ['altChunk', 'sym', 'ruby']);
-  if (skippedContent) warnings.push('含特殊 Word 内容，部分文字可能未纳入比较。');
+  if (skippedContent) warnings.push(toolText('含特殊 Word 内容，部分文字可能未纳入比较。'));
 
   function editTarget(node, text) {
     const id = paragraphIds.get(node);
@@ -535,11 +535,11 @@ function buildDocument(body, styles, numberLabel, graphics) {
   }
 
   for (const node of flowChildren(body, ['p', 'tbl'])) {
-    if (++unitCount > BLOCK_LIMIT) throw new DocumentError('可比较内容超过 5,000 个段落或单元格。请拆分文档后重试。');
+    if (++unitCount > BLOCK_LIMIT) throw new DocumentError(toolText('可比较内容超过 5,000 个段落或单元格。请拆分文档后重试。'));
     if (word(node, 'p')) {
       const text = paragraphText(node);
       if (!text.trim()) {
-        appendGraphicBlocks(node, '正文');
+        appendGraphicBlocks(node, toolText('正文'));
         continue;
       }
       const properties = child(node, 'pPr');
@@ -559,7 +559,7 @@ function buildDocument(body, styles, numberLabel, graphics) {
       const level = Math.min(8, Math.max(0, Number(list.level) || 0));
       const label = numberLabel(list.id, level);
       if (heading > 0 && heading <= 9) section = text.replace(/\s+/g, ' ').slice(0, 74);
-      const position = `第 ${++paragraph} 段`;
+      const position = toolText`第 ${++paragraph} 段`;
       blocks.push({ kind: 'paragraph', text, heading: heading > 0 && heading <= 9 ? heading : 0,
         label, level, section, position, renderId: paragraphIds.get(node), target: editTarget(node, text) });
       appendGraphicBlocks(node, position);
@@ -568,7 +568,7 @@ function buildDocument(body, styles, numberLabel, graphics) {
 
     const rows = [];
     const tableGraphics = [];
-    const tablePosition = `表 ${table + 1}`;
+    const tablePosition = toolText`表 ${table + 1}`;
     let columns = Array.from(child(node, 'tblGrid')?.children || []).filter(n => word(n, 'gridCol')).length;
     for (const row of flowChildren(node, ['tr'])) {
       const properties = child(row, 'trPr');
@@ -577,7 +577,7 @@ function buildDocument(body, styles, numberLabel, graphics) {
       if (column) complexTable = true;
       const cells = [];
       for (const cell of flowChildren(row, ['tc'])) {
-        if (++unitCount > BLOCK_LIMIT) throw new DocumentError('可比较内容超过 5,000 个段落或单元格。请拆分文档后重试。');
+        if (++unitCount > BLOCK_LIMIT) throw new DocumentError(toolText('可比较内容超过 5,000 个段落或单元格。请拆分文档后重试。'));
         const props = child(cell, 'tcPr');
         if (child(props, 'cellDel')) continue;
         const span = Math.min(100, Math.max(1, Number(attribute(child(props, 'gridSpan'))) || 1));
@@ -598,7 +598,7 @@ function buildDocument(body, styles, numberLabel, graphics) {
         if (child(props, 'vMerge') && attribute(child(props, 'vMerge')) !== 'restart') targets.fill(null);
         const renderIds = contents.map(item => word(item, 'p') ? paragraphIds.get(item) : null);
         cells.push({ column, span, text: paragraphTexts.join('\n'), targets, paragraphTexts, renderIds });
-        appendGraphicBlocks(cell, `${tablePosition} · 第 ${rows.length + 1} 行，第 ${column + 1} 列`, tableGraphics);
+        appendGraphicBlocks(cell, toolText`${tablePosition} · 第 ${rows.length + 1} 行，第 ${column + 1} 列`, tableGraphics);
         column += span;
       }
       columns = Math.max(columns, column);
@@ -611,9 +611,9 @@ function buildDocument(body, styles, numberLabel, graphics) {
       blocks.push(...tableGraphics);
     }
   }
-  if (complexTable) warnings.push('含合并或嵌套表格，按可提取文字比较，表格布局可能简化。');
+  if (complexTable) warnings.push(toolText('含合并或嵌套表格，按可提取文字比较，表格布局可能简化。'));
   if (skippedContent && !blocks.some(block => /[^\s\u001e\u001f]/.test(block.text))) {
-    throw new DocumentError('正文中没有可提取的文字或图形。');
+    throw new DocumentError(toolText('正文中没有可提取的文字或图形。'));
   }
   return { blocks, warnings };
 }
@@ -642,7 +642,7 @@ export function canRepresentText(text) {
 
 // Keep unchanged characters in their existing w:t elements. Replacements across runs retain the styles of the replaced runs in order.
 function replaceParagraphText(paragraph, replacement) {
-  if (!editableParagraph(paragraph) || !canRepresentText(replacement)) throw new Error('这段文字包含当前编辑器无法保留的结构。');
+  if (!editableParagraph(paragraph) || !canRepresentText(replacement)) throw new Error(toolText('这段文字包含当前编辑器无法保留的结构。'));
   let pieces = paragraphPieces(paragraph);
   if (!pieces.length) {
     const namespace = paragraph.namespaceURI;
@@ -669,7 +669,7 @@ function replaceParagraphText(paragraph, replacement) {
     while (source < until) {
       while (current + 1 < starts.length && source >= starts[current] + lengths[current]) current++;
       const end = Math.min(until, starts[current] + lengths[current]);
-      if (end <= source) throw new Error('文字位置已经改变。');
+      if (end <= source) throw new Error(toolText('文字位置已经改变。'));
       if (append) outputs[current].push(a.slice(source, end).join(''));
       else if (at < inserted.length) {
         outputs[current].push(inserted.slice(at, at + end - source).join(''));
@@ -711,7 +711,7 @@ function replaceParagraphText(paragraph, replacement) {
     piece.node.textContent = content;
     if (/^\s|\s$/.test(content)) piece.node.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
   }
-  if (paragraphText(paragraph) !== replacement) throw new Error('无法按原有格式写入此段文字。');
+  if (paragraphText(paragraph) !== replacement) throw new Error(toolText('无法按原有格式写入此段文字。'));
 }
 
 export async function exportDocument(file, doc, drafts) {
@@ -722,7 +722,7 @@ export async function exportDocument(file, doc, drafts) {
   const paragraphs = indexedParagraphs(body);
   for (const [id, draft] of drafts) {
     const paragraph = paragraphs[id];
-    if (!paragraph || paragraphText(paragraph) !== draft.original) throw new Error('底稿中的文字位置已改变。');
+    if (!paragraph || paragraphText(paragraph) !== draft.original) throw new Error(toolText('底稿中的文字位置已改变。'));
     replaceParagraphText(paragraph, draft.text);
   }
   const serialized = new XMLSerializer().serializeToString(xml);
@@ -761,21 +761,21 @@ export function demoFile(revised) {
   const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const para = (text, heading = false) => `<w:p>${heading ? '<w:pPr><w:outlineLvl w:val="0"/></w:pPr>' : ''}<w:r><w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
   const row = (values, header = false) => `<w:tr>${header ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${values.map(value => `<w:tc>${para(value)}</w:tc>`).join('')}</w:tr>`;
-  const drawing = '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1645920" cy="855878"/><wp:docPr id="1" name="进度示意图" descr="进度示意图"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="progress.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1645920" cy="855878"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  const drawing = '<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1645920" cy="855878"/><wp:docPr id="1" name="进度示意图" descr="进度示意图"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="progress.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1645920" cy="855878"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'.replaceAll('进度示意图', toolText('进度示意图'));
   const content = [
-    para('项目服务协议', true),
-    para('双方就项目交付、费用结算和验收安排达成以下约定。'),
-    para('一、交付与付款', true),
-    para(`甲方在收到合规发票后 ${revised ? '45' : '30'} 日内完成付款。`),
-    para('乙方应在约定日期前交付项目成果，并提供必要的操作说明。'),
-    revised ? para('如需调整交付时间，双方应以书面形式确认。') : '',
-    para('二、里程碑安排', true),
+    para(toolText('项目服务协议'), true),
+    para(toolText('双方就项目交付、费用结算和验收安排达成以下约定。')),
+    para(toolText('一、交付与付款'), true),
+    para(toolText`甲方在收到合规发票后 ${revised ? '45' : '30'} 日内完成付款。`),
+    para(toolText('乙方应在约定日期前交付项目成果，并提供必要的操作说明。')),
+    revised ? para(toolText('如需调整交付时间，双方应以书面形式确认。')) : '',
+    para(toolText('二、里程碑安排'), true),
     drawing,
-    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>${row(['阶段', '交付内容', '截止日期'], true)}${row(['初稿', '项目方案', revised ? '12 月 12 日' : '12 月 10 日'])}${row(['验收', '交付清单', '12 月 20 日'])}</w:tbl>`,
-    para('三、验收与通知', true),
-    para('甲方在收到成果后五个工作日内书面反馈验收结果。'),
-    revised ? '' : para('纸质验收报告应同步邮寄一份。'),
-    para('双方的项目联系人负责记录交付和验收过程中的书面沟通。'),
+    `<w:tbl><w:tblPr/><w:tblGrid><w:gridCol/><w:gridCol/><w:gridCol/></w:tblGrid>${row([toolText('阶段'), toolText('交付内容'), toolText('截止日期')], true)}${row([toolText('初稿'), toolText('项目方案'), revised ? toolText('12 月 12 日') : toolText('12 月 10 日')])}${row([toolText('验收'), toolText('交付清单'), toolText('12 月 20 日')])}</w:tbl>`,
+    para(toolText('三、验收与通知'), true),
+    para(toolText('甲方在收到成果后五个工作日内书面反馈验收结果。')),
+    revised ? '' : para(toolText('纸质验收报告应同步邮寄一份。')),
+    para(toolText('双方的项目联系人负责记录交付和验收过程中的书面沟通。')),
   ].join('');
   const page = '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>';
   const xml = `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${content}${page}</w:body></w:document>`;
@@ -789,5 +789,5 @@ export function demoFile(revised) {
   const bytes = zipSync({ '[Content_Types].xml': strToU8(types), '_rels/.rels': strToU8(relationships),
     'word/document.xml': strToU8(xml), 'word/_rels/document.xml.rels': strToU8(mediaLink),
     'word/media/progress.png': Uint8Array.from(atob(picture), value => value.charCodeAt(0)) });
-  return new File([bytes], revised ? '项目服务协议_修订稿.docx' : '项目服务协议_原稿.docx', { type: DOCX_MIME });
+  return new File([bytes], revised ? toolText('项目服务协议_修订稿.docx') : toolText('项目服务协议_原稿.docx'), { type: DOCX_MIME });
 }

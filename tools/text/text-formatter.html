@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="text-formatter.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="text-formatter" class="font-inter bg-gray-50 min-h-screen">
   <toolbox-bar data-icon="text-align-left" data-cn="文本格式化" data-tw="文字格式化" data-en="Format text" style="--start:#47e6a4;--end:#05ae64"></toolbox-bar>
@@ -117,7 +117,7 @@
                 <!-- 大小写转换 -->
                 <div class="bg-gray-50 p-4 rounded-lg">
                     <h4 class="font-medium text-neutral mb-3">大小写转换</h4>
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="case-buttons grid grid-cols-3 gap-2">
                         <button data-format="uppercase" class="format-btn px-3 py-2 text-sm bg-white border border-gray-200 rounded hover:border-primary hover:text-primary transition-custom btn-hover">
                             全部大写
                         </button>
@@ -286,7 +286,7 @@
         const toastIcon = document.getElementById('toast-icon');
 
         // 示例文本
-        const sampleText = `   这是一段  示例文本，   用来说明文本格式化工具的功能。
+        const sampleText = toolText`   这是一段  示例文本，   用来说明文本格式化工具的功能。
 它包含了多余的   空格和不规范的  换行。
 
 THIS IS A TEST OF CAPITALIZATION.
@@ -371,7 +371,7 @@ THIS IS A TEST OF CAPITALIZATION.
             outputText.value = text;
 
             if (!autoFormatEnabled) {
-                showToast('文本格式化完成');
+                showToast(toolText('文本格式化完成'));
             }
         }
 
@@ -401,7 +401,7 @@ THIS IS A TEST OF CAPITALIZATION.
                 formatText();
             } else {
                 // 显示已选择的格式数量
-                showToast(`已选择 ${activeFormats.size} 项格式化选项`);
+                showToast(toolText`已选择 ${activeFormats.size} 项格式化选项`);
             }
         }
 
@@ -411,7 +411,7 @@ THIS IS A TEST OF CAPITALIZATION.
             const replaceText = replaceTextInput.value;
 
             if (!findText) {
-                showToast('请输入要查找的内容', true);
+                showToast(toolText('请输入要查找的内容'), true);
                 return;
             }
 
@@ -426,14 +426,14 @@ THIS IS A TEST OF CAPITALIZATION.
                 formatText();
             }
 
-            showToast(`已替换 ${(newText.match(regex) || []).length} 处匹配内容`);
+            showToast(toolText`已替换 ${(newText.match(regex) || []).length} 处匹配内容`);
         }
 
         // 复制结果到剪贴板
         function copyToClipboard() {
             const resultText = outputText.value;
             if (!resultText) {
-                showToast('没有可复制的格式化结果', true);
+                showToast(toolText('没有可复制的格式化结果'), true);
                 return;
             }
 
@@ -444,10 +444,10 @@ THIS IS A TEST OF CAPITALIZATION.
                     copyResultBtn.classList.remove('text-green-500');
                 }, 500);
 
-                showToast('格式化结果已复制到剪贴板');
+                showToast(toolText('格式化结果已复制到剪贴板'));
             }).catch(err => {
-                showToast('复制失败，请手动复制', true);
-                console.error('无法复制内容: ', err);
+                showToast(toolText('复制失败，请手动复制'), true);
+                console.error(toolText('无法复制内容: '), err);
             });
         }
 
@@ -455,7 +455,7 @@ THIS IS A TEST OF CAPITALIZATION.
         function downloadResult() {
             const resultText = outputText.value;
             if (!resultText) {
-                showToast('没有可下载的格式化结果', true);
+                showToast(toolText('没有可下载的格式化结果'), true);
                 return;
             }
 
@@ -463,20 +463,20 @@ THIS IS A TEST OF CAPITALIZATION.
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '格式化文本结果.txt';
+            a.download = toolText('格式化文本结果.txt');
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('格式化结果已下载');
+            showToast(toolText('格式化结果已下载'));
         }
 
         // 用结果替换输入
         function replaceInputWithResult() {
             const resultText = outputText.value;
             if (!resultText) {
-                showToast('没有可替换的内容', true);
+                showToast(toolText('没有可替换的内容'), true);
                 return;
             }
 
@@ -493,7 +493,7 @@ THIS IS A TEST OF CAPITALIZATION.
                 formatText();
             }
 
-            showToast('已用结果替换输入文本');
+            showToast(toolText('已用结果替换输入文本'));
         }
 
         // 切换实时格式化模式
@@ -506,13 +506,13 @@ THIS IS A TEST OF CAPITALIZATION.
                 autoFormatBtn.querySelector('i').classList.add('fa-spin');
                 inputText.addEventListener('input', formatText);
                 formatText(); // 立即格式化一次
-                showToast('已开启实时格式化');
+                showToast(toolText('已开启实时格式化'));
             } else {
                 autoFormatBtn.classList.remove('bg-primary', 'hover:bg-primary/90', 'text-white');
                 autoFormatBtn.classList.add('bg-gray-200', 'hover:bg-gray-300', 'text-neutral');
                 autoFormatBtn.querySelector('i').classList.remove('fa-spin');
                 inputText.removeEventListener('input', formatText);
-                showToast('已关闭实时格式化');
+                showToast(toolText('已关闭实时格式化'));
             }
         }
 
@@ -531,7 +531,7 @@ THIS IS A TEST OF CAPITALIZATION.
                 formatText();
             }
 
-            showToast('已加载示例文本');
+            showToast(toolText('已加载示例文本'));
         }
 
         // 切换主题
@@ -565,7 +565,7 @@ THIS IS A TEST OF CAPITALIZATION.
                     el.classList.remove('border-gray-200');
                     el.classList.add('border-gray-700');
                 });
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
@@ -592,7 +592,7 @@ THIS IS A TEST OF CAPITALIZATION.
                     el.classList.remove('border-gray-700');
                     el.classList.add('border-gray-200');
                 });
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 
@@ -627,7 +627,7 @@ THIS IS A TEST OF CAPITALIZATION.
                 btn.classList.remove('bg-primary/10', 'border-primary', 'text-primary');
             });
             inputText.focus();
-            showToast('输入已清空');
+            showToast(toolText('输入已清空'));
         });
         copyResultBtn.addEventListener('click', copyToClipboard);
         downloadResultBtn.addEventListener('click', downloadResult);

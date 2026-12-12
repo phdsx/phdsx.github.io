@@ -88,20 +88,20 @@
       const code = tr.querySelector('code');
       const remove = tr.querySelector('button');
       const view = { row, pinyin, tone, code, remove };
-      const position = `第 ${index + 1} 行`;
+      const position = toolText`第 ${index + 1} 行`;
 
       tr.querySelector('.eq-row-number').textContent = String(index + 1);
       character.value = row.character;
-      character.setAttribute('aria-label', `${position}字符`);
-      pinyin.setAttribute('aria-label', `${position}拼音`);
-      tone.setAttribute('aria-label', `${position}声调`);
-      remove.setAttribute('aria-label', `删除${position}`);
+      character.setAttribute('aria-label', toolText`${position}字符`);
+      pinyin.setAttribute('aria-label', toolText`${position}拼音`);
+      tone.setAttribute('aria-label', toolText`${position}声调`);
+      remove.setAttribute('aria-label', toolText`删除${position}`);
       syncRow(view);
 
       character.addEventListener('change', () => {
         if (Array.from(character.value).length !== 1) {
           character.value = row.character;
-          setStatus(reviewStatus, '每行只能填写一个字符。', true);
+          setStatus(reviewStatus, toolText('每行只能填写一个字符。'), true);
           return;
         }
         row.character = character.value;
@@ -139,10 +139,10 @@
         if (reviewRows.length) {
           showGenerationStatus();
           reviewRows[Math.min(index, reviewRows.length - 1)].remove.focus();
-          setStatus(reviewStatus, '已删除该行。');
+          setStatus(reviewStatus, toolText('已删除该行。'));
         } else {
           source.focus();
-          setStatus(sourceStatus, '校验列表已清空。');
+          setStatus(sourceStatus, toolText('校验列表已清空。'));
         }
       });
 
@@ -156,7 +156,7 @@
     get('eq-review-actions').hidden = !visible.length;
     const count = get('eq-count');
     count.hidden = !visible.length;
-    count.textContent = `${visible.length} 行`;
+    count.textContent = toolText`${visible.length} 行`;
     updateOutput();
   }
 
@@ -173,19 +173,19 @@
 
   function showGenerationStatus() {
     if (!reviewRows.length) {
-      const message = nonZh.value === 'keep' ? '请输入文本。' : '请输入至少一个汉字，或选择保留非汉字。';
+      const message = nonZh.value === 'keep' ? toolText('请输入文本。') : toolText('请输入至少一个汉字，或选择保留非汉字。');
       setStatus(sourceStatus, message, true);
       return;
     }
     const missing = reviewRows.filter(({ row }) => isHan(row.character) && !row.reading).length;
     setStatus(sourceStatus, missing
-      ? `已生成 ${reviewRows.length} 行，其中 ${missing} 个汉字需手动填写拼音。`
-      : `已生成 ${reviewRows.length} 行域代码。`, Boolean(missing));
+      ? toolText`已生成 ${reviewRows.length} 行，其中 ${missing} 个汉字需手动填写拼音。`
+      : toolText`已生成 ${reviewRows.length} 行域代码。`, Boolean(missing));
   }
 
   async function copyText(text, status) {
     if (!text) {
-      setStatus(status, '没有可复制的内容。', true);
+      setStatus(status, toolText('没有可复制的内容。'), true);
       return;
     }
     try {
@@ -205,11 +205,11 @@
       } finally {
         field.remove();
         active?.focus();
-        setStatus(status, copied ? '已复制到剪贴板。' : '复制失败，请选中文本后手动复制。', !copied);
+        setStatus(status, copied ? toolText('已复制到剪贴板。') : toolText('复制失败，请选中文本后手动复制。'), !copied);
       }
       return;
     }
-    setStatus(status, '已复制到剪贴板。');
+    setStatus(status, toolText('已复制到剪贴板。'));
   }
 
   get('eq-form').addEventListener('submit', (event) => {
@@ -219,35 +219,35 @@
   get('eq-sample').addEventListener('click', () => {
     source.value = '是的\n僵硬\n中华人民共和国';
     source.focus();
-    setStatus(sourceStatus, '已填入示例。');
+    setStatus(sourceStatus, toolText('已填入示例。'));
   });
   get('eq-clear').addEventListener('click', () => {
     source.value = '';
     rows = [];
     renderRows();
     source.focus();
-    setStatus(sourceStatus, '已清空。');
+    setStatus(sourceStatus, toolText('已清空。'));
   });
   get('eq-refresh').addEventListener('click', () => {
     updateOutput();
-    setStatus(reviewStatus, '代码已刷新。');
+    setStatus(reviewStatus, toolText('代码已刷新。'));
   });
   get('eq-copy-all').addEventListener('click', () => copyText(currentCodes(), reviewStatus));
   get('eq-copy-output').addEventListener('click', () => copyText(output.value, outputStatus));
   get('eq-download').addEventListener('click', () => {
     const text = output.value || currentCodes();
     if (!text) {
-      setStatus(outputStatus, '没有可导出的内容。', true);
+      setStatus(outputStatus, toolText('没有可导出的内容。'), true);
       return;
     }
     const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/plain;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
     const date = new Date().toLocaleDateString('sv-SE');
-    link.download = `EQ单字拼音域代码_${date}.txt`;
+    link.download = toolText`EQ单字拼音域代码_${date}.txt`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(outputStatus, 'TXT 已导出。');
+    setStatus(outputStatus, toolText('TXT 已导出。'));
   });
 
   for (const input of [downValue, placeholder]) {

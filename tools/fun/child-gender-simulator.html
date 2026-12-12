@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="child-gender-simulator.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="child-gender-simulator" class="font-inter bg-gray-50 min-h-screen">
   <toolbox-bar data-icon="baby" data-cn="子女性别娱乐模拟器" data-tw="子女性別娛樂模擬器" data-en="Baby gender simulator" style="--start:#ff8299;--end:#fa2758"></toolbox-bar>
@@ -280,12 +280,12 @@
 
         // 计算步骤文本
         const calculationSteps = [
-            "正在提取染色体信息",
-            "分析父母基因序列",
-            "模拟减数分裂过程",
-            "计算染色体组合概率",
-            "生成性别预测结果",
-            "准备详细分析报告"
+            toolText("正在提取染色体信息"),
+            toolText("分析父母基因序列"),
+            toolText("模拟减数分裂过程"),
+            toolText("计算染色体组合概率"),
+            toolText("生成性别预测结果"),
+            toolText("准备详细分析报告")
         ];
 
         // 显示通知提示
@@ -399,61 +399,61 @@
                 // 双胞胎可能有三种情况
                 const twinType = Math.random();
                 if (twinType < 0.6) {
-                    genderText = "龙凤胎";
-                    probabilityText = "较高";
-                    analysisText = `根据模拟计算，双胞胎为龙凤胎的概率约为${Math.round(boyProbability)}%。\n\n` +
-                                   `其中男孩概率: ${Math.round(boyProbability)}%\n` +
-                                   `女孩概率: ${Math.round(girlProbability)}%\n\n` +
-                                   `分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
-                                   `结合已有子女情况，系统模拟了23对染色体的组合过程，` +
-                                   `得出以上预测结果。`;
+                    genderText = toolText("龙凤胎");
+                    probabilityText = toolText("较高");
+                    analysisText = toolText`根据模拟计算，双胞胎为龙凤胎的概率约为${Math.round(boyProbability)}%。\n\n` +
+                                   toolText`其中男孩概率: ${Math.round(boyProbability)}%\n` +
+                                   toolText`女孩概率: ${Math.round(girlProbability)}%\n\n` +
+                                   toolText`分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
+                                   toolText`结合已有子女情况，系统模拟了23对染色体的组合过程，` +
+                                   toolText`得出以上预测结果。`;
                 } else if (twinType < 0.8) {
-                    genderText = "两个男孩";
+                    genderText = toolText("两个男孩");
                     probabilityText = `${Math.round(boyProbability)}%`;
-                    analysisText = `根据模拟计算，双胞胎为两个男孩的概率约为${Math.round(boyProbability)}%。\n\n` +
-                                   `分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
-                                   `结合已有子女情况，系统模拟了23对染色体的组合过程，` +
-                                   `得出以上预测结果。`;
+                    analysisText = toolText`根据模拟计算，双胞胎为两个男孩的概率约为${Math.round(boyProbability)}%。\n\n` +
+                                   toolText`分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
+                                   toolText`结合已有子女情况，系统模拟了23对染色体的组合过程，` +
+                                   toolText`得出以上预测结果。`;
                 } else {
-                    genderText = "两个女孩";
+                    genderText = toolText("两个女孩");
                     probabilityText = `${Math.round(girlProbability)}%`;
-                    analysisText = `根据模拟计算，双胞胎为两个女孩的概率约为${Math.round(girlProbability)}%。\n\n` +
-                                   `分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
-                                   `结合已有子女情况，系统模拟了23对染色体的组合过程，` +
-                                   `得出以上预测结果。`;
+                    analysisText = toolText`根据模拟计算，双胞胎为两个女孩的概率约为${Math.round(girlProbability)}%。\n\n` +
+                                   toolText`分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
+                                   toolText`结合已有子女情况，系统模拟了23对染色体的组合过程，` +
+                                   toolText`得出以上预测结果。`;
                 }
             } else if (target === 'triplets') {
                 // 三胞胎情况
                 const tripletType = Math.random();
                 if (tripletType < 0.4) {
-                    genderText = "两男一女";
-                    probabilityText = "中等";
+                    genderText = toolText("两男一女");
+                    probabilityText = toolText("中等");
                 } else if (tripletType < 0.7) {
-                    genderText = "两女一男";
-                    probabilityText = "中等";
+                    genderText = toolText("两女一男");
+                    probabilityText = toolText("中等");
                 } else if (tripletType < 0.85) {
-                    genderText = "三个男孩";
+                    genderText = toolText("三个男孩");
                     probabilityText = `${Math.round(boyProbability)}%`;
                 } else {
-                    genderText = "三个女孩";
+                    genderText = toolText("三个女孩");
                     probabilityText = `${Math.round(girlProbability)}%`;
                 }
-                analysisText = `根据模拟计算，三胞胎为${genderText}的概率较高。\n\n` +
-                               `男孩平均概率: ${Math.round(boyProbability)}%\n` +
-                               `女孩平均概率: ${Math.round(girlProbability)}%\n\n` +
-                               `分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
-                               `系统模拟了多组染色体组合，得出以上预测结果。`;
+                analysisText = toolText`根据模拟计算，三胞胎为${genderText}的概率较高。\n\n` +
+                               toolText`男孩平均概率: ${Math.round(boyProbability)}%\n` +
+                               toolText`女孩平均概率: ${Math.round(girlProbability)}%\n\n` +
+                               toolText`分析依据: 父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
+                               toolText`系统模拟了多组染色体组合，得出以上预测结果。`;
             } else {
                 // 单胎情况
                 const isBoy = Math.random() < boyProbability / 100;
-                genderText = isBoy ? "男孩" : "女孩";
+                genderText = isBoy ? toolText("男孩") : toolText("女孩");
                 probabilityText = `${isBoy ? Math.round(boyProbability) : Math.round(girlProbability)}%`;
-                analysisText = `根据模拟计算，预测性别为${genderText}的概率约为${probabilityText}。\n\n` +
-                               `Y染色体继承概率: ${Math.round(boyProbability)}%\n` +
-                               `X染色体继承概率: ${Math.round(girlProbability)}%\n\n` +
-                               `分析依据: 父亲提供${isBoy ? 'Y' : 'X'}染色体，母亲提供X染色体，` +
-                               `父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
-                               `结合已有子女情况，系统模拟了性染色体的组合过程。`;
+                analysisText = toolText`根据模拟计算，预测性别为${genderText}的概率约为${probabilityText}。\n\n` +
+                               toolText`Y染色体继承概率: ${Math.round(boyProbability)}%\n` +
+                               toolText`X染色体继承概率: ${Math.round(girlProbability)}%\n\n` +
+                               toolText`分析依据: 父亲提供${isBoy ? 'Y' : 'X'}染色体，母亲提供X染色体，` +
+                               toolText`父母年龄分别为${fatherAgeVal}岁和${motherAgeVal}岁，` +
+                               toolText`结合已有子女情况，系统模拟了性染色体的组合过程。`;
             }
 
             // 更新结果显示
@@ -484,7 +484,7 @@
                 }, 500);
             });
 
-            showToast('计算完成');
+            showToast(toolText('计算完成'));
         }
 
         // 重置选择
@@ -508,18 +508,18 @@
             progressBar.style.width = '0%';
             progressPercentage.textContent = '0%';
 
-            showToast('已重置选择');
+            showToast(toolText('已重置选择'));
         }
 
         // 复制结果到剪贴板
         function copyToClipboard() {
-            const resultText = `计算对象: ${calculationTarget.options[calculationTarget.selectedIndex].text}\n` +
-                              `父亲年龄: ${fatherAge.value}岁\n` +
-                              `母亲年龄: ${motherAge.value}岁\n` +
-                              `已有子女: ${document.querySelector('input[name="children"]:checked + label').textContent}\n\n` +
-                              `预测性别: ${genderResult.textContent}\n` +
-                              `概率: ${probabilityResult.textContent}\n\n` +
-                              `详细分析:\n${detailedAnalysis.textContent}`;
+            const resultText = toolText`计算对象: ${calculationTarget.options[calculationTarget.selectedIndex].text}\n` +
+                              toolText`父亲年龄: ${fatherAge.value}岁\n` +
+                              toolText`母亲年龄: ${motherAge.value}岁\n` +
+                              toolText`已有子女: ${document.querySelector('input[name="children"]:checked + label').textContent}\n\n` +
+                              toolText`预测性别: ${genderResult.textContent}\n` +
+                              toolText`概率: ${probabilityResult.textContent}\n\n` +
+                              toolText`详细分析:\n${detailedAnalysis.textContent}`;
 
             navigator.clipboard.writeText(resultText).then(() => {
                 // 复制成功动画
@@ -528,36 +528,36 @@
                     copyResultBtn.classList.remove('text-green-500');
                 }, 500);
 
-                showToast('结果已复制到剪贴板');
+                showToast(toolText('结果已复制到剪贴板'));
             }).catch(err => {
-                showToast('复制失败，请手动复制', true);
-                console.error('无法复制内容: ', err);
+                showToast(toolText('复制失败，请手动复制'), true);
+                console.error(toolText('无法复制内容: '), err);
             });
         }
 
         // 下载结果
         function downloadResult() {
-            const resultText = `子女性别娱乐模拟器 - 模拟结果\n\n` +
-                              `计算对象: ${calculationTarget.options[calculationTarget.selectedIndex].text}\n` +
-                              `父亲年龄: ${fatherAge.value}岁\n` +
-                              `母亲年龄: ${motherAge.value}岁\n` +
-                              `已有子女: ${document.querySelector('input[name="children"]:checked + label').textContent}\n\n` +
-                              `预测性别: ${genderResult.textContent}\n` +
-                              `概率: ${probabilityResult.textContent}\n\n` +
-                              `详细分析:\n${detailedAnalysis.textContent}\n\n` +
-                              `注: 本结果仅为模拟计算，仅供娱乐参考`;
+            const resultText = toolText`子女性别娱乐模拟器 - 模拟结果\n\n` +
+                              toolText`计算对象: ${calculationTarget.options[calculationTarget.selectedIndex].text}\n` +
+                              toolText`父亲年龄: ${fatherAge.value}岁\n` +
+                              toolText`母亲年龄: ${motherAge.value}岁\n` +
+                              toolText`已有子女: ${document.querySelector('input[name="children"]:checked + label').textContent}\n\n` +
+                              toolText`预测性别: ${genderResult.textContent}\n` +
+                              toolText`概率: ${probabilityResult.textContent}\n\n` +
+                              toolText`详细分析:\n${detailedAnalysis.textContent}\n\n` +
+                              toolText`注: 本结果仅为模拟计算，仅供娱乐参考`;
 
             const blob = new Blob([resultText], { type: 'text/plain' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '子女性别娱乐模拟结果.txt';
+            a.download = toolText('子女性别娱乐模拟结果.txt');
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('结果已下载');
+            showToast(toolText('结果已下载'));
         }
 
         // 切换主题
@@ -595,7 +595,7 @@
                     el.classList.remove('border-gray-200');
                     el.classList.add('border-gray-700');
                 });
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
@@ -626,7 +626,7 @@
                     el.classList.remove('border-gray-700');
                     el.classList.add('border-gray-200');
                 });
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 

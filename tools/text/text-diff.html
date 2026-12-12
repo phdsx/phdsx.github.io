@@ -10,11 +10,11 @@
 
   <link rel="stylesheet" href="text-diff.css?v=20261001a">
 
-  <script type="module" src="text-diff.mjs?v=20261001a"></script>
+  <script type="module" src="text-diff.mjs?v=20261212c"></script>
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="text-diff">
   <toolbox-bar data-icon="git-diff" data-cn="文本差异比对" data-tw="文字差異比對" data-en="Text diff" style="--start:#8995ff;--end:#434ee7"></toolbox-bar>
@@ -54,7 +54,7 @@
       </div>
       <p class="diff-note">连续的一组变化算 1 个差异块，块内删除与新增行按顺序配对为修改。修改行中具体字符另行高亮。空白标记：· 半角空格，⇥ 制表符，□ 全角空格，⍽ 其他空白；空行单独标注。</p>
       <div class="diff-column-heads" aria-hidden="true"><span>原始文本</span><span>对比文本</span></div>
-      <div id="diff-output" class="diff-output" role="region" aria-label="左右对齐的文本差异" tabindex="0" translate="no"><p class="diff-empty">比对后将在这里显示对应行及字符变化。</p></div>
+      <div id="diff-output" class="diff-output" role="region" aria-label="左右对齐的文本差异" tabindex="0" translate="no"><p class="diff-empty" translate="yes">比对后将在这里显示对应行及字符变化。</p></div>
       <nav class="diff-pager" id="pager" aria-label="结果分页" hidden><button type="button" id="previous-page">上一页</button><span id="page-position"></span><button type="button" id="next-page">下一页</button></nav>
     </section>
     <noscript><p>请启用 JavaScript 以使用文本差异比对工具。</p></noscript>

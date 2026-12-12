@@ -493,8 +493,8 @@ export function compareDocuments(leftDoc, rightDoc, report) {
         const oldText = oldCell?.text ?? null;
         const newText = newCell?.text ?? null;
         const type = difference(oldText, newText);
-        const leftAt = oldCell && { section: left.section, position: `${left.position} · 第 ${pair.left.number} 行，第 ${leftColumn + 1} 列` };
-        const rightAt = newCell && { section: right.section, position: `${right.position} · 第 ${pair.right.number} 行，第 ${rightColumn + 1} 列` };
+        const leftAt = oldCell && { section: left.section, position: toolText`${left.position} · 第 ${pair.left.number} 行，第 ${leftColumn + 1} 列` };
+        const rightAt = newCell && { section: right.section, position: toolText`${right.position} · 第 ${pair.right.number} 行，第 ${rightColumn + 1} 列` };
         const change = register(row, type, oldText, newText, leftAt, rightAt);
         row.cells.push({ left: oldCell, right: newCell, parts: sideParts(oldText, newText, type), change });
       }

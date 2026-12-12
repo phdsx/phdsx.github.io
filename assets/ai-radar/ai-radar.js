@@ -64,7 +64,7 @@
       'gpt-5.4': 'GPT-5.4',
       'gpt-5.4-mini': 'GPT-5.4 mini'
     };
-    return labels[model] || String(model || '未知模型').replace(/^gpt-/i, 'GPT-')
+    return labels[model] || String(model || toolText('未知模型')).replace(/^gpt-/i, 'GPT-')
       .replace(/^(GPT-\d+(?:\.\d+)*)-(sol|terra|astra|luna)\b/i, (_, version, family) => `${version} ${family[0].toUpperCase()}${family.slice(1).toLowerCase()}`);
   }
 
@@ -106,7 +106,7 @@
     const marker = text.indexOf('Markdown Content:');
     const start = text.indexOf('{', marker >= 0 ? marker : 0);
     const end = text.lastIndexOf('}');
-    if (start < 0 || end <= start) throw new Error('未找到 JSON 数据');
+    if (start < 0 || end <= start) throw new Error(toolText('未找到 JSON 数据'));
     return JSON.parse(text.slice(start, end + 1));
   }
 
@@ -161,7 +161,7 @@
       point && typeof point.model === 'string' && typeof point.effort === 'string' &&
       (typeof point.iq === 'number' || typeof point.iq === 'string' && point.iq.trim() !== '') && Number.isFinite(Number(point.iq))
     )) : [];
-    if (!points.length) throw new Error('评分数据为空或格式不正确');
+    if (!points.length) throw new Error(toolText('评分数据为空或格式不正确'));
     return { ...payload, points };
   }
 
@@ -196,7 +196,7 @@
     for (const result of results) {
       if (result.status === 'rejected') console.warn('CodexRadar dimension unavailable:', result.reason);
     }
-    if (!softwarePayload && !visualPayload) throw new Error('两个评分维度均不可用');
+    if (!softwarePayload && !visualPayload) throw new Error(toolText('两个评分维度均不可用'));
     return softwarePayload && visualPayload ? true : 'partial';
   }
 
@@ -209,26 +209,26 @@
       <td class="ai-score-rank">#${row.rank}</td>
       <td><span class="ai-model-name">${escapeHtml(formatModel(row.model))}</span><span class="ai-model-effort">${escapeHtml(row.effort)}</span></td>
       ${[row.total, ...row.parts].map((value) => `<td><span class="ai-score-value">${value.toFixed(2)}</span></td>`).join('')}
-    </tr>`).join('') : `<tr><td colspan="7" class="ai-loading-cell">${state.currentRows.length ? '没有匹配的模型档位。' : '当前四题评分暂不可用，请稍后重试。'}</td></tr>`;
-    setText('[data-ai-current-filter-count]', `显示 ${rows.length} / ${state.currentRows.length} 个档位`);
+    </tr>`).join('') : `<tr><td colspan="7" class="ai-loading-cell">${state.currentRows.length ? toolText('没有匹配的模型档位。') : toolText('当前四题评分暂不可用，请稍后重试。')}</td></tr>`;
+    setText('[data-ai-current-filter-count]', toolText`显示 ${rows.length} / ${state.currentRows.length} 个档位`);
   }
 
   function clearCurrentScores() {
     state.currentRows = [];
     for (const selector of ['best', 'pompeii', 'count']) setText(`[data-ai-current-${selector}]`, '--');
-    for (const selector of ['best-label', 'pompeii-label', 'round', 'interval']) setText(`[data-ai-current-${selector}]`, '暂无可用数据');
+    for (const selector of ['best-label', 'pompeii-label', 'round', 'interval']) setText(`[data-ai-current-${selector}]`, toolText('暂无可用数据'));
     setText('[data-ai-source-time="codex-current"]', '--');
     renderCurrentRows();
   }
 
   async function loadCurrentScores() {
-    sourceState('codex-current', 'loading', '正在读取');
+    sourceState('codex-current', 'loading', toolText('正在读取'));
     const payload = await fetchJson(CURRENT_URL);
     const tasks = ['combined', 'pompeii', 'pelican', 'candy'];
     const weights = [60, 45, 22.5, 22.5];
     if (payload?.schema !== 'codex-four-task-results/1' || payload.protocol !== 'codex-four-weighted-150-v2' ||
       payload.score_max !== 150 || !tasks.every((key, i) => payload.task_weights?.[key] === weights[i]) || !Array.isArray(payload.rows)) {
-      throw new Error('当前评分协议已变化，请核对来源');
+      throw new Error(toolText('当前评分协议已变化，请核对来源'));
     }
     const valid = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
     state.currentRows = payload.rows.flatMap((row) => {
@@ -237,7 +237,7 @@
       const parts = [row.combined.score, row.pompeii.score100, row.pelican.score, row.candy.correct ? 100 : 0].map((score, i) => score / 100 * weights[i]);
       return [{ model: row.model, effort: row.effort, parts, total: parts.reduce((a, b) => a + b, 0), pompeii: row.pompeii.score100 }];
     }).sort((a, b) => b.total - a.total).map((row, i) => ({ ...row, rank: i + 1 }));
-    if (!state.currentRows.length) throw new Error('当前轮次没有有效评分');
+    if (!state.currentRows.length) throw new Error(toolText('当前轮次没有有效评分'));
     const best = state.currentRows[0];
     const spatial = [...state.currentRows].sort((a, b) => b.pompeii - a.pompeii)[0];
     setText('[data-ai-current-best]', best.total.toFixed(2));
@@ -246,10 +246,10 @@
     setText('[data-ai-current-pompeii-label]', `${formatModel(spatial.model)} · ${spatial.effort}`);
     setText('[data-ai-current-count]', String(state.currentRows.length));
     setText('[data-ai-current-round]', payload.round_id || '--');
-    setText('[data-ai-current-interval]', payload.author_test_interval?.display_zh || '测试时间未提供');
+    setText('[data-ai-current-interval]', payload.author_test_interval?.display_zh?.replace('（北京时间）', toolText('（北京时间）')) || toolText('测试时间未提供'));
     setText('[data-ai-source-time="codex-current"]', formatDateTime(payload.score_snapshot_at || payload.verified_at));
     renderCurrentRows();
-    sourceState('codex-current', 'live', '本轮已读取');
+    sourceState('codex-current', 'live', toolText('本轮已读取'));
   }
 
   function probability(value) {
@@ -344,7 +344,7 @@
     sourceState('will-reset', 'loading', radarText('radar.reading', '正在读取'));
     const response = await fetchJinaJson(WILL_RESET_URL);
     const payload = response && response.code === 0 ? response.data : response;
-    if (!payload || typeof payload !== 'object') throw new Error('预测数据格式不正确');
+    if (!payload || typeof payload !== 'object') throw new Error(toolText('预测数据格式不正确'));
     state.willPayload = payload;
     const chance24 = probability(payload.probability24h);
     const chance48 = probability(payload.probability48h);

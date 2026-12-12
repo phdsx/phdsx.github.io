@@ -426,6 +426,23 @@ langSelect.onchange = () => {
   if (url.href === location.href) location.reload();
   else location.replace(url);
 };
+function syncSavedLanguage() {
+  const saved = savedLanguage();
+  if (!languages.includes(saved) || saved === locale) return;
+  // Preserve text in an open utility until the panel closes.
+  const panel = document.querySelector("dialog[open]");
+  if (panel) {
+    panel.addEventListener("close",syncSavedLanguage,{once:true});
+    return;
+  }
+  const url = new URL(location.href);
+  url.searchParams.delete("lang");
+  if (url.href === location.href) location.reload();
+  else location.replace(url);
+}
+window.addEventListener("storage", event=>{
+  if(event.key===languageKey) syncSavedLanguage();
+});
 window.addEventListener("pageshow",event=>{
-  if(event.persisted && savedLanguage() && savedLanguage()!==locale) location.reload();
+  if(event.persisted) syncSavedLanguage();
 });

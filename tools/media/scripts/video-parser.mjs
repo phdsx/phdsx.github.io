@@ -34,18 +34,18 @@ function render(sources) {
     link.rel = 'noopener noreferrer';
     const copy = document.createElement('button');
     copy.type = 'button';
-    copy.textContent = t('复制', 'Copy');
+    copy.textContent = t(toolText('复制'), 'Copy');
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(url.href);
-        copy.textContent = t('已复制', 'Copied');
+        copy.textContent = t(toolText('已复制'), 'Copied');
       } catch {
         const range = document.createRange();
         range.selectNodeContents(link);
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
-        message(t('已选中地址，可手动复制。', 'Address selected. Copy it manually.'));
+        message(t(toolText('已选中地址，可手动复制。'), 'Address selected. Copy it manually.'));
       }
     });
     row.append(format, link, copy);
@@ -55,7 +55,7 @@ function render(sources) {
 
 async function browserSources(url, signal) {
   const response = await fetch(url.href, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
-  if (!response.ok) throw new Error(t('目标网页返回 HTTP ', 'The page returned HTTP ') + response.status);
+  if (!response.ok) throw new Error(t(toolText('目标网页返回 HTTP '), 'The page returned HTTP ') + response.status);
   const type = response.headers.get('content-type') || '';
   const finalUrl = new URL(response.url);
   const format = videoFormat(finalUrl, type);
@@ -76,7 +76,7 @@ async function browserSources(url, signal) {
     size += value.length;
     if (size > 3 * 1024 * 1024) {
       await reader.cancel();
-      throw new Error(t('网页超过读取上限。', 'The page exceeds the size limit.'));
+      throw new Error(t(toolText('网页超过读取上限。'), 'The page exceeds the size limit.'));
     }
     html += decoder.decode(value, { stream: true });
   }
@@ -94,12 +94,12 @@ async function resolve() {
   reset();
   const url = httpUrl(input.value.trim());
   if (!url) {
-    message(t('请粘贴完整的 HTTP 或 HTTPS 网页地址。', 'Paste a full HTTP or HTTPS page URL.'), true);
+    message(t(toolText('请粘贴完整的 HTTP 或 HTTPS 网页地址。'), 'Paste a full HTTP or HTTPS page URL.'), true);
     return;
   }
   const current = active = new AbortController();
   try {
-    message(t('正在嗅探网页中的视频…', 'Looking for videos on this page…'));
+    message(t(toolText('正在嗅探网页中的视频…'), 'Looking for videos on this page…'));
     let sources, staticOnly = false;
     const direct = videoFormat(url);
     if (direct) {
@@ -115,9 +115,9 @@ async function resolve() {
         if (response.headers.get('content-type')?.includes('application/json')) {
           const data = await response.json();
           if (response.ok && Array.isArray(data.sources)) sources = data.sources;
-          else if (hostedEndpoint || ![404, 405, 503].includes(response.status)) throw new Error(data.message || t('嗅探失败。', 'Inspection failed.'));
+          else if (hostedEndpoint || ![404, 405, 503].includes(response.status)) throw new Error(data.message || t(toolText('嗅探失败。'), 'Inspection failed.'));
         }
-        if (hostedEndpoint && !sources) throw new Error(t('线上嗅探服务返回了无效响应，请稍后重试。', 'The online video service returned an invalid response. Try again shortly.'));
+        if (hostedEndpoint && !sources) throw new Error(t(toolText('线上嗅探服务返回了无效响应，请稍后重试。'), 'The online video service returned an invalid response. Try again shortly.'));
       }
       if (!sources) {
         staticOnly = true;
@@ -126,7 +126,7 @@ async function resolve() {
         } catch (error) {
           if (current.signal.aborted) return;
           localHelp.hidden = false;
-          if (error instanceof TypeError) throw new Error(t('浏览器无法读取目标网页，可能受跨域限制或网络影响。', 'The browser could not read this page due to cross-origin rules or a network error.'));
+          if (error instanceof TypeError) throw new Error(t(toolText('浏览器无法读取目标网页，可能受跨域限制或网络影响。'), 'The browser could not read this page due to cross-origin rules or a network error.'));
           throw error;
         }
       }
@@ -135,15 +135,15 @@ async function resolve() {
     render(sources);
     const count = list.childElementCount;
     localHelp.hidden = count > 0 || !staticOnly;
-    message(count ? t(`找到 ${count} 个视频地址。`, `Found ${count} video source(s).`)
-      : staticOnly ? t('网页源码中未找到视频。', 'No videos were found in the page markup.')
-      : t('未发现视频地址。播放器可能需要登录或手动操作。', 'No video sources found. The player may require sign-in or interaction.'));
+    message(count ? t(toolText`找到 ${count} 个视频地址。`, `Found ${count} video source(s).`)
+      : staticOnly ? t(toolText('网页源码中未找到视频。'), 'No videos were found in the page markup.')
+      : t(toolText('未发现视频地址。播放器可能需要登录或手动操作。'), 'No video sources found. The player may require sign-in or interaction.'));
   } catch (error) {
     if (current.signal.aborted) return;
     if (error.name === 'TimeoutError') {
-      message(t('嗅探超时，请稍后重试。', 'Inspection timed out. Try again shortly.'), true);
+      message(t(toolText('嗅探超时，请稍后重试。'), 'Inspection timed out. Try again shortly.'), true);
     } else if (error instanceof TypeError && hostedEndpoint) {
-      message(t('无法连接线上嗅探服务，请稍后重试。', 'Could not reach the online video service. Try again shortly.'), true);
+      message(t(toolText('无法连接线上嗅探服务，请稍后重试。'), 'Could not reach the online video service. Try again shortly.'), true);
     } else {
       message(error.message, true);
     }

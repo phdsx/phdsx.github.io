@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="meal-randomizer.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="meal-randomizer" class="font-inter bg-gray-50 min-h-screen">
   <toolbox-bar data-icon="fork-knife" data-cn="吃啥饭" data-tw="吃啥飯" data-en="Meal picker" style="--start:#ffbf47;--end:#ff7800"></toolbox-bar>
@@ -253,13 +253,24 @@
             yinliao: ["可乐", "雪碧", "芬达", "七喜", "醒目", "酷儿"]
         };
 
+        // Keep user entries intact. Localize only the built-in menu on display.
+        const builtinFood = new Set(Object.values(defaultFoodOptions).flat());
+        function displayFood(value) {
+            return builtinFood.has(value) ? toolText(value) : value;
+        }
+        function foodHTML(value) {
+            const span = document.createElement("span");
+            span.textContent = displayFood(value);
+            return span.innerHTML;
+        }
+
         // 类别名称映射
         const categoryNames = {
-            zhushi: "主食",
-            qingcai: "蔬菜",
-            rou: "肉类",
-            tang: "汤品",
-            yinliao: "饮料"
+            zhushi: toolText("主食"),
+            qingcai: toolText("蔬菜"),
+            rou: toolText("肉类"),
+            tang: toolText("汤品"),
+            yinliao: toolText("饮料")
         };
 
         // DOM元素引用
@@ -331,13 +342,13 @@
                                 <span class="inline-block w-5 h-5 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center mr-2">
                                     ${index + 1}
                                 </span>
-                                ${item}
+                                ${foodHTML(item)}
                             </span>
                             <div class="flex space-x-1">
-                                <button onclick="openEditModal('${category}', ${index})" class="edit-btn" title="编辑">
+                                <button onclick="openEditModal('${category}', ${index})" class="edit-btn" title="${toolText("编辑")}">
                                     <i class="fa fa-pencil"></i>
                                 </button>
-                                <button onclick="deleteFoodItem('${category}', ${index})" class="delete-btn" title="删除">
+                                <button onclick="deleteFoodItem('${category}', ${index})" class="delete-btn" title="${toolText("删除")}">
                                     <i class="fa fa-trash"></i>
                                 </button>
                             </div>
@@ -355,12 +366,12 @@
 
             if (index === -1) {
                 // 添加新项
-                editModalTitle.textContent = `添加${categoryNames[category]}`;
+                editModalTitle.textContent = toolText`添加${categoryNames[category]}`;
                 foodNameInput.value = '';
             } else {
                 // 编辑现有项
-                editModalTitle.textContent = `编辑${categoryNames[category]}`;
-                foodNameInput.value = foodOptions[category][index];
+                editModalTitle.textContent = toolText`编辑${categoryNames[category]}`;
+                foodNameInput.value = displayFood(foodOptions[category][index]);
             }
 
             // 重置错误提示
@@ -405,12 +416,12 @@
             if (index === -1) {
                 // 添加新项
                 foodOptions[category].push(name);
-                showToast(`已添加${categoryNames[category]}: ${name}`);
+                showToast(toolText`已添加${categoryNames[category]}: ${name}`);
             } else {
                 // 更新现有项
                 const oldName = foodOptions[category][index];
                 foodOptions[category][index] = name;
-                showToast(`已更新${categoryNames[category]}: ${oldName} → ${name}`);
+                showToast(toolText`已更新${categoryNames[category]}: ${displayFood(oldName)} → ${name}`);
             }
 
             // 保存并更新列表
@@ -424,14 +435,14 @@
         // 删除食物项
         function deleteFoodItem(category, index) {
             if (foodOptions[category].length <= 1) {
-                showToast(`至少保留一个${categoryNames[category]}选项`, true);
+                showToast(toolText`至少保留一个${categoryNames[category]}选项`, true);
                 return;
             }
 
             const deleted = foodOptions[category].splice(index, 1)[0];
             saveFoodOptions();
             populateFoodLists();
-            showToast(`已删除${categoryNames[category]}: ${deleted}`);
+            showToast(toolText`已删除${categoryNames[category]}: ${displayFood(deleted)}`);
         }
 
         // 抽签功能
@@ -439,7 +450,7 @@
             // 禁用按钮防止重复点击
             drawButton.disabled = true;
             drawButton.classList.add('opacity-70', 'cursor-not-allowed');
-            showToast('正在抽签中...');
+            showToast(toolText('正在抽签中...'));
 
             // 隐藏初始消息
             initialMessage.classList.add('opacity-0');
@@ -449,7 +460,7 @@
             resultDiv.style.opacity = 0;
 
             // 添加抽签动画效果
-            drawButton.innerHTML = '<i class="fa fa-circle-o-notch fa-spin mr-2"></i>抽签中...';
+            drawButton.innerHTML = `<i class="fa fa-circle-o-notch fa-spin mr-2"></i>${toolText("抽签中...")}`;
 
             // 延迟执行，增加抽签的仪式感
             setTimeout(() => {
@@ -463,13 +474,13 @@
                 // 显示结果
                 resultDiv.innerHTML = `
                     <div class="bg-primary/5 p-6 rounded-lg border border-primary/20 w-full">
-                        <h3 class="text-xl font-bold text-primary mb-4">今日推荐餐单</h3>
+                        <h3 class="text-xl font-bold text-primary mb-4">${toolText("今日推荐餐单")}</h3>
                         <div class="space-y-3 text-left">
-                            <p class="flex items-center"><i class="fa fa-birthday-cake text-primary mr-2"></i> <span class="font-medium">主食：</span>${selectzhushi}</p>
-                            <p class="flex items-center"><i class="fa fa-leaf text-green-500 mr-2"></i> <span class="font-medium">蔬菜：</span>${selectqingcai}</p>
-                            <p class="flex items-center"><i class="fa fa-drumstick-bite text-red-500 mr-2"></i> <span class="font-medium">肉类：</span>${selectrou}</p>
-                            <p class="flex items-center"><i class="fa fa-coffee text-amber-600 mr-2"></i> <span class="font-medium">汤品：</span>${selecttang}</p>
-                            <p class="flex items-center"><i class="fa fa-glass text-blue-500 mr-2"></i> <span class="font-medium">饮料：</span>${selectyinliao}</p>
+                            <p class="flex items-center"><i class="fa fa-birthday-cake text-primary mr-2"></i> <span class="font-medium">${toolText("主食：")}</span>${foodHTML(selectzhushi)}</p>
+                            <p class="flex items-center"><i class="fa fa-leaf text-green-500 mr-2"></i> <span class="font-medium">${toolText("蔬菜：")}</span>${foodHTML(selectqingcai)}</p>
+                            <p class="flex items-center"><i class="fa fa-drumstick-bite text-red-500 mr-2"></i> <span class="font-medium">${toolText("肉类：")}</span>${foodHTML(selectrou)}</p>
+                            <p class="flex items-center"><i class="fa fa-coffee text-amber-600 mr-2"></i> <span class="font-medium">${toolText("汤品：")}</span>${foodHTML(selecttang)}</p>
+                            <p class="flex items-center"><i class="fa fa-glass text-blue-500 mr-2"></i> <span class="font-medium">${toolText("饮料：")}</span>${foodHTML(selectyinliao)}</p>
                         </div>
                     </div>
                 `;
@@ -477,10 +488,10 @@
                 // 显示结果，添加淡入效果
                 setTimeout(() => {
                     resultDiv.style.opacity = 1;
-                    drawButton.innerHTML = '<i class="fa fa-random mr-2"></i>重新抽签';
+                    drawButton.innerHTML = `<i class="fa fa-random mr-2"></i>${toolText("重新抽签")}`;
                     drawButton.disabled = false;
                     drawButton.classList.remove('opacity-70', 'cursor-not-allowed');
-                    showToast('抽签完成，祝您用餐愉快！');
+                    showToast(toolText('抽签完成，祝您用餐愉快！'));
                 }, 100);
 
             }, 1500); // 1.5秒的抽签过程
@@ -513,7 +524,7 @@
                     el.classList.remove('bg-white');
                     el.classList.add('bg-gray-800');
                 });
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
@@ -523,7 +534,7 @@
                     el.classList.remove('bg-gray-800');
                     el.classList.add('bg-white');
                 });
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 

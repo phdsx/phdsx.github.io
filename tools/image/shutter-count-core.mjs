@@ -2,11 +2,11 @@
 // user-editable XMP fields must never be presented as lifetime shutter counts.
 const makerGroup = /^(?:Nikon\w*|Sony\w*|Canon\w*|Pentax\w*|Ricoh\w*|FujiFilm\w*|Samsung\w*|Olympus\w*|Panasonic\w*)$/i;
 const definitions = {
-  MechanicalShutterCount: { label: '机械快门次数', rank: 0 },
-  ShutterCount: { label: '快门计数', rank: 1 },
-  ShutterCount2: { label: '快门计数 2', rank: 2 },
-  ShutterCount3: { label: '快门计数 3', rank: 3 },
-  ImageCount: { label: '图像计数', rank: 4 }
+  MechanicalShutterCount: { label: toolText('机械快门次数'), rank: 0 },
+  ShutterCount: { label: toolText('快门计数'), rank: 1 },
+  ShutterCount2: { label: toolText('快门计数 2'), rank: 2 },
+  ShutterCount3: { label: toolText('快门计数 3'), rank: 3 },
+  ImageCount: { label: toolText('图像计数'), rank: 4 }
 };
 
 export const metadataArgs = ['-json', '-G1', '-a', '-s', '-m', '-q', '-q',
@@ -14,7 +14,7 @@ export const metadataArgs = ['-json', '-G1', '-a', '-s', '-m', '-q', '-q',
   '-ExifToolVersion', '-Warning', '-Error', ...Object.keys(definitions).map(tag => '-' + tag)];
 
 export function summarizeMetadata(tags) {
-  if (!tags || typeof tags !== 'object' || Array.isArray(tags)) throw new Error('无效的元数据结果');
+  if (!tags || typeof tags !== 'object' || Array.isArray(tags)) throw new Error(toolText('无效的元数据结果'));
   const entries = Object.entries(tags);
   const field = name => entries.find(([key]) => key.split(':').at(-1) === name)?.[1] ?? '';
   const counters = [];
@@ -36,10 +36,10 @@ export function summarizeMetadata(tags) {
 }
 
 export function validateFile(file) {
-  if (!file || file.size === 0) return '文件为空，请选择相机直出的原始照片。';
-  if (file.size > 200 * 1024 * 1024) return '文件超过 200 MiB，请选择较小的原始照片。';
+  if (!file || file.size === 0) return toolText('文件为空，请选择相机直出的原始照片。');
+  if (file.size > 200 * 1024 * 1024) return toolText('文件超过 200 MiB，请选择较小的原始照片。');
   if (!/\.(?:jpe?g|tiff?|nef|nrw|arw|sr2|srf|cr2|cr3|crw|raf|pef|dng|orf|rw2|srw|rwl|heic|heif|hif)$/i.test(file.name)) {
-    return '请选择 JPEG、TIFF、HEIF 或相机 RAW 原片；截图和 PNG 通常没有快门计数。';
+    return toolText('请选择 JPEG、TIFF、HEIF 或相机 RAW 原片；截图和 PNG 通常没有快门计数。');
   }
   return '';
 }

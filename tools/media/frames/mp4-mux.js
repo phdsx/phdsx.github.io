@@ -15,7 +15,7 @@ async function writeTrack(track, source, decoderConfig, firstTimestamp) {
     await source.add(adjusted, first ? { decoderConfig } : undefined);
     first = false;
   }
-  if (first) throw new Error("音视频轨道没有可写入的数据。");
+  if (first) throw new Error(toolText("音视频轨道没有可写入的数据。"));
   source.close();
 }
 
@@ -29,8 +29,8 @@ export async function remuxMp4(video, audio = null) {
     const [videoTracks, audioTracks] = await Promise.all([
       main.getVideoTracks(), (separateAudio || main).getAudioTracks(),
     ]);
-    if (!videoTracks.length) throw new Error("没有找到可以封装为 MP4 的视频轨道。");
-    if (separateAudio && !audioTracks.length) throw new Error("没有找到清单指定的独立音轨。");
+    if (!videoTracks.length) throw new Error(toolText("没有找到可以封装为 MP4 的视频轨道。"));
+    if (separateAudio && !audioTracks.length) throw new Error(toolText("没有找到清单指定的独立音轨。"));
 
     const tracks = [...videoTracks, ...audioTracks];
     const formats = format.getSupportedCodecs();
@@ -39,7 +39,7 @@ export async function remuxMp4(video, audio = null) {
         track.getCodec(), track.getDecoderConfig(), track.getFirstTimestamp(),
       ]);
       if (!formats.includes(codec) || !decoderConfig || !Number.isFinite(timestamp)) {
-        throw new Error("源视频的编码暂时无法在浏览器中封装为 MP4。");
+        throw new Error(toolText("源视频的编码暂时无法在浏览器中封装为 MP4。"));
       }
       return { track, codec, decoderConfig, timestamp };
     }));

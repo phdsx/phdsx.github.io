@@ -1,5 +1,5 @@
 'use strict';
-importScripts('json-formatter-core.js');
+importScripts('../../assets/apps/locales.js?v=20261212c', 'json-formatter-core.js?v=20261212c');
 self.onmessage = ({ data }) => {
   try {
     const { tree, count } = JSONFormatterCore.parse(data.source);

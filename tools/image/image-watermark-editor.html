@@ -42,9 +42,9 @@
   </style>
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="image-watermark-editor">
   <toolbox-bar data-icon="stamp" data-cn="图片水印与 EXIF 编辑器" data-tw="圖片浮水印與 EXIF 編輯器" data-en="Watermark &amp; EXIF" style="--start:#8995ff;--end:#434ee7"></toolbox-bar>
@@ -312,8 +312,8 @@
     // load images (per-image EXIF extraction)
     fileInput.addEventListener('change', async e=>{
       const files = Array.from(e.target.files || []).filter(f=>f.type && f.type.startsWith('image/'));
-      if(files.length === 0){ setStatus('未选择图片'); return; }
-      setStatus(`正在加载 ${files.length} 张图片...`);
+      if(files.length === 0){ setStatus(toolText('未选择图片')); return; }
+      setStatus(toolText`正在加载 ${files.length} 张图片...`);
       for(const f of files){
         try{
           const {img, url} = await loadImageFromFile(f);
@@ -323,11 +323,11 @@
           images.push({ file: f, img, url, exifFields, exifText, exifApplied:false, textApplied:false, imgApplied:false, manualExif: false });
           addThumbnail(images.length - 1);
         }catch(err){
-          console.error('加载图片失败', err);
+          console.error(toolText('加载图片失败'), err);
         }
       }
       selectImage(images.length - 1);
-      setStatus(`已加载 ${files.length} 张图片`);
+      setStatus(toolText`已加载 ${files.length} 张图片`);
       e.target.value = '';
     });
 
@@ -352,16 +352,16 @@
         const fields = [];
         // Camera (Make + Model)
         const make = tags.Make || '', model = tags.Model || '';
-        if(make || model) fields.push({ key:'camera', label:'相机', value: [make,model].filter(Boolean).join(' '), checked:true });
+        if(make || model) fields.push({ key:'camera', label:toolText('相机'), value: [make,model].filter(Boolean).join(' '), checked:true });
         // Lens
-        if(tags.LensModel) fields.push({ key:'lens', label:'镜头', value: String(tags.LensModel), checked:true });
+        if(tags.LensModel) fields.push({ key:'lens', label:toolText('镜头'), value: String(tags.LensModel), checked:true });
         // Exposure details
         const fnum = tags.FNumber ? `f/${Number(tags.FNumber).toFixed(1)}` : '';
         const exp = tags.ExposureTime ? (typeof tags.ExposureTime === 'string' ? tags.ExposureTime : (Number(tags.ExposureTime)>=1?Number(tags.ExposureTime).toFixed(2)+'s':`1/${Math.round(1/Number(tags.ExposureTime))}`)) : '';
         const iso = tags.ISOSpeedRatings || tags.PhotographicSensitivity || '';
         const fl = tags.FocalLength ? `${Number(tags.FocalLength).toFixed(0)}mm` : '';
         const parts = [fnum, exp, iso?('ISO '+iso):'', fl].filter(Boolean).join(' · ');
-        if(parts) fields.push({ key:'exposure', label:'拍摄参数', value: parts, checked:true });
+        if(parts) fields.push({ key:'exposure', label:toolText('拍摄参数'), value: parts, checked:true });
         // Date/time original (keep HH:MM:SS)
         let dt = tags.DateTimeOriginal || tags.CreateDate || tags.ModifyDate || '';
         if(dt){
@@ -374,15 +374,15 @@
             // fallback: keep original
             dt = String(dt);
           }
-          fields.push({ key:'datetime', label:'拍摄时间', value: dt, checked:true });
+          fields.push({ key:'datetime', label:toolText('拍摄时间'), value: dt, checked:true });
         }
         // optional others: Software
-        if(tags.Software) fields.push({ key:'software', label:'软件', value: String(tags.Software), checked:false });
+        if(tags.Software) fields.push({ key:'software', label:toolText('软件'), value: String(tags.Software), checked:false });
         // compose default text
         const text = fields.filter(f=>f.checked).map(f=>f.value).join('\n');
         return { fields, text };
       }catch(err){
-        console.warn('读取 EXIF 失败', err);
+        console.warn(toolText('读取 EXIF 失败'), err);
         return empty;
       }
     }
@@ -489,7 +489,7 @@
 
     function drawCurrent(){
       clearCanvas();
-      if(currentIndex < 0 || !images[currentIndex]){ setStatus('请上传图片'); return; }
+      if(currentIndex < 0 || !images[currentIndex]){ setStatus(toolText('请上传图片')); return; }
       const entry = images[currentIndex];
       const img = entry.img;
       drawBox = computeDrawBox(img);
@@ -513,7 +513,7 @@
         drawRichMultilineText(textState, dx, dy, dw, dh, textState.angle);
       }
       renderCropOverlay();
-      setStatus('已渲染');
+      setStatus(toolText('已渲染'));
     }
 
     function applyStrokeAndShadowToCtx(state, ctxObj){
@@ -586,12 +586,12 @@
     $('exifShadowOffsetY').addEventListener('input', e=>{ exifState.shadowOffsetY = Number(e.target.value||2); drawCurrent(); });
 
     $('applyExif').addEventListener('click', ()=>{
-      if(currentIndex<0) return alert('请先选择图片');
+      if(currentIndex<0) return alert(toolText('请先选择图片'));
       exifState.applied = true; images[currentIndex].exifApplied = true;
       // ensure entry.exifText is current composite
       drawCurrent();
     });
-    $('editPosExif').addEventListener('click', ()=>{ if(!exifState.applied && !images[currentIndex]?.exifApplied) return alert('请先应用 EXIF 水印'); showDragger('exif'); });
+    $('editPosExif').addEventListener('click', ()=>{ if(!exifState.applied && !images[currentIndex]?.exifApplied) return alert(toolText('请先应用 EXIF 水印')); showDragger('exif'); });
 
     // text panel bindings
     $('textContent').addEventListener('input', e=>{ textState.text = e.target.value; drawCurrent(); });
@@ -612,29 +612,29 @@
     $('textShadowOffsetX').addEventListener('input', e=>{ textState.shadowOffsetX = Number(e.target.value||2); drawCurrent(); });
     $('textShadowOffsetY').addEventListener('input', e=>{ textState.shadowOffsetY = Number(e.target.value||2); drawCurrent(); });
 
-    $('applyText').addEventListener('click', ()=>{ if(currentIndex<0) return alert('请先选择图片'); textState.applied = true; images[currentIndex].textApplied = true; drawCurrent(); });
-    $('editPosText').addEventListener('click', ()=>{ if(!textState.applied && !images[currentIndex]?.textApplied) return alert('请先应用文字水印'); showDragger('text'); });
+    $('applyText').addEventListener('click', ()=>{ if(currentIndex<0) return alert(toolText('请先选择图片')); textState.applied = true; images[currentIndex].textApplied = true; drawCurrent(); });
+    $('editPosText').addEventListener('click', ()=>{ if(!textState.applied && !images[currentIndex]?.textApplied) return alert(toolText('请先应用文字水印')); showDragger('text'); });
 
     // image watermark bindings
     $('imageMarkInput').addEventListener('change', async e=>{
       const f = e.target.files && e.target.files[0]; if(!f) return;
-      try{ const {img,url} = await loadImageFromFile(f); imgMarkState.img = img; imgMarkState.url = url; drawCurrent(); }catch(err){ setStatus('加载图片水印失败', true); }
+      try{ const {img,url} = await loadImageFromFile(f); imgMarkState.img = img; imgMarkState.url = url; drawCurrent(); }catch(err){ setStatus(toolText('加载图片水印失败'), true); }
     });
     $('imgMarkW').addEventListener('input', e=>{ imgMarkState.wPercent = Number(e.target.value); drawCurrent(); });
     $('imgMarkOpacity').addEventListener('input', e=>{ imgMarkState.opacity = Number(e.target.value); drawCurrent(); });
     $('imgMarkX').addEventListener('input', e=>{ imgMarkState.xPercent = Number(e.target.value); drawCurrent(); });
     $('imgMarkY').addEventListener('input', e=>{ imgMarkState.yPercent = Number(e.target.value); drawCurrent(); });
-    $('applyImgMark').addEventListener('click', ()=>{ if(!imgMarkState.img) return alert('请先上传图片水印'); imgMarkState.applied = true; images[currentIndex].imgApplied = true; drawCurrent(); });
-    $('editPosImg').addEventListener('click', ()=>{ if(!imgMarkState.applied && !images[currentIndex]?.imgApplied) return alert('请先应用图片水印'); showDragger('img'); });
+    $('applyImgMark').addEventListener('click', ()=>{ if(!imgMarkState.img) return alert(toolText('请先上传图片水印')); imgMarkState.applied = true; images[currentIndex].imgApplied = true; drawCurrent(); });
+    $('editPosImg').addEventListener('click', ()=>{ if(!imgMarkState.applied && !images[currentIndex]?.imgApplied) return alert(toolText('请先应用图片水印')); showDragger('img'); });
 
     // dragger micro-positioning
     function showDragger(mode){
       if(currentIndex<0) return;
       dragger.dataset.mode = mode;
-      let xp=50, yp=50, text='水印';
+      let xp=50, yp=50, text=toolText('水印');
       if(mode==='exif'){ xp = exifState.xPercent; yp = exifState.yPercent; text = (images[currentIndex].exifText || 'EXIF').split(/\r?\n/)[0] || 'EXIF'; }
       if(mode==='text'){ xp = textState.xPercent; yp = textState.yPercent; text = (textState.text || 'TEXT').split(/\r?\n/)[0] || 'TEXT'; }
-      if(mode==='img'){ xp = imgMarkState.xPercent; yp = imgMarkState.yPercent; text = '图片水印'; }
+      if(mode==='img'){ xp = imgMarkState.xPercent; yp = imgMarkState.yPercent; text = toolText('图片水印'); }
       dragger.textContent = text;
       const canvRect = canvas.getBoundingClientRect();
       const scaleX = canvRect.width / canvas.clientWidth;
@@ -681,8 +681,8 @@
     $('cancelCrop').addEventListener('click', cancelCrop);
     $('applyCrop').addEventListener('click', applyCrop);
 
-    function startCrop(){ if(currentIndex<0) return alert('请先选择图片'); cropping=true; cropRect=null; cropOverlay.innerHTML=''; cropOverlay.style.pointerEvents='auto'; previewWrap.style.cursor='crosshair'; setStatus('裁剪：在预览上拖拽框选'); }
-    function cancelCrop(){ cropping=false; cropRect=null; cropOverlay.innerHTML=''; cropOverlay.style.pointerEvents='none'; previewWrap.style.cursor='default'; drawCurrent(); setStatus('已取消裁剪'); }
+    function startCrop(){ if(currentIndex<0) return alert(toolText('请先选择图片')); cropping=true; cropRect=null; cropOverlay.innerHTML=''; cropOverlay.style.pointerEvents='auto'; previewWrap.style.cursor='crosshair'; setStatus(toolText('裁剪：在预览上拖拽框选')); }
+    function cancelCrop(){ cropping=false; cropRect=null; cropOverlay.innerHTML=''; cropOverlay.style.pointerEvents='none'; previewWrap.style.cursor='default'; drawCurrent(); setStatus(toolText('已取消裁剪')); }
 
     // dom -> canvas coords
     function domToCanvasPoint(clientX, clientY){
@@ -757,7 +757,7 @@
     });
 
     window.addEventListener('mouseup', function(e){
-      if(isDrawingCrop){ isDrawingCrop = false; setStatus('已选择裁剪区域'); }
+      if(isDrawingCrop){ isDrawingCrop = false; setStatus(toolText('已选择裁剪区域')); }
     });
 
     function parseRatioString(s){
@@ -798,7 +798,7 @@
     }
 
     async function applyCrop(){
-      if(!cropRect || currentIndex<0) return alert('请先框选裁剪区域');
+      if(!cropRect || currentIndex<0) return alert(toolText('请先框选裁剪区域'));
       const entry = images[currentIndex];
       const {dx,dy,dw,dh, iw, ih} = drawBox;
       // intersect with draw area
@@ -813,7 +813,7 @@
       const sy = Math.round((iy - dy) / dh * ih);
       const sw = Math.round(iwBox / dw * iw);
       const sh = Math.round(ihBox / dh * ih);
-      if(sw <= 0 || sh <= 0) return alert('裁剪区域太小或无效');
+      if(sw <= 0 || sh <= 0) return alert(toolText('裁剪区域太小或无效'));
       const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh;
       const tctx = tmp.getContext('2d');
       tctx.drawImage(entry.img, sx, sy, sw, sh, 0, 0, sw, sh);
@@ -826,13 +826,13 @@
       if(thumbImg) thumbImg.src = dataURL;
       // reset crop state
       cropRect = null; cropOverlay.innerHTML=''; cropping=false; cropOverlay.style.pointerEvents='none'; previewWrap.style.cursor='default';
-      drawCurrent(); setStatus('裁剪完成');
+      drawCurrent(); setStatus(toolText('裁剪完成'));
       refreshThumbnailIndices();
     }
 
     // download/export
     $('downloadBtn').addEventListener('click', async ()=>{
-      if(currentIndex < 0) return alert('请先选择图片');
+      if(currentIndex < 0) return alert(toolText('请先选择图片'));
       try{
         const entry = images[currentIndex];
         const srcImg = entry.img;
@@ -861,8 +861,8 @@
         const fnameBase = (entry.file && entry.file.name) ? entry.file.name.replace(/\.[^.]+$/, '') : 'image';
         a.download = `${fnameBase}_watermarked.${outFormat === 'image/png' ? 'png' : 'jpg'}`;
         document.body.appendChild(a); a.click(); a.remove();
-        setStatus('导出完成');
-      }catch(err){ setStatus('导出失败：' + (err && err.message ? err.message : err), true); }
+        setStatus(toolText('导出完成'));
+      }catch(err){ setStatus(toolText('导出失败：') + (err && err.message ? err.message : err), true); }
     });
 
     function drawTextToCtx(octx, state, W, H){
@@ -894,12 +894,12 @@
     }
 
     // misc controls
-    $('resetBtn').addEventListener('click', ()=>{ exifState.applied=false; textState.applied=false; imgMarkState.applied=false; images.forEach(it=>{ it.exifApplied=false; it.textApplied=false; it.imgApplied=false; }); drawCurrent(); setStatus('已重置水印'); });
-    $('clearAllBtn').addEventListener('click', ()=>{ images.forEach(it=>{ try{ URL.revokeObjectURL(it.url); }catch(_){} }); images=[]; currentIndex=-1; thumbs.innerHTML=''; clearCanvas(); setStatus('已清空所有图片'); });
+    $('resetBtn').addEventListener('click', ()=>{ exifState.applied=false; textState.applied=false; imgMarkState.applied=false; images.forEach(it=>{ it.exifApplied=false; it.textApplied=false; it.imgApplied=false; }); drawCurrent(); setStatus(toolText('已重置水印')); });
+    $('clearAllBtn').addEventListener('click', ()=>{ images.forEach(it=>{ try{ URL.revokeObjectURL(it.url); }catch(_){} }); images=[]; currentIndex=-1; thumbs.innerHTML=''; clearCanvas(); setStatus(toolText('已清空所有图片')); });
     $('resizeCanvas').addEventListener('click', ()=>{ const w = clamp(Number($('canvasW').value)||1200, 10, 20000); const h = clamp(Number($('canvasH').value)||800, 10, 20000); setCanvasSize(w,h); drawCurrent(); });
     $('fitToImage').addEventListener('click', ()=>{ if(currentIndex<0) return; const img = images[currentIndex].img; setCanvasSize(img.naturalWidth, img.naturalHeight); drawCurrent(); });
 
-    $('batchAction').addEventListener('change', (e)=>{ const v = e.target.value; if(!v) return; if(v==='apply_all_text'){ if(!textState.text) return alert('当前文字水印为空'); images.forEach(it=>it.textApplied = true); alert('已标记所有图片将应用当前文字水印'); } if(v==='apply_all_exif'){ images.forEach(it=>it.exifApplied = true); alert('已标记所有图片将使用当前 EXIF 文本（若存在）'); } e.target.value=''; });
+    $('batchAction').addEventListener('change', (e)=>{ const v = e.target.value; if(!v) return; if(v==='apply_all_text'){ if(!textState.text) return alert(toolText('当前文字水印为空')); images.forEach(it=>it.textApplied = true); alert(toolText('已标记所有图片将应用当前文字水印')); } if(v==='apply_all_exif'){ images.forEach(it=>it.exifApplied = true); alert(toolText('已标记所有图片将使用当前 EXIF 文本（若存在）')); } e.target.value=''; });
     window.addEventListener('keydown', (e)=>{ if(e.key==='e') $('editPosExif').click(); if(e.key==='t') $('editPosText').click(); if(e.key==='i') $('editPosImg').click(); if(e.key==='c') startCrop(); });
 
     // update thumbnails after operations
@@ -917,7 +917,7 @@
     }
 
     // initial
-    clearCanvas(); setStatus('就绪，上传图片开始使用');
+    clearCanvas(); setStatus(toolText('就绪，上传图片开始使用'));
 
   }); // DOMContentLoaded end
   </script>

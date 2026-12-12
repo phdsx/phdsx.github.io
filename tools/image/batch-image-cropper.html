@@ -15,9 +15,9 @@
   <link rel="stylesheet" href="batch-image-cropper.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="batch-image-cropper" class="font-inter bg-gray-50 text-dark min-h-screen flex flex-col">
   <toolbox-bar data-icon="images" data-cn="批量图片裁剪" data-tw="批次圖片裁剪" data-en="Batch crop" style="--start:#57bfff;--end:#0072fb"></toolbox-bar>
@@ -379,7 +379,7 @@
       const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
 
       if (imageFiles.length === 0) {
-        alert('请选择图片文件（JPG、PNG、WEBP等）');
+        alert(toolText('请选择图片文件（JPG、PNG、WEBP等）'));
         return;
       }
 
@@ -389,7 +389,7 @@
       const canAdd = Math.min(maxFiles - currentCount, imageFiles.length);
 
       if (canAdd < imageFiles.length) {
-        alert(`最多只能上传${maxFiles}张图片，已为您添加${canAdd}张`);
+        alert(toolText`最多只能上传${maxFiles}张图片，已为您添加${canAdd}张`);
       }
 
       // 显示队列区域
@@ -470,7 +470,7 @@
 
     // 清空队列
     function clearQueue() {
-      if (confirm('确定要清空所有上传的图片吗？')) {
+      if (confirm(toolText('确定要清空所有上传的图片吗？'))) {
         queueItems.innerHTML = '';
         uploadQueue.classList.add('hidden');
       }
@@ -481,7 +481,7 @@
       const queueItems = document.querySelectorAll('#queueItems > div');
 
       if (queueItems.length === 0) {
-        alert('请先上传图片');
+        alert(toolText('请先上传图片'));
         return;
       }
 
@@ -590,7 +590,7 @@
       croppedPreview.innerHTML = `
         <div class="text-gray-500 flex flex-col items-center justify-center py-10">
           <i class="fa fa-eye text-4xl mb-3"></i>
-          <p>裁剪后的图片将在这里显示</p>
+          <p>${toolText("裁剪后的图片将在这里显示")}</p>
         </div>
       `;
     }
@@ -782,7 +782,7 @@
         // 解析比例
         const ratioParts = currentRatio.split(':').map(Number);
         if (isNaN(ratioParts[0]) || isNaN(ratioParts[1]) || ratioParts[1] === 0) {
-          console.error('无效的比例值:', currentRatio);
+          console.error(toolText('无效的比例值:'), currentRatio);
           return;
         }
         const ratio = ratioParts[0] / ratioParts[1];
@@ -928,7 +928,7 @@
       const height = parseInt(heightRatio.value);
 
       if (isNaN(width) || isNaN(height) || width <= 0 || height <= 0) {
-        alert('请输入有效的宽高比例');
+        alert(toolText('请输入有效的宽高比例'));
         return;
       }
 
@@ -1002,7 +1002,7 @@
               cropWidth <= 0 || cropHeight <= 0 ||
               cropX + cropWidth > img.width ||
               cropY + cropHeight > img.height) {
-            throw new Error('裁剪区域超出图片范围');
+            throw new Error(toolText('裁剪区域超出图片范围'));
           }
 
           canvas.width = cropWidth;
@@ -1021,17 +1021,17 @@
 
           // 更新裁剪后预览
           croppedPreview.innerHTML = `
-            <img src="${image.croppedSrc}" alt="裁剪后的 ${image.name}" class="max-w-full max-h-[200px]">
+            <img src="${image.croppedSrc}" alt="${toolText("裁剪后的")} ${image.name}" class="max-w-full max-h-[200px]">
           `;
         } catch (error) {
-          console.error('裁剪失败:', error);
-          alert(`裁剪失败: ${error.message}`);
+          console.error(toolText('裁剪失败:'), error);
+          alert(toolText`裁剪失败: ${error.message}`);
         }
       };
 
       img.onerror = function() {
-        console.error('图片加载失败');
-        alert('图片加载失败，无法进行裁剪');
+        console.error(toolText('图片加载失败'));
+        alert(toolText('图片加载失败，无法进行裁剪'));
       };
 
       img.src = image.src;
@@ -1039,7 +1039,7 @@
 
     // 重置裁剪
     function resetCrop() {
-      if (confirm('确定要重置当前图片的裁剪设置吗？')) {
+      if (confirm(toolText('确定要重置当前图片的裁剪设置吗？'))) {
         delete cropData[currentImageIndex];
         showImage(currentImageIndex);
       }
@@ -1049,7 +1049,7 @@
     function applyCurrentSettingsToAll() {
       if (images.length <= 1) return;
 
-      if (confirm(`确定要将当前设置应用到所有 ${images.length} 张图片吗？`)) {
+      if (confirm(toolText`确定要将当前设置应用到所有 ${images.length} 张图片吗？`)) {
         const currentCrop = cropData[currentImageIndex];
 
         images.forEach((image, index) => {
@@ -1095,7 +1095,7 @@
         });
 
         // 显示成功提示
-        alert('已将当前设置应用到所有图片');
+        alert(toolText('已将当前设置应用到所有图片'));
       }
     }
 
@@ -1107,7 +1107,7 @@
       imagePreview.innerHTML = `
         <div class="text-center py-10">
           <div class="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-primary mb-4"></div>
-          <p class="text-gray-600">正在批量裁剪图片...</p>
+          <p class="text-gray-600">${toolText("正在批量裁剪图片...")}</p>
           <div class="progress-bar mt-4 w-full">
             <div id="batchProgress" class="progress-value"></div>
           </div>
@@ -1147,7 +1147,7 @@
                 cropWidth <= 0 || cropHeight <= 0 ||
                 cropX + cropWidth > img.width ||
                 cropY + cropHeight > img.height) {
-              throw new Error('裁剪区域超出图片范围');
+              throw new Error(toolText('裁剪区域超出图片范围'));
             }
 
             canvas.width = cropWidth;
@@ -1163,7 +1163,7 @@
             // 保存裁剪结果
             image.croppedSrc = canvas.toDataURL('image/png');
           } catch (error) {
-            console.error(`裁剪图片 ${image.name} 失败:`, error);
+            console.error(toolText`裁剪图片 ${image.name} 失败:`, error);
             errors++;
           } finally {
             // 更新进度
@@ -1175,7 +1175,7 @@
               setTimeout(() => {
                 showResultsSection();
                 if (errors > 0) {
-                  alert(`批量裁剪完成，其中 ${errors} 张图片处理失败`);
+                  alert(toolText`批量裁剪完成，其中 ${errors} 张图片处理失败`);
                 }
               }, 500);
             }
@@ -1183,7 +1183,7 @@
         };
 
         img.onerror = function() {
-          console.error(`图片 ${image.name} 加载失败`);
+          console.error(toolText`图片 ${image.name} 加载失败`);
           errors++;
           completed++;
           document.getElementById('batchProgress').style.width = `${(completed / images.length) * 100}%`;
@@ -1191,7 +1191,7 @@
           if (completed === images.length) {
             setTimeout(() => {
               showResultsSection();
-              alert(`批量裁剪完成，其中 ${errors} 张图片处理失败`);
+              alert(toolText`批量裁剪完成，其中 ${errors} 张图片处理失败`);
             }, 500);
           }
         };
@@ -1216,10 +1216,10 @@
             </div>
             <div class="p-3">
               <p class="text-sm font-medium truncate">${image.name}</p>
-              <p class="text-xs text-danger mb-2">处理失败</p>
+              <p class="text-xs text-danger mb-2">${toolText("处理失败")}</p>
               <button class="retry-btn btn-secondary w-full text-sm py-1" data-index="${index}">
                 <i class="fa fa-refresh"></i>
-                <span>重试</span>
+                <span>${toolText("重试")}</span>
               </button>
             </div>
           `;
@@ -1240,14 +1240,14 @@
 
         resultItem.innerHTML = `
           <div class="aspect-video bg-neutral flex items-center justify-center">
-            <img src="${image.croppedSrc}" alt="裁剪后的 ${image.name}" class="max-w-full max-h-full">
+            <img src="${image.croppedSrc}" alt="${toolText("裁剪后的")} ${image.name}" class="max-w-full max-h-full">
           </div>
           <div class="p-3">
             <p class="text-sm font-medium truncate">${image.name}</p>
             <p class="text-xs text-gray-500 mb-2">${Math.round(cropData[index].width)} × ${Math.round(cropData[index].height)}</p>
             <button class="download-btn btn-primary w-full text-sm py-1" data-index="${index}">
               <i class="fa fa-download"></i>
-              <span>下载</span>
+              <span>${toolText("下载")}</span>
             </button>
           </div>
         `;
@@ -1287,7 +1287,7 @@
       const downloadableImages = images.filter(img => img.croppedSrc);
 
       if (downloadableImages.length === 0) {
-        alert('没有可下载的图片，请先裁剪图片');
+        alert(toolText('没有可下载的图片，请先裁剪图片'));
         return;
       }
 
@@ -1308,7 +1308,7 @@
 
       if (document.body.classList.contains('dark-mode')) {
         icon.className = 'fa fa-sun-o';
-        text.textContent = '切换为亮色';
+        text.textContent = toolText('切换为亮色');
         document.body.classList.add('bg-gray-900', 'text-white');
         document.body.classList.remove('bg-gray-50', 'text-dark');
         header.classList.add('bg-gray-800', 'border-gray-700');
@@ -1317,7 +1317,7 @@
         footer.classList.remove('bg-white', 'border-gray-200', 'text-gray-500');
       } else {
         icon.className = 'fa fa-moon-o';
-        text.textContent = '切换为暗色';
+        text.textContent = toolText('切换为暗色');
         document.body.classList.add('bg-gray-50', 'text-dark');
         document.body.classList.remove('bg-gray-900', 'text-white');
         header.classList.add('bg-white', 'border-gray-200');

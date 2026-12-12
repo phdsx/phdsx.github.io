@@ -1,4 +1,5 @@
-import { remuxMp4 } from "./mp4-mux.js";
+import '../../../assets/apps/locales.js?v=20261212c';
+import { remuxMp4 } from "./mp4-mux.js?v=20261212c";
 
 self.onmessage = async ({ data: { video, audio } }) => {
   try {

@@ -254,7 +254,9 @@ function navigate() {
   const [key,id] = location.hash.slice(1).split("/");
   const standalone = key==="tools" && id && tools.find(t=>t.id===id && t.href);
   if (standalone) {
-    location.replace(local(standalone.href));
+    const destination = new URL(local(standalone.href));
+    if (new URL(location.href).searchParams.has("lang")) destination.searchParams.set("lang",locale);
+    location.replace(destination);
     return;
   }
   // Preserve links shared before the directories had their own files.

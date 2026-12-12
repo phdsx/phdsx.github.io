@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="lightning-calculator.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="lightning-calculator" class="font-inter bg-gray-50 min-h-screen">
   <toolbox-bar data-icon="lightning" data-cn="雷击概率娱乐计算器" data-tw="雷擊機率娛樂計算器" data-en="Lightning calculator" style="--start:#bb8fff;--end:#773ff3"></toolbox-bar>
@@ -229,7 +229,7 @@
         function resetProgressBar() {
             progressBar.style.width = '0%';
             progressBar.textContent = '0%';
-            resultEl.textContent = '正在准备计算...';
+            resultEl.textContent = toolText('正在准备计算...');
         }
 
         // 计算功能
@@ -237,7 +237,7 @@
             // 防止重复点击
             calculateBtn.disabled = true;
             calculateBtn.classList.add('opacity-70', 'cursor-not-allowed');
-            calculateBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>计算中...';
+            calculateBtn.innerHTML = `<i class="fa fa-spinner fa-spin mr-2"></i>${toolText("计算中...")}`;
 
             // 首先重置进度条
             resetProgressBar();
@@ -257,22 +257,22 @@
                         // 结合两个条件计算结果
                         if (hasBeenHit === "是") {
                             if (outdoorActivity === "经常") {
-                                result = "概率极高！<br><br>您已有被雷击记录且常在雷雨天气外出，建议购买避雷针随身佩戴";
+                                result = `${toolText("概率极高！")}<br><br>${toolText("您已有被雷击记录且常在雷雨天气外出，建议购买避雷针随身佩戴")}`;
                             } else if (outdoorActivity === "偶尔") {
-                                result = "概率较高<br><br>您已有被雷击记录，虽然不常外出，但仍需提高警惕";
+                                result = `${toolText("概率较高")}<br><br>${toolText("您已有被雷击记录，虽然不常外出，但仍需提高警惕")}`;
                             } else {
-                                result = "概率中等<br><br>虽然您已有被雷击记录，但您很少在雷雨天气外出，风险有所降低";
+                                result = `${toolText("概率中等")}<br><br>${toolText("虽然您已有被雷击记录，但您很少在雷雨天气外出，风险有所降低")}`;
                             }
                         } else if (hasBeenHit === "否") {
                             if (outdoorActivity === "经常") {
-                                result = "风险上升中<br><br>虽然您从未被雷击，但常在雷雨天气外出，建议减少此类行为";
+                                result = `${toolText("风险上升中")}<br><br>${toolText("虽然您从未被雷击，但常在雷雨天气外出，建议减少此类行为")}`;
                             } else if (outdoorActivity === "偶尔") {
-                                result = "概率较低<br><br>您从未被雷击且不常在雷雨天气外出，继续保持良好习惯";
+                                result = `${toolText("概率较低")}<br><br>${toolText("您从未被雷击且不常在雷雨天气外出，继续保持良好习惯")}`;
                             } else {
-                                result = "概率极低<br><br>您从未被雷击且从不在雷雨天气外出，安全系数极高";
+                                result = `${toolText("概率极低")}<br><br>${toolText("您从未被雷击且从不在雷雨天气外出，安全系数极高")}`;
                             }
                         } else { // 记不清
-                            result = "记忆模糊，无法精确计算<br><br>建议安装监控设备记录日常活动，以便下次分析";
+                            result = `${toolText("记忆模糊，无法精确计算")}<br><br>${toolText("建议安装监控设备记录日常活动，以便下次分析")}`;
                         }
 
                         // 显示结果并添加动画
@@ -285,9 +285,9 @@
                         // 恢复按钮状态
                         calculateBtn.disabled = false;
                         calculateBtn.classList.remove('opacity-70', 'cursor-not-allowed');
-                        calculateBtn.innerHTML = '<i class="fa fa-bolt mr-2"></i>开始计算概率';
+                        calculateBtn.innerHTML = `<i class="fa fa-bolt mr-2"></i>${toolText("开始计算概率")}`;
 
-                        showToast('计算完成');
+                        showToast(toolText('计算完成'));
                     } else {
                         width++;
                         progressBar.style.width = width + '%';
@@ -307,13 +307,13 @@
                 document.body.classList.remove('bg-gray-50');
                 icon.classList.remove('fa-moon-o');
                 icon.classList.add('fa-sun-o');
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 document.body.classList.remove('bg-gray-900', 'text-white');
                 document.body.classList.add('bg-gray-50');
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 

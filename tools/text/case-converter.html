@@ -64,9 +64,9 @@
     </style>
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="case-converter" class="min-h-screen font-sans">
   <toolbox-bar data-icon="text-t" data-cn="大小写转换" data-tw="大小寫轉換" data-en="Change case" style="--start:#61dcfa;--end:#00a2c2"></toolbox-bar>
@@ -291,13 +291,13 @@
                 localStorage.setItem('theme', 'light');
             }
 
-            showNotification(isDark ? '已切换到暗色模式' : '已切换到亮色模式');
+            showNotification(isDark ? toolText('已切换到暗色模式') : toolText('已切换到亮色模式'));
         }
 
         // 返回主页
         function goToHome() {
             // 在实际应用中，这里可以替换为真实的主页URL
-            showNotification('正在返回主页');
+            showNotification(toolText('正在返回主页'));
             setTimeout(() => {
                 window.location.href = '../../tools.html'; // 取消注释并替换为实际主页URL
             }, 1000);
@@ -319,11 +319,11 @@
         function updateCounters() {
             const text = inputText.value;
             // 字符数（包括空格和标点）
-            charCount.textContent = `字符数：${text.length}`;
+            charCount.textContent = toolText`字符数：${text.length}`;
 
             // 单词数（简单处理，按空格分割非空字符串）
             const words = text.trim().split(/\s+/).filter(word => word.length > 0);
-            wordCount.textContent = `单词数：${words.length}`;
+            wordCount.textContent = toolText`单词数：${words.length}`;
 
             // 显示/隐藏清除按钮
             clearInput.style.opacity = text.length > 0 ? '1' : '0';
@@ -333,29 +333,29 @@
         function toUpper() {
             const text = inputText.value;
             if (!text) {
-                showNotification('请先输入文本');
+                showNotification(toolText('请先输入文本'));
                 return;
             }
             resultText.value = text.toUpperCase();
-            showNotification('已转换为全部大写');
+            showNotification(toolText('已转换为全部大写'));
         }
 
         // 全部小写
         function toLower() {
             const text = inputText.value;
             if (!text) {
-                showNotification('请先输入文本');
+                showNotification(toolText('请先输入文本'));
                 return;
             }
             resultText.value = text.toLowerCase();
-            showNotification('已转换为全部小写');
+            showNotification(toolText('已转换为全部小写'));
         }
 
         // 首字母大写
         function toProper() {
             const text = inputText.value;
             if (!text) {
-                showNotification('请先输入文本');
+                showNotification(toolText('请先输入文本'));
                 return;
             }
             // 按空格分割，每个单词首字母大写，其余小写
@@ -364,14 +364,14 @@
                 return word.charAt(0).toUpperCase() + word.slice(1);
             }).join(' ');
             resultText.value = result;
-            showNotification('已转换为首字母大写');
+            showNotification(toolText('已转换为首字母大写'));
         }
 
         // 大小写反转
         function toInverse() {
             const text = inputText.value;
             if (!text) {
-                showNotification('请先输入文本');
+                showNotification(toolText('请先输入文本'));
                 return;
             }
             let result = '';
@@ -391,22 +391,22 @@
                 }
             }
             resultText.value = result;
-            showNotification('已反转大小写');
+            showNotification(toolText('已反转大小写'));
         }
 
         // 复制结果到剪贴板
         function copyToClipboard() {
             const text = resultText.value;
             if (!text) {
-                showNotification('没有可复制的内容');
+                showNotification(toolText('没有可复制的内容'));
                 return;
             }
 
             navigator.clipboard.writeText(text).then(() => {
-                showNotification('已复制到剪贴板');
+                showNotification(toolText('已复制到剪贴板'));
             }).catch(err => {
-                showNotification('复制失败，请手动复制');
-                console.error('复制失败:', err);
+                showNotification(toolText('复制失败，请手动复制'));
+                console.error(toolText('复制失败:'), err);
             });
         }
 
@@ -418,7 +418,7 @@
         });
         clearResult.addEventListener('click', () => {
             resultText.value = '';
-            showNotification('已清除结果');
+            showNotification(toolText('已清除结果'));
         });
         copyResult.addEventListener('click', copyToClipboard);
         themeToggle.addEventListener('click', toggleTheme);
@@ -430,7 +430,7 @@
             inputText.value = resultText.value;
             resultText.value = temp;
             updateCounters();
-            showNotification('已交换内容');
+            showNotification(toolText('已交换内容'));
         });
 
         // 转换按钮事件

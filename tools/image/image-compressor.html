@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="image-compressor.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="image-compressor" class="font-inter bg-gray-50 min-h-screen flex flex-col">
-  <toolbox-bar data-icon="image-fill" data-cn="图片压缩" data-tw="圖片壓縮" data-en="Compress" style="--start:#57bfff;--end:#0072fb"></toolbox-bar>
+  <toolbox-bar data-icon="image-fill" data-cn="图片压缩" data-tw="圖片壓縮" data-en="Compress images" style="--start:#57bfff;--end:#0072fb"></toolbox-bar>
 
   <!-- 主内容区 -->
   <main class="flex-grow container mx-auto px-4 py-8">
@@ -245,7 +245,7 @@
     </div>
   </main>
 
-  <script src="image-exif.js"></script>
+  <script src="image-exif.js?v=20261212c"></script>
   <script>
     // 全局变量
     let originalImage = null;
@@ -350,8 +350,8 @@
       advancedToggle.addEventListener('click', () => {
         const isExpanded = advancedOptions.classList.toggle('hidden');
         advancedToggle.innerHTML = isExpanded
-          ? '收起 <i class="fa fa-chevron-up ml-1"></i>'
-          : '展开 <i class="fa fa-chevron-down ml-1"></i>';
+          ? `${toolText("收起")} <i class="fa fa-chevron-up ml-1"></i>`
+          : `${toolText("展开")} <i class="fa fa-chevron-down ml-1"></i>`;
       });
 
       // 调整大小选项切换
@@ -393,7 +393,7 @@
     // 处理文件
     function handleFiles(files) {
       if (files[0].type.indexOf('image/') === -1) {
-        alert('请选择图片文件！');
+        alert(toolText('请选择图片文件！'));
         return;
       }
 
@@ -506,13 +506,13 @@
           // 压缩并获取结果
           canvas.toBlob(async function(blob) {
             if (!blob) {
-              alert('图片编码失败，请尝试其他输出格式。');
+              alert(toolText('图片编码失败，请尝试其他输出格式。'));
               return;
             }
             try {
               if (shouldKeepExif) blob = await window.PHDSXImageExif.preserveExif(sourceFile, blob);
             } catch (error) {
-              alert(`无法保留 EXIF 信息：${error.message}`);
+              alert(toolText`无法保留 EXIF 信息：${error.message}`);
               return;
             }
             if (originalImage !== sourceFile) return;

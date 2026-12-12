@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>视频在线解析 · 多平台下载</title>
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="bilibili-downloader">
   <toolbox-bar data-icon="video" data-cn="视频在线解析 · 多平台下载" data-tw="影片線上解析 · 多平台下載" data-en="Multi-platform video" style="--start:#ff8299;--end:#fa2758"></toolbox-bar>
@@ -36,7 +37,7 @@
     const link = document.getElementById("launch");
     const base = link.href;
     const statusText = document.getElementById("platform");
-    const platforms = {"bilibili.com":"哔哩哔哩","b23.tv":"哔哩哔哩","youtube.com":"YouTube","youtu.be":"YouTube","douyin.com":"抖音","xiaohongshu.com":"小红书","xhslink.com":"小红书"};
+    const platforms = {"bilibili.com":toolText("哔哩哔哩"),"b23.tv":toolText("哔哩哔哩"),"youtube.com":"YouTube","youtu.be":"YouTube","douyin.com":toolText("抖音"),"xiaohongshu.com":toolText("小红书"),"xhslink.com":toolText("小红书")};
     input.oninput = ()=>{
       link.href = base;
       statusText.textContent = "";
@@ -47,12 +48,12 @@
         url = new URL(found?.[0]);
         if (url.username || url.password) throw new Error();
       } catch {
-        statusText.textContent = "请输入完整的 HTTP 或 HTTPS 视频链接。";
+        statusText.textContent = toolText("请输入完整的 HTTP 或 HTTPS 视频链接。");
         link.removeAttribute("href");
         return;
       }
       const domain = Object.keys(platforms).find(d=>url.hostname===d || url.hostname.endsWith("."+d));
-      statusText.textContent = (platforms[domain] || url.hostname)+" · 已识别链接";
+      statusText.textContent = (platforms[domain] || url.hostname)+toolText(" · 已识别链接");
       link.href = base+"#"+new URLSearchParams({url:url.href});
     };
   </script>

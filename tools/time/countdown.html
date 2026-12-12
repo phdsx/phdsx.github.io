@@ -45,15 +45,16 @@
     </style>
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="countdown">
   <toolbox-bar data-icon="timer" data-cn="自定义倒计时" data-tw="自訂倒數計時" data-en="Custom countdown" style="--start:#57bfff;--end:#0072fb"></toolbox-bar>
 
 <main class="timer-card"><h1>自定义倒计时</h1>
 
+<div class="duration-fields">
 <label for="hoursInput">时：</label>
 <input type="number" id="hoursInput" placeholder="小时" min="0" />
 
@@ -63,6 +64,7 @@
 <label for="secondsInput">秒：</label>
 <input type="number" id="secondsInput" placeholder="秒" min="0" max="59" />
 
+</div>
 <button id="startButton">开始倒计时</button>
 
 <div id="countdown"></div> <!-- 显示倒计时的区域 -->
@@ -83,7 +85,7 @@
         let totalTime = hours * 3600 + minutes * 60 + seconds; // 计算总秒数
 
         if (totalTime <= 0) {
-            alert('请输入有效的时间'); // 如果输入的时间无效，警告用户
+            alert(toolText('请输入有效的时间')); // 如果输入的时间无效，警告用户
             return;
         }
 
@@ -99,7 +101,7 @@
 
             if (totalTime < 0) {
                 clearInterval(countdown); // 时间到后停止计时器
-                document.getElementById('countdown').textContent = "时间到！"; // 显示时间到的信息
+                document.getElementById('countdown').textContent = toolText("时间到！"); // 显示时间到的信息
                 document.getElementById('progress').style.width = '100%'; // 进度条填满
                 document.getElementById('percent').textContent = '100%'; // 更新百分比显示
             } else {

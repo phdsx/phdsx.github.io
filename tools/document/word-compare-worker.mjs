@@ -1,4 +1,5 @@
-import { compareDocuments } from './word-compare-core.mjs';
+import '../../assets/apps/locales.js?v=20261212c';
+import { compareDocuments } from './word-compare-core.mjs?v=20261212c';
 
 self.onmessage = event => {
   try {

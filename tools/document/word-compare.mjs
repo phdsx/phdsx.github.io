@@ -1,5 +1,5 @@
-import { compareDocuments } from './word-compare-core.mjs';
-import { canRepresentText, demoFile, exportDocument, readDocument, stagedWord, validateFile, withDrafts } from './word-compare-document.mjs';
+import { compareDocuments } from './word-compare-core.mjs?v=20261212c';
+import { canRepresentText, demoFile, exportDocument, readDocument, stagedWord, validateFile, withDrafts } from './word-compare-document.mjs?v=20261212c';
 
 const RUN_STYLES = ['color', 'background-color', 'font-family', 'font-size', 'font-style', 'font-weight',
   'font-variant-caps', 'font-stretch', 'letter-spacing', 'word-spacing', 'text-transform', 'text-shadow', 'text-decoration-line',
@@ -230,8 +230,8 @@ function styledParagraph(format, parts, side, options = {}) {
 
 const $ = id => document.getElementById(id);
 const sides = ['left', 'right'];
-const labels = { insert: '新增', delete: '删除', modify: '修改' };
-const sideLabels = { left: '原稿', right: '修订稿' };
+const labels = { insert: toolText('新增'), delete: toolText('删除'), modify: toolText('修改') };
+const sideLabels = { left: toolText('原稿'), right: toolText('修订稿') };
 const zoomLevels = [50, 60, 75, 90, 100, 110, 125, 150, 175, 200];
 const state = {
   files: { left: null, right: null }, errors: { left: '', right: '' }, documents: new WeakMap(),
@@ -258,10 +258,10 @@ function updateFiles() {
     const error = state.errors[side];
     const card = $(`${side}-card`);
     const name = $(`${side}-name`);
-    name.textContent = file?.name || `选择${sideLabels[side]}`;
+    name.textContent = file?.name || toolText`选择${sideLabels[side]}`;
     name.title = file?.name || '';
-    $(`${side}-detail`).textContent = file ? formatSize(file.size) : '点击选择或将 .docx 拖到这里';
-    card.querySelector('.file-action').textContent = file ? '更换文件' : '选择文件';
+    $(`${side}-detail`).textContent = file ? formatSize(file.size) : toolText('点击选择或将 .docx 拖到这里');
+    card.querySelector('.file-action').textContent = file ? toolText('更换文件') : toolText('选择文件');
     card.classList.toggle('selected', Boolean(file));
     card.classList.toggle('invalid', Boolean(error));
     $(`${side}-error`).hidden = !error;
@@ -299,7 +299,7 @@ function draftSignature() {
 function unsaved() { return state.drafts.size > 0 && draftSignature() !== state.saved; }
 
 function discardDrafts() {
-  if (state.saving || (unsaved() && !window.confirm('当前修订稿有未另存的修改。继续将放弃这些修改。'))) return false;
+  if (state.saving || (unsaved() && !window.confirm(toolText('当前修订稿有未另存的修改。继续将放弃这些修改。')))) return false;
   state.drafts.clear();
   state.saved = '';
   state.feedback = '';
@@ -353,7 +353,7 @@ function compareInWorker(left, right, onProgress) {
     }
     function cancelWorker() { finish(reject, new Error('cancelled')); }
     try {
-      worker = new Worker(new URL('./word-compare-worker.mjs', import.meta.url), { type: 'module' });
+      worker = new Worker(toolWorkerURL(new URL('./word-compare-worker.mjs', import.meta.url)), { type: 'module' });
     } catch {
       resolve(compareDocuments(left, right, onProgress));
       return;
@@ -384,7 +384,7 @@ async function compare(refresh = false) {
   state.busy = true;
   updateFiles();
   updateEditorUI();
-  status('正在读取两份文档…');
+  status(toolText('正在读取两份文档…'));
   try {
     const parsedFiles = await Promise.allSettled(sides.map(side => parsed(state.files[side])));
     if (run !== state.operation) return;
@@ -392,12 +392,12 @@ async function compare(refresh = false) {
       parsedFiles.forEach((file, i) => {
         if (file.status === 'rejected') state.errors[sides[i]] = file.reason.message;
       });
-      status('读取失败。请按文件旁的提示处理后再试。', true);
+      status(toolText('读取失败。请按文件旁的提示处理后再试。'), true);
       return;
     }
     const [left, right] = parsedFiles.map(file => file.value);
     state.loaded = { left, right };
-    status('正在对齐内容并还原 Word 版式…');
+    status(toolText('正在对齐内容并还原 Word 版式…'));
     const layouts = Promise.allSettled([layoutFor('left', state.files.left, left), layoutFor('right', state.files.right, right)]);
     const [result, measured] = await Promise.all([compareInWorker({ blocks: left.blocks }, withDrafts(right, state.drafts)), layouts]);
     if (run !== state.operation) return;
@@ -407,8 +407,8 @@ async function compare(refresh = false) {
     const notices = [left, right].flatMap((doc, i) => doc.warnings.map(warning => `${sideLabels[sides[i]]}：${warning}`));
     state.layouts = Object.fromEntries(sides.map((side, i) => [side, measured[i].status === 'fulfilled' ? measured[i].value : null]));
     for (const side of sides) {
-      if (!state.layouts[side]) notices.push(`${sideLabels[side]}的版式未能预览，已显示可比较的内容。`);
-      else if (state.layouts[side].multiColumn) notices.push(`${sideLabels[side]}的分栏可在「原页预览」中查看。`);
+      if (!state.layouts[side]) notices.push(toolText`${sideLabels[side]}的版式未能预览，已显示可比较的内容。`);
+      else if (state.layouts[side].multiColumn) notices.push(toolText`${sideLabels[side]}的分栏可在「原页预览」中查看。`);
     }
     showResult(notices, view);
     status();
@@ -416,7 +416,7 @@ async function compare(refresh = false) {
     if (run === state.operation) {
       console.error(error);
       clearResult();
-      status('比较未完成。请重试，或将较大的文档拆分后再比较。', true);
+      status(toolText('比较未完成。请重试，或将较大的文档拆分后再比较。'), true);
     }
   } finally {
     if (run === state.operation) {
@@ -432,9 +432,9 @@ function showResult(notices, view) {
   const counts = { insert: 0, delete: 0, modify: 0 };
   for (const change of changes) counts[change.type]++;
   const graphics = changes.filter(change => change.category === 'graphic').length;
-  $('summary').textContent = changes.length ? `${changes.length} 处差异 · 新增 ${counts.insert} · 删除 ${counts.delete} · 修改 ${counts.modify}`
-    : '在已比较范围内未发现差异';
-  if (graphics) $('summary').textContent += ` · 图形 ${graphics}`;
+  $('summary').textContent = changes.length ? toolText`${changes.length} 处差异 · 新增 ${counts.insert} · 删除 ${counts.delete} · 修改 ${counts.modify}`
+    : toolText('在已比较范围内未发现差异');
+  if (graphics) $('summary').textContent += toolText` · 图形 ${graphics}`;
   $('filters').querySelector('[data-filter="graphic"]').hidden = !graphics;
   if (!graphics && state.filter === 'graphic') state.filter = 'all';
   for (const side of sides) {
@@ -471,10 +471,10 @@ function appendText(target, parts, side) {
 }
 
 function editButton(label, cell) {
-  const button = element('button', 'inline-edit', '编辑');
+  const button = element('button', 'inline-edit', toolText('编辑'));
   button.type = 'button';
   button.dataset.edit = cell === undefined ? '' : String(cell);
-  button.setAttribute('aria-label', `编辑${label}`);
+  button.setAttribute('aria-label', toolText`编辑${label}`);
   return button;
 }
 
@@ -504,7 +504,7 @@ function renderGraphic(content, row, side) {
   const details = element('figcaption', 'graphic-label');
   details.append(element('strong', '', data.title));
   if (data.description) details.append(element('span', '', data.description));
-  const description = data.linked ? '外部资源 · 对比链接' : data.type === 'image' ? '仅比较图片，缩略图不可用' : '按对象结构和关联内容比较';
+  const description = data.linked ? toolText('外部资源 · 对比链接') : data.type === 'image' ? toolText('仅比较图片，缩略图不可用') : toolText('按对象结构和关联内容比较');
   const fallback = element('span', 'graphic-fallback', description);
   fallback.hidden = Boolean(preview);
   details.append(fallback);
@@ -541,7 +541,7 @@ function documentRow(row, side) {
   root.append(content);
   if (!data) {
     const empty = element('div', 'empty-block');
-    empty.append(element('span', '', '此版本无对应内容'));
+    empty.append(element('span', '', toolText('此版本无对应内容')));
     content.append(empty);
     return root;
   }
@@ -588,7 +588,7 @@ function documentRow(row, side) {
   const grid = element('div', `table-cells${data.header ? ' header-row' : ''}`);
   grid.style.gridTemplateColumns = `repeat(${Math.min(120, Math.max(1, data.columns))}, minmax(0, 1fr))`;
   grid.setAttribute('role', 'group');
-  grid.setAttribute('aria-label', `${data.table}，第 ${data.number} 行`);
+  grid.setAttribute('aria-label', toolText`${data.table}，第 ${data.number} 行`);
   const formats = data.cells.map(cell => cell.renderIds.map(id => getWordFormat(side, id)).find(Boolean));
   const formatted = formats.find(entry => entry?.table?.columns.length === data.columns);
   const wordTable = formatted && formats.every(format => format?.cell && !format.cell.hidden);
@@ -629,7 +629,7 @@ function documentRow(row, side) {
       appendText(text, pair.parts[side], side);
       item.append(text);
     }
-    if (side === 'right' && cell.targets.some(Boolean)) item.append(editButton(`${data.table}第 ${data.number} 行，第 ${cell.column + 1} 列`, index));
+    if (side === 'right' && cell.targets.some(Boolean)) item.append(editButton(toolText`${data.table}第 ${data.number} 行，第 ${cell.column + 1} 列`, index));
     grid.append(item);
   }
   if (wordTable) {
@@ -645,7 +645,7 @@ function foldRow(start, end, expanded) {
   row.dataset.key = `f${start}`;
   const content = element('div', 'row-content');
   const count = end - start;
-  const button = element('button', 'fold-button', expanded ? `收起 ${count} 个相同内容块` : `展开 ${count} 个相同内容块`);
+  const button = element('button', 'fold-button', expanded ? toolText`收起 ${count} 个相同内容块` : toolText`展开 ${count} 个相同内容块`);
   button.type = 'button';
   button.dataset.fold = start;
   button.setAttribute('aria-expanded', String(expanded));
@@ -675,7 +675,7 @@ function renderRows(view) {
     if (expanded) for (let at = i; at < end; at++) add(sides.map(side => documentRow(rows[at], side)));
     i = end;
   }
-  if (!rows.length) fragments.forEach(fragment => fragment.append(element('p', 'empty-list', '这份文档没有可比较的正文。')));
+  if (!rows.length) fragments.forEach(fragment => fragment.append(element('p', 'empty-list', toolText('这份文档没有可比较的正文。'))));
   for (const [i, side] of sides.entries()) $(`${side}-content`).replaceChildren(fragments[i]);
   alignRows();
   updateActive();
@@ -787,7 +787,7 @@ function showOriginalPages() {
     const heading = $(`layout-${side}-name`);
     heading.textContent = `${sideLabels[side]} · ${file.name}`;
     heading.title = file.name;
-    slot.replaceChildren(state.layouts[side]?.host || element('p', 'empty-list', '此文件的页式版面未能预览。'));
+    slot.replaceChildren(state.layouts[side]?.host || element('p', 'empty-list', toolText('此文件的页式版面未能预览。')));
     slot.scrollTop = 0;
     slot.scrollLeft = 0;
   }
@@ -849,7 +849,7 @@ function renderList() {
   const visible = filtered();
   const frag = document.createDocumentFragment();
   state.listButtons.clear();
-  $('list-count').textContent = `${visible.length} 处`;
+  $('list-count').textContent = toolText`${visible.length} 处`;
   for (const control of $('filters').querySelectorAll('button')) control.setAttribute('aria-pressed', String(control.dataset.filter === state.filter));
   for (const change of visible) {
     const li = element('li');
@@ -862,14 +862,14 @@ function renderList() {
     const left = snippet(change, 'left');
     const right = snippet(change, 'right');
     const modified = change.type === 'modify';
-    const text = modified ? `${left || '空白'} → ${right || '空白'}` : right || left || '空单元格';
+    const text = modified ? `${left || toolText('空白')} → ${right || toolText('空白')}` : right || left || toolText('空单元格');
     button.title = [change.section, location, text].filter(Boolean).join(' · ');
     button.append(meta);
     if (change.category === 'graphic') {
-      button.append(element('span', 'change-snippet', `${right || left} · ${modified ? '对象内容或属性改变' : labels[change.type]}`));
+      button.append(element('span', 'change-snippet', `${right || left} · ${modified ? toolText('对象内容或属性改变') : labels[change.type]}`));
     } else if (modified) {
-      button.append(element('span', 'change-snippet change-before', `− ${left || '空白'}`),
-        element('span', 'change-snippet change-after', `+ ${right || '空白'}`));
+      button.append(element('span', 'change-snippet change-before', `− ${left || toolText('空白')}`),
+        element('span', 'change-snippet change-after', `+ ${right || toolText('空白')}`));
     } else button.append(element('span', 'change-snippet', text));
     li.append(button);
     frag.append(li);
@@ -877,7 +877,7 @@ function renderList() {
   }
   $('change-list').replaceChildren(frag);
   $('empty-list').hidden = visible.length > 0;
-  $('empty-list').textContent = state.result.changes.length ? '没有此类型的差异。' : '在已比较范围内未发现差异。';
+  $('empty-list').textContent = state.result.changes.length ? toolText('没有此类型的差异。') : toolText('在已比较范围内未发现差异。');
   updateActive(visible);
 }
 
@@ -1002,18 +1002,18 @@ function syncFrom(side) {
 function updateEditorUI() {
   $('review').classList.toggle('editing', state.editing);
   $('edit-mode').setAttribute('aria-pressed', String(state.editing));
-  $('edit-mode').textContent = state.editing ? '结束编辑' : '编辑修订稿';
+  $('edit-mode').textContent = state.editing ? toolText('结束编辑') : toolText('编辑修订稿');
   $('edit-mode').disabled = state.busy || state.saving;
   $('save-word').disabled = !state.drafts.size || state.busy || state.saving;
-  $('save-word').textContent = state.saving ? '正在生成…' : '另存为 Word';
+  $('save-word').textContent = state.saving ? toolText('正在生成…') : toolText('另存为 Word');
   $('swap').disabled = state.busy || state.saving;
-  const edited = state.drafts.size ? `${state.drafts.size} 个段落已修改${unsaved() ? '，可另存为 Word。' : '，已生成 Word 文件。'}` : '';
-  const help = state.editing ? '在右侧选择要改的段落或表格单元格。' : '';
+  const edited = state.drafts.size ? toolText`${state.drafts.size} 个段落已修改${unsaved() ? toolText('，可另存为 Word。') : toolText('，已生成 Word 文件。')}` : '';
+  const help = state.editing ? toolText('在右侧选择要改的段落或表格单元格。') : '';
   let note = state.feedback || [help, edited].filter(Boolean).join(' ');
-  if (state.editor && state.saving) note = '正在生成 Word 文件…';
+  if (state.editor && state.saving) note = toolText('正在生成 Word 文件…');
   $('edit-note').textContent = note;
   $('edit-note').hidden = !note;
-  $('edit-note').classList.toggle('failed', state.feedback.startsWith('未能'));
+  $('edit-note').classList.toggle('failed', state.feedback.startsWith(toolText('未能')));
 }
 
 function openEditor(rowNumber, column) {
@@ -1024,18 +1024,18 @@ function openEditor(rowNumber, column) {
   const values = cell ? cell.right.paragraphTexts : [row.right.text];
   const counterpart = cell ? cell.left?.paragraphTexts : row.left ? [row.left.text] : null;
   if (!targets.some(Boolean)) return;
-  const position = cell ? `${row.right.table} · 第 ${row.right.number} 行，第 ${cell.right.column + 1} 列` : row.right.position;
+  const position = cell ? toolText`${row.right.table} · 第 ${row.right.number} 行，第 ${cell.right.column + 1} 列` : row.right.position;
   $('editor-location').textContent = position;
   $('editor-error').hidden = true;
   const fields = document.createDocumentFragment();
   const inputs = targets.map((target, i) => {
     const item = element('label', 'editor-field');
-    if (targets.length > 1 || !target) item.append(element('span', 'editor-field-label', `段落 ${i + 1}${target ? '' : ' · 结构受限'}`));
+    if (targets.length > 1 || !target) item.append(element('span', 'editor-field-label', toolText`段落 ${i + 1}${target ? '' : toolText(' · 结构受限')}`));
     const input = element('textarea');
     input.rows = Math.min(9, Math.max(3, Math.ceil(values[i].length / 45)));
     input.value = values[i];
     input.readOnly = !target;
-    input.setAttribute('aria-label', targets.length > 1 ? `段落 ${i + 1}` : '修订稿文字');
+    input.setAttribute('aria-label', targets.length > 1 ? toolText`段落 ${i + 1}` : toolText('修订稿文字'));
     item.append(input);
     fields.append(item);
     return input;
@@ -1056,7 +1056,7 @@ function applyEditor() {
   const { targets, inputs } = state.editor;
   const values = inputs.map(input => input.value);
   if (values.some((value, i) => targets[i] && !canRepresentText(value))) {
-    $('editor-error').textContent = '请在原段落内改文字。新增换行、制表符和控制字符无法在此处保存。';
+    $('editor-error').textContent = toolText('请在原段落内改文字。新增换行、制表符和控制字符无法在此处保存。');
     $('editor-error').hidden = false;
     return;
   }
@@ -1074,7 +1074,7 @@ function applyEditor() {
 
 async function saveEditedWord() {
   if (state.saving || state.busy || !state.drafts.size) return;
-  if (state.loaded.right.signed && !window.confirm('这份 Word 带数字签名。更改正文后，原签名可能失效。仍要另存吗？')) return;
+  if (state.loaded.right.signed && !window.confirm(toolText('这份 Word 带数字签名。更改正文后，原签名可能失效。仍要另存吗？'))) return;
   state.saving = true;
   state.feedback = '';
   updateEditorUI();
@@ -1082,7 +1082,7 @@ async function saveEditedWord() {
     const right = state.files.right;
     const version = draftSignature();
     const output = await exportDocument(right, state.loaded.right, new Map(state.drafts));
-    const name = `${right.name.replace(/\.docx$/i, '')}_编辑版.docx`;
+    const name = toolText`${right.name.replace(/\.docx$/i, '')}_编辑版.docx`;
     const url = URL.createObjectURL(output);
     const link = element('a');
     link.href = url;
@@ -1092,10 +1092,10 @@ async function saveEditedWord() {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
     state.saved = version;
-    state.feedback = `已生成 ${name}，可在浏览器的下载列表查看。`;
+    state.feedback = toolText`已生成 ${name}，可在浏览器的下载列表查看。`;
   } catch (error) {
     console.error(error);
-    state.feedback = '未能生成 Word 文件，本次修改仍保留在页面中。';
+    state.feedback = toolText('未能生成 Word 文件，本次修改仍保留在页面中。');
   } finally {
     state.saving = false;
     updateEditorUI();
@@ -1117,7 +1117,7 @@ for (const side of sides) {
     event.preventDefault();
     card.classList.remove('dragging');
     if (event.dataTransfer.files.length > 1 && (event.dataTransfer.files.length !== 2 || state.files.left || state.files.right)) {
-      status('每个区域一次接收一份文件。请将原稿和修订稿分别拖入对应区域。', true);
+      status(toolText('每个区域一次接收一份文件。请将原稿和修订稿分别拖入对应区域。'), true);
       return;
     }
     if (event.dataTransfer.files.length === 2) {

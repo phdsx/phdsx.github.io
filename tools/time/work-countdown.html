@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="work-countdown.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="work-countdown" class="bg-gradient-to-br from-light to-blue-50 min-h-screen font-sans text-dark flex flex-col items-center justify-center p-4">
   <toolbox-bar data-icon="hourglass" data-cn="下班倒计时" data-tw="下班倒數計時" data-en="Work countdown" style="--start:#ffbf47;--end:#ff7800"></toolbox-bar>
@@ -170,7 +170,7 @@
         // 日期格式化
         function formatDate(date) {
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            return date.toLocaleDateString('zh-CN', options);
+            return date.toLocaleDateString(window.toolLocale, options);
         }
 
         // 时间格式化 (HH:MM:SS)
@@ -283,11 +283,11 @@
 
             // 添加确认反馈动画
             confirmTimeBtn.classList.add('bg-success');
-            confirmTimeBtn.innerHTML = '<i class="fa fa-check-circle mr-1"></i> 已生效';
+            confirmTimeBtn.innerHTML = `<i class="fa fa-check-circle mr-1"></i> ${toolText("已生效")}`;
 
             setTimeout(() => {
                 confirmTimeBtn.classList.remove('bg-success');
-                confirmTimeBtn.innerHTML = '<i class="fa fa-check mr-1"></i> 确定时间';
+                confirmTimeBtn.innerHTML = `<i class="fa fa-check mr-1"></i> ${toolText("确定时间")}`;
             }, 1500);
         }
 

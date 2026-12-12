@@ -13,12 +13,12 @@
     <link rel="stylesheet" href="text-deduplicator.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="text-deduplicator" class="font-inter bg-gray-50 min-h-screen">
-  <toolbox-bar data-icon="broom" data-cn="文本去重" data-tw="文本去重" data-en="Clean text" style="--start:#ffbf47;--end:#ff7800"></toolbox-bar>
+  <toolbox-bar data-icon="broom" data-cn="文本去重" data-tw="移除重複行" data-en="Remove duplicate lines" style="--start:#ffbf47;--end:#ff7800"></toolbox-bar>
 
     <!-- 顶部导航栏 -->
     <header class="bg-white shadow-md fixed w-full top-0 z-50 transition-custom">
@@ -229,7 +229,7 @@
         const toastIcon = document.getElementById('toast-icon');
 
         // 示例文本
-        const sampleText = `苹果
+        const sampleText = toolText`苹果
 香蕉
 橙子
 苹果
@@ -258,7 +258,7 @@
         function deduplicateText() {
             const text = inputText.value;
             if (!text.trim()) {
-                showToast('请输入需要去重的文本', true);
+                showToast(toolText('请输入需要去重的文本'), true);
                 return;
             }
 
@@ -343,14 +343,14 @@
                 outputText.classList.remove('ring-2', 'ring-secondary/30');
             }, 500);
 
-            showToast(`去重完成，共移除 ${removedCount} 条重复内容`);
+            showToast(toolText`去重完成，共移除 ${removedCount} 条重复内容`);
         }
 
         // 复制结果到剪贴板
         function copyToClipboard() {
             const text = outputText.value;
             if (!text.trim()) {
-                showToast('没有可复制的内容', true);
+                showToast(toolText('没有可复制的内容'), true);
                 return;
             }
 
@@ -363,14 +363,14 @@
                 copyResultBtn.classList.remove('text-green-500');
             }, 500);
 
-            showToast('结果已复制到剪贴板');
+            showToast(toolText('结果已复制到剪贴板'));
         }
 
         // 下载结果
         function downloadResult() {
             const text = outputText.value;
             if (!text.trim()) {
-                showToast('没有可下载的内容', true);
+                showToast(toolText('没有可下载的内容'), true);
                 return;
             }
 
@@ -378,13 +378,13 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '去重结果.txt';
+            a.download = toolText('去重结果.txt');
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('文件已下载');
+            showToast(toolText('文件已下载'));
         }
 
         // 交换输入输出内容
@@ -421,7 +421,7 @@
                 resultStats.classList.remove('hidden');
             }
 
-            showToast('内容已交换');
+            showToast(toolText('内容已交换'));
         }
 
         // 显示示例文本
@@ -435,7 +435,7 @@
                 inputText.classList.remove('ring-2', 'ring-primary/30');
             }, 500);
 
-            showToast('已加载示例文本');
+            showToast(toolText('已加载示例文本'));
         }
 
         // 切换主题
@@ -448,13 +448,13 @@
                 icon.classList.add('fa-sun-o');
                 document.body.classList.add('bg-gray-900', 'text-white');
                 document.body.classList.remove('bg-gray-50');
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
                 document.body.classList.remove('bg-gray-900', 'text-white');
                 document.body.classList.add('bg-gray-50');
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 
@@ -483,12 +483,12 @@
         clearInputBtn.addEventListener('click', () => {
             inputText.value = '';
             inputText.focus();
-            showToast('输入已清空');
+            showToast(toolText('输入已清空'));
         });
         clearOutputBtn.addEventListener('click', () => {
             outputText.value = '';
             resultStats.classList.add('hidden');
-            showToast('结果已清空');
+            showToast(toolText('结果已清空'));
         });
         copyResultBtn.addEventListener('click', copyToClipboard);
         swapBtn.addEventListener('click', swapContent);

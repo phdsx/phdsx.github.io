@@ -42,15 +42,15 @@
   }
 
   function normalizeOrientation(tiff) {
-    if (tiff.length < 8) throw new Error('EXIF 数据不完整');
+    if (tiff.length < 8) throw new Error(toolText('EXIF 数据不完整'));
     const little = tiff[0] === 73 && tiff[1] === 73;
-    if (!little && !(tiff[0] === 77 && tiff[1] === 77)) throw new Error('EXIF 字节序无效');
+    if (!little && !(tiff[0] === 77 && tiff[1] === 77)) throw new Error(toolText('EXIF 字节序无效'));
     const view = new DataView(tiff.buffer, tiff.byteOffset, tiff.byteLength);
-    if (view.getUint16(2, little) !== 42) throw new Error('EXIF 标识无效');
+    if (view.getUint16(2, little) !== 42) throw new Error(toolText('EXIF 标识无效'));
     const ifd = view.getUint32(4, little);
-    if (ifd + 2 > tiff.length) throw new Error('EXIF 目录不完整');
+    if (ifd + 2 > tiff.length) throw new Error(toolText('EXIF 目录不完整'));
     const count = view.getUint16(ifd, little);
-    if (ifd + 2 + count * 12 > tiff.length) throw new Error('EXIF 目录不完整');
+    if (ifd + 2 + count * 12 > tiff.length) throw new Error(toolText('EXIF 目录不完整'));
     for (let index = 0; index < count; index++) {
       const entry = ifd + 2 + index * 12;
       if (view.getUint16(entry, little) === 274 && view.getUint16(entry + 2, little) === 3 && view.getUint32(entry + 4, little) === 1) {
@@ -72,7 +72,7 @@
 
   function insertExif(bytes, tiff, type) {
     if (type === 'image/jpeg') {
-      if (bytes[0] !== 255 || bytes[1] !== 216 || tiff.length + 8 > 65535) throw new Error('无法向 JPEG 写入 EXIF');
+      if (bytes[0] !== 255 || bytes[1] !== 216 || tiff.length + 8 > 65535) throw new Error(toolText('无法向 JPEG 写入 EXIF'));
       const segment = new Uint8Array(tiff.length + 10);
       segment.set([255, 225, (tiff.length + 8) >> 8, (tiff.length + 8) & 255], 0);
       segment.set(exifHeader, 4);
@@ -80,10 +80,10 @@
       return new Blob([bytes.slice(0, 2), segment, bytes.slice(2)], { type });
     }
     if (type === 'image/png') {
-      if (!matches(bytes, 0, pngHeader)) throw new Error('无法向 PNG 写入 EXIF');
+      if (!matches(bytes, 0, pngHeader)) throw new Error(toolText('无法向 PNG 写入 EXIF'));
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       const firstEnd = 8 + 12 + view.getUint32(8);
-      if (firstEnd > bytes.length || !matches(bytes, 12, [73, 72, 68, 82])) throw new Error('PNG 数据不完整');
+      if (firstEnd > bytes.length || !matches(bytes, 12, [73, 72, 68, 82])) throw new Error(toolText('PNG 数据不完整'));
       const chunk = new Uint8Array(tiff.length + 12);
       const chunkView = new DataView(chunk.buffer);
       chunkView.setUint32(0, tiff.length);
@@ -92,7 +92,7 @@
       chunkView.setUint32(chunk.length - 4, crc32(chunk.slice(4, -4)));
       return new Blob([bytes.slice(0, firstEnd), chunk, bytes.slice(firstEnd)], { type });
     }
-    throw new Error('输出格式不支持 EXIF');
+    throw new Error(toolText('输出格式不支持 EXIF'));
   }
 
   async function preserveExif(source, output) {

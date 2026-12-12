@@ -104,9 +104,9 @@
     </style>
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="image-cropper" class="min-h-screen font-sans">
   <toolbox-bar data-icon="crop" data-cn="图片裁剪" data-tw="圖片裁剪" data-en="Crop images" style="--start:#47e6a4;--end:#05ae64"></toolbox-bar>
@@ -356,7 +356,7 @@
                 localStorage.setItem('theme', 'light');
             }
 
-            showNotification(isDark ? '已切换到暗色模式' : '已切换到亮色模式');
+            showNotification(isDark ? toolText('已切换到暗色模式') : toolText('已切换到亮色模式'));
         }
 
         // Show a custom notification message
@@ -413,7 +413,7 @@
                             // Select the first image by default after all images are loaded
                             if (loadedCount === files.length) {
                                 selectImage(0);
-                                showNotification(`已成功上传 ${files.length} 张图片`);
+                                showNotification(toolText`已成功上传 ${files.length} 张图片`);
                             }
                         };
                         img.src = event.target.result;
@@ -585,11 +585,11 @@
                 const ratioValue = btn.dataset.ratio;
                 if (ratioValue === '0') {
                     cropRatio = 0;
-                    showNotification('已切换到自由裁剪模式');
+                    showNotification(toolText('已切换到自由裁剪模式'));
                 } else {
                     const [w, h] = ratioValue.split('/').map(Number);
                     cropRatio = w / h;
-                    showNotification(`已设置裁剪比例为 ${w}:${h}`);
+                    showNotification(toolText`已设置裁剪比例为 ${w}:${h}`);
                 }
 
                 // Free crop keeps the current rectangle; fixed ratios update the exported crop too.
@@ -609,22 +609,22 @@
                     b.classList.add('bg-light', 'text-text-color');
                 });
 
-                showNotification(`已设置自定义裁剪比例为 ${w}:${h}`);
+                showNotification(toolText`已设置自定义裁剪比例为 ${w}:${h}`);
 
                 applyCropRatio();
             } else {
-                showNotification('请输入有效的宽高值！');
+                showNotification(toolText('请输入有效的宽高值！'));
             }
         });
 
         // Crop the current image and add to download list
         cropButton.addEventListener('click', () => {
             if (currentImageIndex === -1) {
-                showNotification('请先上传并选择图片！');
+                showNotification(toolText('请先上传并选择图片！'));
                 return;
             }
             if (cropW === 0 || cropH === 0) {
-                showNotification('请先选择裁剪区域！');
+                showNotification(toolText('请先选择裁剪区域！'));
                 return;
             }
 
@@ -652,18 +652,18 @@
 
             const croppedDataUrl = croppedCanvas.toDataURL('image/png');
             displayCroppedImage(croppedDataUrl, currentImage.name);
-            showNotification('图片裁剪成功！');
+            showNotification(toolText('图片裁剪成功！'));
         });
 
         // 新增：裁剪全部图片功能
         cropAllButton.addEventListener('click', () => {
             if (allImages.length === 0) {
-                showNotification('请先上传图片！');
+                showNotification(toolText('请先上传图片！'));
                 return;
             }
 
             if (cropW === 0 || cropH === 0) {
-                showNotification('请先选择裁剪区域！');
+                showNotification(toolText('请先选择裁剪区域！'));
                 return;
             }
 
@@ -716,7 +716,7 @@
                 displayCroppedImage(croppedDataUrl, image.name);
             });
 
-            showNotification(`已完成所有 ${allImages.length} 张图片的裁剪！`);
+            showNotification(toolText`已完成所有 ${allImages.length} 张图片的裁剪！`);
         });
 
         // Display a cropped image in the download area
@@ -734,7 +734,7 @@
             downloadLink.href = dataUrl;
             downloadLink.download = `cropped_${originalName.replace(/\.[^/.]+$/, '')}.png`;
             downloadLink.className = 'btn btn-primary text-xs px-2 py-1 flex items-center gap-1';
-            downloadLink.innerHTML = '<i class="fa fa-download"></i> 下载';
+            downloadLink.innerHTML = `<i class="fa fa-download"></i> ${toolText("下载")}`;
 
             downloadItem.appendChild(img);
             downloadItem.appendChild(downloadLink);
@@ -745,11 +745,11 @@
         downloadAllButton.addEventListener('click', () => {
             const links = downloadList.querySelectorAll('a');
             if (links.length === 0) {
-                showNotification('没有可下载的图片！');
+                showNotification(toolText('没有可下载的图片！'));
                 return;
             }
 
-            showNotification(`正在下载 ${links.length} 张图片`);
+            showNotification(toolText`正在下载 ${links.length} 张图片`);
 
             links.forEach((link, index) => {
                 setTimeout(() => link.click(), index * 300);
@@ -759,7 +759,7 @@
         // Clear all uploaded images and cropped results
         clearAllButton.addEventListener('click', () => {
             if (allImages.length === 0 && downloadList.children.length === 0) {
-                showNotification('没有可清空的内容');
+                showNotification(toolText('没有可清空的内容'));
                 return;
             }
 
@@ -772,7 +772,7 @@
             previewPlaceholder.classList.remove('hidden');
             noImagesPlaceholder.classList.remove('hidden');
 
-            showNotification('已清空所有内容');
+            showNotification(toolText('已清空所有内容'));
         });
 
         // 新增：返回主页按钮事件

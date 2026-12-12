@@ -121,10 +121,24 @@ const refreshUI = bindLabels(document.querySelector("main"));
 document.title=tr("轻图 · 本地图片处理");
 langSelect.onchange = () => {
   setLanguage(langSelect.value);
+  if (location.protocol !== "file:") {
+    const url = new URL(location.href);
+    if (savedLanguage() === locale) url.searchParams.delete("lang");
+    else url.searchParams.set("lang",locale);
+    history.replaceState(null,"",url);
+  }
   document.title=tr("轻图 · 本地图片处理");
   refreshUI();
   update();
 };
+function syncLanguage(){
+  const value=savedLanguage();
+  if(!languages.includes(value) || value===locale) return;
+  langSelect.value=value;
+  langSelect.onchange();
+}
+window.addEventListener("storage",event=>{if(event.key===languageKey) syncLanguage()});
+window.addEventListener("pageshow",event=>{if(event.persisted) syncLanguage()});
 const el = selector=>document.querySelector(selector);
 const drop=el("#drop"),fileInput=el("[type=file]"), preview=el("img"), quality=el("[type=range]"), width=el("#width"), format=el("#format"), save=el("#save"), info=el("output");
 if(location.protocol==="file:") el("#back").hidden=true;

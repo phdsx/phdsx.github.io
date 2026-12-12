@@ -82,3 +82,16 @@ body[data-app="ppt-countdown"]{overflow:auto}
 .more-formats{font-size:14px;margin:8px auto;color:var(--muted)}
 .more-formats a{color:var(--blue);font-weight:500}
 .more-formats a:hover{text-decoration:underline}
+.timer-card .duration-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 12px;max-width:420px;margin:auto}
+.timer-card .duration-fields label{grid-row:1;font-size:14px;color:var(--muted)}
+.timer-card .duration-fields input{grid-row:2;width:100%;margin:0;min-width:0}
+html[lang="en"] body[data-app] :is(.panel,.frame-sheet,.card,.app,.presentation-help) :is(label,button,h2,h3){overflow-wrap:anywhere}
+html[lang="en"] .case-buttons{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr))}
+html[lang="en"] .case-buttons button{padding-inline:5px}
+html[lang="en"] body[data-app] button{line-height:1.35}
+@media(max-width:520px){
+  body[data-app="image-cropper"] .flex:has(> #ratio-w){flex-wrap:wrap}
+  body[data-app="image-cropper"] .flex:has(> #ratio-w) label{flex-basis:100%}
+  body[data-app="image-cropper"] :is(#ratio-w,#ratio-h){flex:1 1 52px;min-width:0}
+  html[lang="en"] .case-buttons{grid-template-columns:1fr}
+}

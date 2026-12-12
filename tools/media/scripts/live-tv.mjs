@@ -45,7 +45,7 @@ const playlistItems = get('playlist-items');
 const playlistUrl = get('playlist-url');
 const playlistFile = get('playlist-file');
 const publicImport = get('public-import');
-const bilingual = value => value[i18n.getLanguage() === 'en' ? 1 : 0];
+const bilingual = value => value[0] === value[1] ? value[0] : i18n.getLanguage() === 'en' ? value[1] : toolText(value[0]);
 const guideUrls = playlist => playlist.manualGuideUrls?.length ? playlist.manualGuideUrls : playlist.guideUrls ?? [];
 const noProgrammes = [];
 const reminderNotices = [...document.querySelectorAll('[data-tv-reminder-notice]')];
@@ -111,7 +111,7 @@ function makeElement(tag, className, text) {
 }
 
 function setBadge(node, channel) {
-  node.textContent = channel.badge;
+  node.textContent = channel.group === 'custom' ? channel.badge : toolText(channel.badge);
   node.dataset.group = channel.group;
 }
 
@@ -228,7 +228,7 @@ function loadPlaylistGuide(playlist, refresh = false) {
   }
 
   try {
-    const worker = new Worker(new URL('./live-tv-xmltv.mjs', import.meta.url), { type: 'module' });
+    const worker = new Worker(toolWorkerURL(new URL('./live-tv-xmltv.mjs', import.meta.url)), { type: 'module' });
     guide.worker = worker;
     worker.onmessage = event => finish(event.data);
     worker.onerror = event => { event.preventDefault(); finish(); };

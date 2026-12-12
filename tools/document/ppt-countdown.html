@@ -197,9 +197,9 @@
     </style>
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="ppt-countdown">
   <toolbox-bar data-icon="presentation" data-cn="PPT 放映悬浮倒计时" data-tw="PPT 放映懸浮倒數計時" data-en="Presentation timer" style="--start:#ff8299;--end:#fa2758"></toolbox-bar>
@@ -555,7 +555,7 @@
         function showAlarmNotification() {
             // 创建临时警报元素
             const alarmEl = document.createElement('div');
-            alarmEl.textContent = '时间到！';
+            alarmEl.textContent = toolText('时间到！');
             alarmEl.style.cssText = `
                 position: fixed;
                 top: 50%;
@@ -603,7 +603,7 @@
                     audioCtx.close();
                 }, 500);
             } catch(e) {
-                console.log("音频播放失败:", e);
+                console.log(toolText("音频播放失败:"), e);
             }
         }
 

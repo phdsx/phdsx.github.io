@@ -2,10 +2,10 @@ import { diffArrays } from '../../assets/vendor/jsdiff-8.0.3/array.js';
 
 export const LIMITS = Object.freeze({ characters: 200000, lines: 5000, lineLength: 20000, timeout: 6000 });
 export const RULES = Object.freeze({
-  none: { label: '不处理', description: '保留并比较所有空白。' },
-  spaces: { label: '去除普通空格', description: '仅移除半角空格 U+0020，保留换行、制表符与全角空格。' },
-  trim: { label: '去除每行首尾空白', description: '移除每行两端的 Unicode 空白，保留行内空白与换行。' },
-  all: { label: '去除全部空白', description: '移除 Unicode 空白及 BOM，包括空格、制表符、换行与全角空格。' }
+  none: { label: toolText('不处理'), description: toolText('保留并比较所有空白。') },
+  spaces: { label: toolText('去除普通空格'), description: toolText('仅移除半角空格 U+0020，保留换行、制表符与全角空格。') },
+  trim: { label: toolText('去除每行首尾空白'), description: toolText('移除每行两端的 Unicode 空白，保留行内空白与换行。') },
+  all: { label: toolText('去除全部空白'), description: toolText('移除 Unicode 空白及 BOM，包括空格、制表符、换行与全角空格。') }
 });
 
 export function normalizeNewlines(text) {
@@ -13,7 +13,7 @@ export function normalizeNewlines(text) {
 }
 
 export function preprocess(text, rule = 'none') {
-  if (!Object.hasOwn(RULES, rule)) throw new Error('未知的空白处理规则。');
+  if (!Object.hasOwn(RULES, rule)) throw new Error(toolText('未知的空白处理规则。'));
   const normalized = normalizeNewlines(text);
   if (rule === 'spaces') return normalized.replace(/ /g, '');
   if (rule === 'trim') return normalized.split('\n').map(line => line.replace(/^[\p{White_Space}\uFEFF]+|[\p{White_Space}\uFEFF]+$/gu, '')).join('\n');
@@ -21,16 +21,16 @@ export function preprocess(text, rule = 'none') {
   return normalized;
 }
 
-export function validateText(text, name = '文本') {
-  if (text.length > LIMITS.characters) throw new Error(`${name}超过 ${LIMITS.characters.toLocaleString('en-US')} 个 UTF-16 字符单位上限。请缩短文本后重试；未进行截断。`);
+export function validateText(text, name = toolText('文本')) {
+  if (text.length > LIMITS.characters) throw new Error(toolText`${name}超过 ${LIMITS.characters.toLocaleString('en-US')} 个 UTF-16 字符单位上限。请缩短文本后重试；未进行截断。`);
   const lines = text.split('\n');
-  if (lines.length > LIMITS.lines) throw new Error(`${name}超过 ${LIMITS.lines.toLocaleString('en-US')} 行上限。请分段比对；未进行截断。`);
-  if (lines.some(line => line.length > LIMITS.lineLength)) throw new Error(`${name}单行超过 ${LIMITS.lineLength.toLocaleString('en-US')} 个 UTF-16 字符单位。请分段比对；未进行截断。`);
+  if (lines.length > LIMITS.lines) throw new Error(toolText`${name}超过 ${LIMITS.lines.toLocaleString('en-US')} 行上限。请分段比对；未进行截断。`);
+  if (lines.some(line => line.length > LIMITS.lineLength)) throw new Error(toolText`${name}单行超过 ${LIMITS.lineLength.toLocaleString('en-US')} 个 UTF-16 字符单位。请分段比对；未进行截断。`);
 }
 
 let segmenter;
 export function graphemes(text) {
-  if (typeof Intl.Segmenter !== 'function') throw new Error('浏览器不支持 Unicode 字素分割，请使用新版 Chrome、Edge、Firefox 或 Safari。');
+  if (typeof Intl.Segmenter !== 'function') throw new Error(toolText('浏览器不支持 Unicode 字素分割，请使用新版 Chrome、Edge、Firefox 或 Safari。'));
   segmenter ||= new Intl.Segmenter('zh', { granularity: 'grapheme' });
   const tokens = [];
   for (const item of segmenter.segment(text)) tokens.push(item.segment);
@@ -39,9 +39,9 @@ export function graphemes(text) {
 
 function compareTokens(left, right, deadline) {
   const remaining = deadline - Date.now();
-  if (remaining <= 0) throw new Error('文本变化过于复杂，计算超过 6 秒。请分段比对；尚未生成完整结果。');
+  if (remaining <= 0) throw new Error(toolText('文本变化过于复杂，计算超过 6 秒。请分段比对；尚未生成完整结果。'));
   const changes = diffArrays(left, right, { timeout: remaining });
-  if (!changes) throw new Error('文本变化过于复杂，计算超过 6 秒。请分段比对；尚未生成完整结果。');
+  if (!changes) throw new Error(toolText('文本变化过于复杂，计算超过 6 秒。请分段比对；尚未生成完整结果。'));
   return changes;
 }
 
@@ -58,11 +58,11 @@ function inlineDiff(left, right, deadline) {
 // Diff whole lines first, then graphemes in paired replacement lines. Empty strings
 // have no lines; a terminal LF creates an explicit final empty line in the result.
 export function compareTexts(original, comparison, rule = 'none') {
-  validateText(original, '原始文本');
-  validateText(comparison, '对比文本');
+  validateText(original, toolText('原始文本'));
+  validateText(comparison, toolText('对比文本'));
   const leftText = preprocess(original, rule), rightText = preprocess(comparison, rule);
-  validateText(leftText, '处理后的原始文本');
-  validateText(rightText, '处理后的对比文本');
+  validateText(leftText, toolText('处理后的原始文本'));
+  validateText(rightText, toolText('处理后的对比文本'));
   const deadline = Date.now() + LIMITS.timeout;
   const leftLines = leftText === '' ? [] : leftText.split('\n');
   const rightLines = rightText === '' ? [] : rightText.split('\n');
@@ -108,7 +108,7 @@ export function compareTexts(original, comparison, rule = 'none') {
 }
 
 export function equalityMessage(result) {
-  return result.normalizedIdentical ? '文本一致' : '按当前空白处理规则，两段文本一致';
+  return result.normalizedIdentical ? toolText('文本一致') : toolText('按当前空白处理规则，两段文本一致');
 }
 
 // Bound both DOM row count and rendered text size; every row remains reachable.
@@ -127,21 +127,21 @@ export function paginateRows(rows, rowLimit = 100, characterLimit = 40000) {
 }
 
 export function makeReport(result) {
-  const lines = ['文本差异比对报告', `空白处理规则：${RULES[result.rule].label}`, RULES[result.rule].description,
-    '比较前已将 CRLF 统一为 LF；未转换大小写或标点。',
-    result.rule === 'none' ? '比对结果（换行已统一）' : '处理后的比对结果（不代表输入框原文）',
-    `差异块：${result.blocks.length}；新增行：${result.stats.added}；删除行：${result.stats.deleted}；修改行：${result.stats.modified}`,
-    '统计：连续变化算一个差异块；块内删除与新增行按顺序配对为修改。',
-    '标记：= 相同；- 删除或修改前；+ 新增或修改后；行号分别对应两侧。末尾空行保留。', ''];
+  const lines = [toolText('文本差异比对报告'), toolText`空白处理规则：${RULES[result.rule].label}`, RULES[result.rule].description,
+    toolText('比较前已将 CRLF 统一为 LF；未转换大小写或标点。'),
+    result.rule === 'none' ? toolText('比对结果（换行已统一）') : toolText('处理后的比对结果（不代表输入框原文）'),
+    toolText`差异块：${result.blocks.length}；新增行：${result.stats.added}；删除行：${result.stats.deleted}；修改行：${result.stats.modified}`,
+    toolText('统计：连续变化算一个差异块；块内删除与新增行按顺序配对为修改。'),
+    toolText('标记：= 相同；- 删除或修改前；+ 新增或修改后；行号分别对应两侧。末尾空行保留。'), ''];
   if (result.identical) lines.push(equalityMessage(result), '');
   let lastBlock = null;
   for (const row of result.rows) {
-    if (row.block !== null && row.block !== lastBlock) lines.push(`--- 差异块 ${row.block + 1} ---`);
+    if (row.block !== null && row.block !== lastBlock) lines.push(toolText`--- 差异块 ${row.block + 1} ---`);
     lastBlock = row.block;
-    if (row.kind === 'equal') lines.push(`= 原始 ${row.left.number} / 对比 ${row.right.number} | ${row.left.text}`);
+    if (row.kind === 'equal') lines.push(toolText`= 原始 ${row.left.number} / 对比 ${row.right.number} | ${row.left.text}`);
     else {
-      if (row.left) lines.push(`- 原始 ${row.left.number} | ${row.left.text}`);
-      if (row.right) lines.push(`+ 对比 ${row.right.number} | ${row.right.text}`);
+      if (row.left) lines.push(toolText`- 原始 ${row.left.number} | ${row.left.text}`);
+      if (row.right) lines.push(toolText`+ 对比 ${row.right.number} | ${row.right.text}`);
     }
   }
   return lines.join('\n') + '\n';

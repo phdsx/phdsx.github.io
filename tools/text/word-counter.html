@@ -13,9 +13,9 @@
     <link rel="stylesheet" href="word-counter.css">
 
   <meta name="theme-color" content="#f6f7f9">
-  <link rel="stylesheet" href="../../assets/apps/theme.css">
-  <script src="../../assets/apps/shell.js"></script>
-  <script src="../../assets/apps/locales.js"></script>
+  <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
+  <script src="../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="word-counter" class="font-inter bg-gray-50 min-h-screen">
   <toolbox-bar data-icon="text-aa-bold" data-cn="字数统计" data-tw="字數統計" data-en="Word count" style="--start:#8995ff;--end:#434ee7"></toolbox-bar>
@@ -256,7 +256,7 @@
         const toastIcon = document.getElementById('toast-icon');
 
         // 示例文本
-        const sampleText = `字数统计工具可以帮助您快速了解文本的各项统计信息。
+        const sampleText = toolText`字数统计工具可以帮助您快速了解文本的各项统计信息。
 它能够统计总字符数、中文字符数、英文字符数、字数、行数和段落数等。
 
 这个工具支持实时统计功能，当您开启实时统计后，
@@ -342,17 +342,17 @@
 
             // 详细统计信息
             let detailedStats = [];
-            detailedStats.push(`总字符数：${totalChars}`);
-            detailedStats.push(`总字符数（不含空格）：${charsNoSpace}`);
-            detailedStats.push(`中文字符：${chineseChars}`);
-            detailedStats.push(`中文标点：${chinesePunctuation}`);
-            detailedStats.push(`英文字母：${englishLetters}`);
-            detailedStats.push(`英文标点：${englishPunctuation}`);
-            detailedStats.push(`数字：${numbers}`);
-            detailedStats.push(`字数：${wordCount}`);
-            detailedStats.push(`行数：${lineCount}`);
-            detailedStats.push(`段落数：${paragraphCount}`);
-            detailedStats.push(`空格数：${spaceCount}`);
+            detailedStats.push(toolText`总字符数：${totalChars}`);
+            detailedStats.push(toolText`总字符数（不含空格）：${charsNoSpace}`);
+            detailedStats.push(toolText`中文字符：${chineseChars}`);
+            detailedStats.push(toolText`中文标点：${chinesePunctuation}`);
+            detailedStats.push(toolText`英文字母：${englishLetters}`);
+            detailedStats.push(toolText`英文标点：${englishPunctuation}`);
+            detailedStats.push(toolText`数字：${numbers}`);
+            detailedStats.push(toolText`字数：${wordCount}`);
+            detailedStats.push(toolText`行数：${lineCount}`);
+            detailedStats.push(toolText`段落数：${paragraphCount}`);
+            detailedStats.push(toolText`空格数：${spaceCount}`);
 
             detailedStatsEl.textContent = detailedStats.join('\n');
 
@@ -368,7 +368,7 @@
             });
 
             if (!autoCountEnabled) {
-                showToast('统计完成');
+                showToast(toolText('统计完成'));
             }
         }
 
@@ -389,7 +389,7 @@
         function copyToClipboard() {
             const statsText = detailedStatsEl.textContent;
             if (!statsText) {
-                showToast('没有可复制的统计结果', true);
+                showToast(toolText('没有可复制的统计结果'), true);
                 return;
             }
 
@@ -400,10 +400,10 @@
                     copyResultBtn.classList.remove('text-green-500');
                 }, 500);
 
-                showToast('统计结果已复制到剪贴板');
+                showToast(toolText('统计结果已复制到剪贴板'));
             }).catch(err => {
-                showToast('复制失败，请手动复制', true);
-                console.error('无法复制内容: ', err);
+                showToast(toolText('复制失败，请手动复制'), true);
+                console.error(toolText('无法复制内容: '), err);
             });
         }
 
@@ -411,7 +411,7 @@
         function downloadResult() {
             const statsText = detailedStatsEl.textContent;
             if (!statsText) {
-                showToast('没有可下载的统计结果', true);
+                showToast(toolText('没有可下载的统计结果'), true);
                 return;
             }
 
@@ -419,13 +419,13 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = '字数统计结果.txt';
+            a.download = toolText('字数统计结果.txt');
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('统计结果已下载');
+            showToast(toolText('统计结果已下载'));
         }
 
         // 切换实时统计模式
@@ -438,13 +438,13 @@
                 autoCountBtn.querySelector('i').classList.add('fa-spin');
                 inputText.addEventListener('input', countText);
                 countText(); // 立即统计一次
-                showToast('已开启实时统计');
+                showToast(toolText('已开启实时统计'));
             } else {
                 autoCountBtn.classList.remove('bg-primary', 'hover:bg-primary/90', 'text-white');
                 autoCountBtn.classList.add('bg-gray-200', 'hover:bg-gray-300', 'text-neutral');
                 autoCountBtn.querySelector('i').classList.remove('fa-spin');
                 inputText.removeEventListener('input', countText);
-                showToast('已关闭实时统计');
+                showToast(toolText('已关闭实时统计'));
             }
         }
 
@@ -463,7 +463,7 @@
                 countText();
             }
 
-            showToast('已加载示例文本');
+            showToast(toolText('已加载示例文本'));
         }
 
         // 切换主题
@@ -497,7 +497,7 @@
                     el.classList.remove('border-gray-200');
                     el.classList.add('border-gray-700');
                 });
-                showToast('已切换至深色模式');
+                showToast(toolText('已切换至深色模式'));
             } else {
                 icon.classList.remove('fa-sun-o');
                 icon.classList.add('fa-moon-o');
@@ -524,7 +524,7 @@
                     el.classList.remove('border-gray-700');
                     el.classList.add('border-gray-200');
                 });
-                showToast('已切换至浅色模式');
+                showToast(toolText('已切换至浅色模式'));
             }
         }
 
@@ -555,7 +555,7 @@
             inputText.value = '';
             inputText.focus();
             resetStats();
-            showToast('输入已清空');
+            showToast(toolText('输入已清空'));
         });
         copyResultBtn.addEventListener('click', copyToClipboard);
         downloadResultBtn.addEventListener('click', downloadResult);

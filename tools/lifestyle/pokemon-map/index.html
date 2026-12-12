@@ -7,14 +7,16 @@
     #root .app-header{background:linear-gradient(#ffffffce,#fffe),url(../../../assets/wave.webp) center/cover}
     @media(max-width:600px){body{--nav-height:59px}}
     @media(max-width:750px) and (max-height:700px){#root .app-shell{height:auto;min-height:calc(100dvh - var(--nav-height))}}
+    @media(max-width:540px){#root .app-header{gap:6px;padding-inline:10px}#root .brand{min-width:0;gap:6px}#root .brand h1{white-space:normal;line-height:1.15;font-size:14px}#root .brand-icon{display:none}}
   </style>
-  <script src="../../../assets/apps/shell.js"></script>
+  <script src="../../../assets/apps/shell.js?v=20261212c"></script>
+  <script src="../../../assets/apps/locales.js?v=20261212c"></script>
 </head>
 <body data-app="index">
   <toolbox-bar data-icon="map-pin" data-cn="宝可梦视野地图" data-tw="寶可夢視野地圖" data-en="Pokémon map" style="--start:#47e6a4;--end:#05ae64"></toolbox-bar>
 
   <div id="root"></div>
-  <script type="module" src="assets/app.js"></script>
+  <script type="module" src="assets/app.js?v=20261212c"></script>
   <noscript>请启用 JavaScript 以使用宝可梦地图。</noscript>
   <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "96aa0ce8aaf14dc297fe60b71d385e98"}'></script>
 </body></html>
