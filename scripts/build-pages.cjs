@@ -17,7 +17,22 @@ const navigation = [home, ...Object.entries(tree).map(([key, children]) => {
 const shell = readFileSync(index,"utf8").replace(/(<nav id="navigation"[^>]*>)[\s\S]*?<\/nav>/,
   `$1\n        ${navigation}\n      </nav>`);
 writeFileSync(index, shell);
-for (const [key, {title,href}] of Object.entries(pages)) {
+for (const [key, {title,href,redirectFrom}] of Object.entries(pages)) {
+  if (redirectFrom) {
+    writeFileSync(join(root, redirectFrom), `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=${href}">
+  <link rel="canonical" href="${href}">
+  <title>${title}</title>
+</head>
+<body><a href="${href}">${title}</a></body>
+</html>
+`);
+    continue;
+  }
   const parent = Object.keys(tree).find(k => tree[k].includes(key));
   const path = [home, ...(parent ? [link(parent)] : []), `<span aria-current="page">${title}</span>`];
   const crumb = path.join('<img src="icons/caret-right.svg" alt="">');

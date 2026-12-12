@@ -24,7 +24,7 @@ const pages = {
   ai: { title: "AI 工具", icon: "sparkle-fill", tone: "purple", href: "ai.html" },
   lab: { title: "实验室", icon: "flask-fill", tone: "orange", href: "lab.html" },
   library: { title: "资料库", icon: "folder-open-fill", tone: "cyan", href: "library.html" },
-  blacklist: { title: "品牌黑名单", icon: "shield-warning", tone: "steel", href: "blacklist.html" },
+  blacklist: { title: "品牌黑名单", icon: "shield-warning", tone: "steel", href: "https://phdsx.github.io/brand-blacklist-archive/", redirectFrom: "blacklist.html" },
   lists: { title: "其他名单", icon: "list", tone: "blue", href: "lists.html" },
   articles: { title: "文章", icon: "book-open-text", tone: "indigo", href: "articles.html" }
 };
@@ -93,8 +93,6 @@ const lab = [
   { id: "gradient", title: "渐变工坊", desc: "调整色彩和角度，复制 CSS", icon: "swatches", tone: "rose" }
 ];
 
-// 只添加已核实的记录。格式为 { name: "名称", reason: "说明", source: "https://…", date: "年-月-日" }
-const brands = [];
 const bookmarks = [
   { title: "开源字体库", desc: "Google Fonts 字体预览与下载", icon: "text-aa", tone: "purple", href: "https://fonts.google.com/" },
   { title: "配色参考", desc: "浏览 Color Hunt 配色方案", icon: "palette", tone: "rose", href: "https://colorhunt.co/" },

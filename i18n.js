@@ -172,8 +172,6 @@ const messages = {
  "打开": ["開啟","Open"],
  "下载": ["下載","Download"],
  "全部": ["全部","All"],
- "查看来源": ["檢視來源","Source"],
- "暂时没有公开记录。": ["暫時沒有公開記錄。","No public records yet."],
  "没有找到匹配的内容，试试其他关键词。": ["沒有找到匹配的內容，試試其他關鍵詞。","No matches. Try another keyword."],
  "原始文本": ["原始文本","Source text"],
  "在这里输入或粘贴文本": ["在這裡輸入或貼上文本","Enter or paste text here"],

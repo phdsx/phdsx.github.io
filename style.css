@@ -138,12 +138,8 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-.035em}
 .siblings a{padding:9px 16px;border-radius:11px;font-size:14px;color:#555962;text-align:center}
 .siblings [aria-current]{background:white;color:#141923;box-shadow:0 1px 5px #1b34551a;font-weight:600}
 .rows.libraryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);background:none;padding:0;box-shadow:none}
-.libraryGrid .entry,.archiveEmpty,.record{background:white;border-radius:var(--radius);padding:32px}
+.libraryGrid .entry{background:white;border-radius:var(--radius);padding:32px}
 .libraryGrid .label strong{font-size:20px}
-.archiveEmpty{display:grid;justify-items:center;gap:16px;padding:56px 20px}
-.record+.record{margin-top:16px}
-.record p{margin-block:15px}
-.record a{display:inline-flex}
 .overview .feature small{max-width:56%;line-height:1.4}
 .starBar,.starControls,.repoOwner,.repoMeta,.repoMeta>span{display:flex;align-items:center}
 .starBar,.repoMeta{justify-content:space-between}

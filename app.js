@@ -22,7 +22,7 @@ const libraryLinks = [
 ];
 const dialog = $("dialog"), query = $("#query"), results = $("#results");
 let focusBeforePanel, dispose;
-const link = url => 'href="' + esc(url.startsWith("#") ? url : local(url)) + '"' + (/^https?:/.test(url) ? ' target="_blank" rel="noopener noreferrer"' : "");
+const link = url => 'href="' + esc(url.startsWith("#") ? url : local(url)) + '"' + (/^https?:/.test(url) && url !== pages.blacklist.href ? ' target="_blank" rel="noopener noreferrer"' : "");
 function badge(item) {
   if (item.logo) return '<span class="softwareIcon"><img src="'+local("logos/"+item.logo+".svg")+'" alt=""></span>';
   if (item.art) return '<img class="releaseIcon" src="' + local(item.art) + '" alt="">';
@@ -133,10 +133,6 @@ function section(key) {
   if (key === "github") return starBrowser();
   if (key === "works" || key === "resources") return overview(key);
   if (key === "library") return rows(libraryLinks,key,"libraryGrid");
-  if (key === "blacklist") return brands.length ? brands.map(b =>
-    '<article class="record"><h2>'+esc(b.name)+'</h2><p>'+esc(b.reason)+'</p><a class="secondary" '+
-      link(b.source)+'>'+tr("查看来源")+' · '+esc(b.date)+'</a></article>').join("") :
-    '<div class="empty archiveEmpty">'+badge(pages.blacklist)+'<p>'+tr("暂时没有公开记录。")+'</p></div>';
   if (key === "lists") return collections.map(c=>'<section>'+heading(esc(c.title))+rows(c.items,key)+'</section>').join("");
   if (key === "releases") return releases.map(s =>
     '<div class="release">'+badge(s)+'<div><h3>'+esc(s.title)+' <small>v'+esc(s.version)+'</small></h3><p>'+esc(s.desc)+'</p></div>'+
@@ -169,7 +165,8 @@ function navigate() {
   // Preserve links shared before the directories had their own files.
   const legacy = key==="data" ? (id==="brands" ? "blacklist" : "library") : key;
   if ((!id || key==="data") && Object.hasOwn(pages,legacy)) {
-    location.replace(local(pages[legacy].href) + location.search);
+    const destination = pages[legacy];
+    location.replace(destination.redirectFrom ? destination.href : local(destination.href) + location.search);
     return;
   }
   toggleMenu(false);
@@ -326,7 +323,7 @@ for (const anchor of document.querySelectorAll("nav a, .siblings a")) {
 // When storage is unavailable, keep an explicit language choice across pages.
 if (new URL(location.href).searchParams.has("lang")) {
   for (const anchor of document.querySelectorAll("a[href]")) {
-    if (anchor.href.startsWith(local("./")) && !anchor.getAttribute("href").startsWith("#") && !anchor.hasAttribute("download")) {
+    if (anchor.href !== pages.blacklist.href && anchor.href.startsWith(local("./")) && !anchor.getAttribute("href").startsWith("#") && !anchor.hasAttribute("download")) {
       const destination = new URL(anchor.href);
       destination.searchParams.set("lang",locale);
       anchor.href = destination.href;
