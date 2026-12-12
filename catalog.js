@@ -35,7 +35,7 @@ const features = [
 ];
 const explore = [
   { title: "AI 工具集", subtitle: "对话、绘画与创作", action: "查看合集", href: "ai.html", cover: "spark" },
-  { title: "GitHub 精选", subtitle: "开源项目与资源", action: "浏览项目", href: "github.html", cover: "code" },
+  { title: "GitHub 精选", subtitle: "已 Star 的项目", action: "浏览项目", href: "github.html", cover: "code" },
   { title: "Demo 实验室", subtitle: "创意与交互实验", action: "探索 Demo", href: "lab.html", cover: "lab" }
 ];
 const tools = [
@@ -71,16 +71,11 @@ const software = [
   { title: "Postman", desc: "API 调试与测试", logo: "postman-icon", href: "https://www.postman.com/" },
   { title: "Docker", desc: "构建和运行容器", logo: "docker-icon", href: "https://www.docker.com/" }
 ];
-const github = [
-  { title: "GitHub Trending", desc: "浏览热门开源仓库", href: "https://github.com/trending" },
-  { title: "GitHub Explore", desc: "按主题发现项目", href: "https://github.com/explore" },
-  { title: "Awesome", desc: "按领域整理的资源清单", href: "https://github.com/sindresorhus/awesome" },
+const desktopProjects = [
   { title: "PowerToys", desc: "Windows 效率工具集", href: "https://github.com/microsoft/PowerToys" },
   { title: "LocalSend", desc: "局域网跨设备传输文件", href: "https://github.com/localsend/localsend" },
   { title: "Ventoy", desc: "多系统启动盘制作工具", href: "https://github.com/ventoy/Ventoy" },
-  { title: "TrafficMonitor", desc: "任务栏网速与性能监控", href: "https://github.com/zhongyang219/TrafficMonitor" },
   { title: "ShareX", desc: "截图和屏幕录制", href: "https://github.com/ShareX/ShareX" },
-  { title: "Free Programming Books", desc: "多语言编程学习资源", href: "https://github.com/EbookFoundation/free-programming-books" }
 ];
 const ai = [
   { title: "ChatGPT", desc: "通用对话与内容创作", group: "对话与搜索", logo: "openai", href: "https://chatgpt.com/" },
@@ -126,8 +121,7 @@ const articles = [
 ];
 
 const collections = [
-  { title: "开源桌面软件", items: [...software, ...github].filter(item =>
-    ["Firefox", "Blender", "LocalSend", "PowerToys", "Ventoy", "ShareX"].includes(item.title)) },
+  { title: "开源桌面软件", items: [...software.filter(item => ["Firefox", "Blender"].includes(item.title)), ...desktopProjects] },
   { title: "设计资源", items: bookmarks.filter(item =>
     ["开源字体库", "配色参考", "图标资料库"].includes(item.title)) }
 ];

@@ -58,6 +58,7 @@ kbd{border:1px solid #dce1e7;border-radius:7px;color:var(--muted);font:500 13px 
 #results a[aria-selected=true]{background:#e8f2ff}
 #results a:hover{background:#f3f5f8}
 #results small{margin-left:auto;white-space:nowrap;color:var(--muted)}
+#results strong{min-width:0;overflow-wrap:anywhere}
 #results .appIcon,#results .softwareIcon,#results .releaseIcon{width:34px;height:34px;border-radius:9px}
 #dock{width:min(820px,85vw);display:grid;grid-template-columns:repeat(6,1fr);margin:clamp(40px,3.5vw,58px) auto 0}
 #dock a{display:flex;align-items:center;flex-direction:column;gap:13px;font-size:15px;font-weight:500;white-space:nowrap}
@@ -144,6 +145,35 @@ h1{font-size:clamp(28px,3vw,40px);line-height:1.2;letter-spacing:-.035em}
 .record p{margin-block:15px}
 .record a{display:inline-flex}
 .overview .feature small{max-width:56%;line-height:1.4}
+.starBar,.starControls,.repoOwner,.repoMeta,.repoMeta>span{display:flex;align-items:center}
+.starBar,.repoMeta{justify-content:space-between}
+.starBar{margin:3px 0 20px;flex-wrap:wrap;gap:14px}
+#starCount{font-size:15px;font-weight:500;color:var(--muted)}
+.starControls{gap:10px}
+.starControls select{font-size:14px;padding:10px 34px 10px 14px;appearance:none;border-radius:12px;color:#31343a;border:1px solid #e2e5ea;background:#fff url(icons/caret-down.svg) right 12px center/13px no-repeat;cursor:pointer}
+.starGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.repoCard{background:white;display:flex;flex-direction:column;gap:10px;border-radius:21px;box-shadow:0 2px 8px #17283706;padding:23px;transition:transform .2s,box-shadow .2s;overflow-wrap:anywhere}
+.repoOwner,.repoMeta,.repoMeta>span{gap:8px;font-size:13px;color:var(--muted)}
+.repoOwner img:first-child{width:20px}
+.repoOwner img:last-child{width:17px;opacity:.42;margin-left:auto}
+.repoCard strong{font-size:20px;line-height:1.2;letter-spacing:-.025em}
+.repoDesc{font-size:14px;line-height:1.55;color:#555965;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px}
+.repoMeta{margin-top:auto;font-variant-numeric:tabular-nums}
+.repoMeta i{width:10px;height:10px;border-radius:50%}
+.repoMeta [aria-hidden]{font-size:16px;color:#ecaa17}
+#moreStars{display:flex;margin:28px auto 0;padding-inline:26px}
+@media(hover:hover){
+  .repoCard:hover{transform:translateY(-3px);box-shadow:0 10px 26px #152d4b10}
+  .repoCard:hover strong{color:var(--blue)}
+}
+@media(max-width:1010px){.starGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){
+  .starControls{width:100%;gap:8px}
+  .starControls select{min-width:0;flex:1;padding-left:10px;font-size:13px}
+  .starGrid{grid-template-columns:100%;gap:12px}
+  .repoCard{padding:19px}
+  .starBar{margin:0 0 15px}
+}
 .release{gap:18px;padding:22px}
 .releaseIcon{width:76px;height:76px;object-fit:cover;object-position:100% center;border-radius:20px;flex:none}
 .release .actions{margin-left:auto}

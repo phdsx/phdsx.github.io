@@ -49,7 +49,16 @@ const messages = {
  "查看项目": ["檢視專案","View project"],
  "探索更多": ["探索更多","Explore more"],
  "GitHub 精选": ["GitHub 精選","GitHub picks"],
- "开源项目与资源": ["開源專案與資源","Open-source projects"],
+ "已 Star 的项目": ["已 Star 的專案","Starred projects"],
+ "全部语言": ["全部語言","All languages"],
+ "未标注语言": ["未標註語言","Unspecified"],
+ "按编程语言筛选": ["依程式語言篩選","Filter by language"],
+ "项目排序": ["專案排序","Sort repositories"],
+ "最近收藏": ["最近收藏","Recently starred"],
+ "Star 数最多": ["Star 數最多","Most stars"],
+ "加载更多": ["載入更多","Load more"],
+ "暂无项目简介": ["暫無專案簡介","No description provided"],
+ "暂无公开收藏": ["暫無公開收藏","No public stars yet"],
  "浏览项目": ["瀏覽專案","Browse"],
  "Demo 实验室": ["Demo 實驗室","Demo lab"],
  "回到顶部": ["回到頂部","Back to top"],
@@ -271,7 +280,7 @@ function bindLabels(root) {
 }
 
 // Translate the static catalog before building the search index.
-for (const item of [...tools,...Object.values(pages),...projects,...collections,...features,...explore,...releases,...software,...ai,...github,...lab,...articles,...bookmarks]) {
+for (const item of [...tools,...Object.values(pages),...projects,...collections,...features,...explore,...releases,...software,...ai,...desktopProjects,...lab,...articles,...bookmarks]) {
   item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
   for (const key of ["title","label","desc","subtitle","action","group"]) {
     if (item[key]) item[key] = tr(item[key]);

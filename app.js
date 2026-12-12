@@ -4,6 +4,10 @@ const scriptBase = document.currentScript.src;
 const local = path => new URL(path, scriptBase).href;
 const icon = name => '<img src="' + local("icons/"+name+".svg") + '" alt="">';
 const page = document.body.dataset.page || "home";
+const github = (typeof starredRepos === "undefined" ? [] : starredRepos).map(repo=>({
+  ...repo, href: "https://github.com/"+repo.owner+"/"+repo.title,
+  tags: [repo.owner+"/"+repo.title,repo.language,"star stars 收藏"].join(" ")
+}));
 const groups = { releases, tools, projects, software, github, bookmarks, ai, lab, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
@@ -66,7 +70,7 @@ function overview(key) {
     tools: ["transfer","图片、文本与开发","查看工具"],
     projects: ["code","Toolbox · "+tr("轻图"),"浏览源码"],
     software: ["transfer","桌面与效率应用","查看软件"],
-    github: ["code","开源项目与资源","浏览项目"],
+    github: ["code","已 Star 的项目","浏览项目"],
     bookmarks: ["spark","字体、图标与文档","浏览网站"]
   };
   const cards = tree[key].map(id=>{
@@ -77,8 +81,56 @@ function overview(key) {
   const more = key==="works" ? heading("常用工具","全部工具","tools") : heading("软件推荐","全部软件","software");
   return '<section>'+banners(cards,"explore overview")+'</section><section>'+more+preview+'</section>';
 }
+function starBrowser() {
+  const options = [...new Set(github.map(repo=>repo.language))].sort((a,b)=>a.localeCompare(b));
+  return '<div class="starBar"><strong id="starCount" role="status"></strong><div class="starControls">'+
+    '<select id="starLanguage" aria-label="按编程语言筛选"><option value="*">全部语言</option>'+
+    options.map(lang=>'<option value="'+esc(lang)+'">'+esc(lang || tr("未标注语言"))+'</option>').join("")+
+    '</select><select id="starOrder" aria-label="项目排序"><option value="recent">最近收藏</option>'+
+    '<option value="popular">Star 数最多</option></select></div></div>'+
+    '<div class="starGrid" id="starGrid"></div><button class="secondary" id="moreStars" aria-controls="starGrid" hidden>加载更多</button>';
+}
+function mountStars() {
+  const language = $("#starLanguage"), order = $("#starOrder"), more = $("#moreStars"), grid = $("#starGrid");
+  const colors = {Python:"#3572a5",JavaScript:"#e2ba13",TypeScript:"#3178c6",HTML:"#e34c26",CSS:"#663399",
+    Kotlin:"#a97bff",Java:"#b07219",Go:"#00add8",Vue:"#41b883","C++":"#f34b7d","Jupyter Notebook":"#da5b0b"};
+  const count = new Intl.NumberFormat(locale);
+  const batch = 24;
+  let matches, shown;
+  function card(repo) {
+    const color = Object.hasOwn(colors,repo.language) ? colors[repo.language] : "#9198a6";
+    return '<a class="repoCard" '+link(repo.href)+'>'+
+      '<span class="repoOwner">'+icon("github-logo-fill")+esc(repo.owner)+icon("arrow-up-right")+'</span>'+
+      '<strong dir="auto">'+esc(repo.title)+'</strong><span class="repoDesc" dir="auto">'+esc(repo.desc||tr("暂无项目简介"))+'</span>'+
+      '<span class="repoMeta"><span><i style="background:'+color+'"></i>'+esc(repo.language||tr("未标注语言"))+'</span>'+
+      '<span><span aria-hidden="true">★</span> '+count.format(repo.stars)+'</span></span></a>';
+  }
+  function append() {
+    const next = matches.slice(shown,shown+batch);
+    grid.insertAdjacentHTML("beforeend",next.map(card).join(""));
+    shown += next.length;
+    more.hidden = shown >= matches.length;
+  }
+  function refresh() {
+    matches = github.filter(repo=>language.value==="*" || repo.language===language.value);
+    if (order.value==="popular") matches.sort((a,b)=>b.stars-a.stars);
+    $("#starCount").textContent = tr("已 Star 的项目")+" · "+count.format(matches.length);
+    grid.replaceChildren();
+    if (!matches.length) grid.textContent = tr("暂无公开收藏");
+    shown = 0;
+    append();
+  }
+  more.onclick = ()=>{
+    const first = shown;
+    append();
+    grid.children[first]?.focus({preventScroll:true});
+  };
+  language.onchange = order.onchange = refresh;
+  refresh();
+}
 function section(key) {
   if (key === "home") return home();
+  if (key === "github") return starBrowser();
   if (key === "works" || key === "resources") return overview(key);
   if (key === "library") return rows(libraryLinks,key,"libraryGrid");
   if (key === "blacklist") return brands.length ? brands.map(b =>
@@ -205,7 +257,7 @@ function search() {
     return terms.every(term=>index.includes(term));
   }).sort((a,b)=>Number(b.title.toLowerCase().includes(text))-Number(a.title.toLowerCase().includes(text)));
   results.innerHTML = hits.map((o,i)=>'<a role="option" id="result'+i+'" '+link(o.href)+'>'+badge(o)+
-    '<strong>'+esc(o.title)+'</strong><small>'+(o.desc==="查看分类" ? tr("分类") : pages[o.key].title)+'</small></a>').join("") ||
+    '<strong>'+esc(o.owner ? o.owner+'/'+o.title : o.title)+'</strong><small>'+(o.desc==="查看分类" ? tr("分类") : pages[o.key].title)+'</small></a>').join("") ||
     '<p class="empty">'+tr("没有找到匹配的内容，试试其他关键词。")+'</p>';
   results.hidden = false;
   query.setAttribute("aria-expanded","true");
@@ -263,6 +315,7 @@ document.addEventListener("keydown",e=>{
 });
 $("#content").innerHTML = section(page);
 bindLabels($("#content"));
+if (page==="github") mountStars();
 const currentFile = pages[page]?.href || "index.html";
 for (const anchor of document.querySelectorAll("nav a, .siblings a")) {
   if (anchor.href === local(currentFile)) {

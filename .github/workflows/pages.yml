@@ -3,6 +3,8 @@ on:
   push:
     branches: [master]
   workflow_dispatch:
+  schedule:
+    - cron: '23 23 * * *'
 
 permissions:
   contents: read
@@ -24,6 +26,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - name: Refresh reviewed public stars
+        run: node scripts/sync-stars.cjs
       - name: Generate directory pages
         run: node scripts/build-pages.cjs
       - name: Collect public files
@@ -31,7 +35,7 @@ jobs:
           mkdir _site
           cp -R assets icons logos vendor *.js *.html *.css CREDITS.txt _site/
       - name: Version the local bundles for this deployment
-        run: sed -E -i "s/[?]v=[a-f0-9]+/?v=${GITHUB_SHA}/g" _site/*.html
+        run: sed -E -i "s/[?]v=[a-f0-9]+/?v=${GITHUB_SHA}${GITHUB_RUN_ID}/g" _site/*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
