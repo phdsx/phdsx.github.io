@@ -28,6 +28,16 @@ jobs:
         run: |
           mkdir _site
           cp -R assets icons logos vendor *.js *.html *.css CREDITS.txt _site/
+      - name: Version local styles and scripts
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+          page = Path('_site/index.html')
+          pattern = r'((?:href|src)="[\w./-]+\.(?:css|js))"'
+          html = re.sub(pattern, lambda m: m[1] + '?v=' + os.environ['GITHUB_SHA'] + '"', page.read_text(encoding='utf-8'))
+          page.write_text(html, encoding='utf-8')
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
