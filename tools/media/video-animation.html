@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视频转动图 · Toolbox</title>
+<link rel="stylesheet" href="styles/video-animation.css">
+<script defer src="../../vendor/gifenc-1.0.3/gifenc.js"></script>
+<script defer src="frames/vendor/mediabunny-1.66.2.browser.js"></script>
+<script defer src="scripts/animation-formats.js"></script>
+<script defer src="scripts/video-animation.js"></script>
+</head>
+<body>
+<header><nav><a href="../../index.html"><img src="../../icons/stack-fill.svg" width="25" alt=""> Toolbox</a><a href="../../tools.html">全部工具</a></nav></header>
+<main>
+<h1>视频转动图</h1>
+<p>批量生成循环播放的 WebP 或 GIF 动图。视频仅在本机处理。</p>
+<div class="layout">
+<section>
+<input hidden type="file" multiple accept="video/*,.mkv,.mov,.m4v" id="files">
+<button id="drop">
+<svg width="70" height="62" viewBox="0 0 70 62" fill="none" aria-hidden="true">
+<rect x="5" y="14" width="47" height="35" rx="8" transform="rotate(-14 5 14)" fill="#a7ceff"/>
+<rect x="14" y="16" width="48" height="36" rx="8" fill="#287aee" stroke="#f5f9ff" stroke-width="3"/>
+<path d="M34 26L46 34L34 42Z" fill="white" stroke="white" stroke-width="3" stroke-linejoin="round"/>
+</svg>
+<strong>选择视频或拖放到这里</strong>
+<small>可多选浏览器支持的 MP4、WebM 等视频</small>
+<span class="primary">＋ 添加视频</span>
+</button>
+<div class="bar"><h2>转换列表 <span id="count">0</span></h2><button id="clear" disabled>清空</button></div>
+<div id="queue"></div>
+<p id="status" role="status">添加视频后，可在这里预览和下载动图。</p>
+</section>
+<form>
+<h2>输出设置</h2>
+<fieldset>
+<legend>动图格式</legend>
+<div class="pair formats">
+<label><input type="radio" name="format" value="webp" checked><span>WebP</span></label>
+<label><input type="radio" name="format" value="gif"><span>GIF</span></label>
+</div>
+<div class="pair">
+<label>最长边<select name="size"><option value="">原尺寸</option><option>320</option><option>480</option><option>640</option><option>800</option><option>1080</option></select></label>
+<label>帧率<select name="fps"><option value="">原帧率</option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>24</option><option>30</option><option>60</option></select></label>
+</div>
+<small id="quality">WebP 无损编码，保留解码后的画面细节。原尺寸文件可能较大。</small>
+<div class="pair">
+<label>起点（秒）<input type="number" name="start" min="0" step="0.01" value="0" required></label>
+<label>时长（秒）<input type="number" name="duration" min="0.01" step="0.01" placeholder="直到结尾"></label>
+</div>
+<small>每段最多 600 帧，较长视频可截取片段。</small>
+</fieldset>
+<button class="primary" id="convert" disabled>开始转换</button>
+<button type="button" id="stop" hidden>停止转换</button>
+<button type="button" id="zip" disabled>打包下载 ZIP</button>
+</form>
+</div>
+</main>
+<template>
+<article>
+<a class="preview" target="_blank" rel="noopener"><img hidden alt="预览动图"></a>
+<div><strong></strong><small></small><progress hidden max="1"></progress></div>
+<a class="save" hidden>下载</a><button aria-label="移除视频">×</button>
+</article>
+</template>
+</body>
+</html>

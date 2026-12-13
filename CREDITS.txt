@@ -1,5 +1,10 @@
 Toolbox
 
+Mediabunny 1.66.2, https://github.com/Vanilagy/mediabunny (MPL-2.0, see tools/media/frames/vendor/mediabunny.LICENSE)
+Browser bundle and source: https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.2.tgz
+
+gifenc 1.0.3 by Matt DesLauriers, https://github.com/mattdesl/gifenc (MIT, see vendor/gifenc-1.0.3/LICENSE.md)
+
 UI icons: Phosphor Icons, https://phosphoricons.com/ (MIT, see icons/LICENSE.txt)
 Software logos: SVG Logos by Gil Barbara via Iconify, https://github.com/gilbarbara/logos (CC0)
 AI logos: Lobe Icons, https://github.com/lobehub/lobe-icons (MIT)

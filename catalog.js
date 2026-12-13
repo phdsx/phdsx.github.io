@@ -99,6 +99,8 @@ const tools = [
     group: "时间工具", keywords: ["倒计时","工作","计算"], tags: "上班 打工 工时" },
   { id: "countdown", title: "自定义倒计时", desc: "按时、分、秒设置计时器", icon: "timer", tone: "blue", href: "tools/time/countdown.html",
     group: "时间工具", keywords: ["倒计时","时间","提醒"], tags: "计时器 闹钟 秒表" },
+  { id: "video-animation", title: "视频转动图", desc: "批量将视频转为 WebP 或 GIF 动图，支持打包下载。", icon: "video", tone: "blue", href: "tools/media/video-animation.html",
+    group: "视频与媒体", keywords: ["视频","动图","批量"], tags: "GIF WebP MP4 WebM ZIP 下载 转换 video to animated gif" },
   { id: "live-tv", title: "电视直播", desc: "浏览电视频道、节目单和预约", icon: "television", tone: "purple", href: "tools/media/live-tv.html",
     group: "视频与媒体", keywords: ["直播","视频","电视"], tags: "央视 CCTV 地方台 卫视 频道" },
   { id: "share-account", title: "分享链接账号识别", desc: "从完整抖音链接识别分享人 UID", icon: "user-focus", tone: "cyan", href: "tools/media/share-account.html",

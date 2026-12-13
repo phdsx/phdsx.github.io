@@ -33,6 +33,8 @@ const messages = {
  "按作息计算剩余工作时间": ["依作息計算剩餘工作時間","Time left in the workday"],
  "自定义倒计时": ["自訂倒數計時","Custom countdown"],
  "按时、分、秒设置计时器": ["依時、分、秒設定計時器","Set hours, minutes and seconds"],
+ "视频转动图": ["影片轉動圖","Video to GIF or WebP"],
+ "批量将视频转为 WebP 或 GIF 动图，支持打包下载。": ["批次將影片轉為 WebP 或 GIF 動圖，支援打包下載。","Convert videos to animated WebP or GIF in batches and download a ZIP."],
  "电视直播": ["電視直播","Live TV"],
  "浏览电视频道、节目单和预约": ["瀏覽電視頻道、節目表與預約","Browse channels, schedules and reminders"],
  "分享链接账号识别": ["分享連結帳號識別","Share link inspector"],
