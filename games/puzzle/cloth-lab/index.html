@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
   <script src="../../../assets/game-locale.js"></script>
-  <link rel="stylesheet" href="../../../assets/game-base.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#283e47"><link rel="icon" href="./favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><title>Filament · 织物实验室</title><link rel="stylesheet" href="./filament.css"></head>
+  <link rel="stylesheet" href="../../../assets/game-base.css"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#283e47"><link rel="icon" href="./favicon.ico"><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><title>轻纱物语</title><link rel="stylesheet" href="./filament.css"></head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="loom" viewBox="0 0 36 34"><g fill="none" stroke="currentColor" stroke-width="1.65"><path d="M2 26C8 26 9 7 16 7s6 19 12 19c3 0 5-4 6-8M2 21C8 21 9 2 16 2s6 19 12 19c3 0 5-4 6-8M2 31C8 31 9 12 16 12s6 19 12 19c3 0 5-4 6-8"/></g></symbol>
@@ -14,21 +14,18 @@
 <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="wrenchIcon" viewBox="0 0 24 24"><path d="M14.2 5.1a5.2 5.2 0 0 0-6.5 6.6l-4.8 4.8a2.3 2.3 0 0 0 3.3 3.3l4.8-4.8a5.2 5.2 0 0 0 6.6-6.5l-3.2 3.1-2.9-2.9 3.1-3.2Z"/></symbol>
 <symbol id="moreIcon" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
-<symbol id="xSocial" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.491h2.039L6.486 3.24H4.298l13.313 17.404Z"/></symbol>
-<symbol id="mailIcon" viewBox="0 0 24 24"><rect x="2.8" y="5" width="18.4" height="14" rx="2.4"/><path d="m3.8 6.5 8.2 6.3 8.2-6.3"/></symbol>
+<symbol id="feedbackIcon" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-6 4V5a2 2 0 0 1 2-2Z"/><path d="M12 7v4m0 3v.2"/></symbol>
 <symbol id="immersiveIcon" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5.5a11 11 0 0 1 2-.2c5.1 0 8.5 4.8 9.5 6.7a17 17 0 0 1-3 3.9M15.4 18.1c-1 .4-2.2.6-3.4.6-5.1 0-8.5-4.8-9.5-6.7a17 17 0 0 1 4.1-4.8M9.9 10A3 3 0 0 0 14 14.1"/></symbol>
 </defs></svg>
 <main><section id="stage" class="stage" aria-label="互动场景">
 <canvas id="scene" tabindex="0" aria-label="拖动丝袜或裙摆，滑动背景旋转。按住空格配合方向键拉伸。"></canvas>
-<header class="topbar"><div class="brand"><svg aria-hidden="true"><use href="#loom"/></svg><span>Filament</span><small>织物实验室</small></div>
+<header class="topbar"><div class="brand"><svg aria-hidden="true"><use href="#loom"/></svg><span>轻纱物语</span></div>
 <nav id="exploreNav" aria-label="更多操作">
 <button id="exploreToggle" class="round" type="button" title="展开更多操作" aria-label="展开更多操作" aria-controls="exploreActions" aria-expanded="false"><svg aria-hidden="true"><use class="more-mark" href="#moreIcon"/><use class="close-mark" href="#closeIcon"/></svg></button>
 <div id="exploreActions" hidden>
-<button id="support" class="round" aria-label="赞赏作者" aria-controls="tipPreview" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20 4.1 12a5 5 0 0 1 7.9-6 5 5 0 0 1 7.9 6Z"/></svg></button>
 
-<a class="round" href="https://x.com/liyue_ai" target="_blank" rel="noopener noreferrer" title="作者的 X · @liyue_ai" aria-label="在新标签页打开作者的 X 主页 @liyue_ai"><svg aria-hidden="true"><use href="#xSocial"/></svg></a>
-<a class="round" href="mailto:liyue071714118@gmail.com" title="问题反馈 · liyue071714118@gmail.com" aria-label="邮件反馈至 liyue071714118@gmail.com"><svg aria-hidden="true"><use href="#mailIcon"/></svg></a>
-<button id="help" class="round" aria-label="操作指南" title="操作指南"><svg><use href="#helpIcon"/></svg></button></div><aside id="tipPreview" hidden><img loading="lazy" src="./support-qr.png" alt="赞赏作者，支付宝扫一扫"></aside></nav></header>
+<a class="round" href="https://github.com/phdsx/phdsx.github.io/issues/new?title=%E3%80%90%E8%BD%BB%E7%BA%B1%E7%89%A9%E8%AF%AD%E3%80%91" target="_blank" rel="noopener noreferrer" title="问题反馈 · GitHub Issues" aria-label="在 GitHub 上反馈问题（新标签页）"><svg aria-hidden="true"><use href="#feedbackIcon"/></svg></a>
+<button id="help" class="round" aria-label="操作指南" title="操作指南"><svg><use href="#helpIcon"/></svg></button></div></nav></header>
 <audio id="musicPlayer" data-src="./audio/night-blues.96d3f876c9ee.mp3" preload="none" loop hidden></audio>
 <div class="grab-hint" id="grabHint"><span></span><i></i><b>捏住并拖动</b></div>
 <div class="dock"><button id="materials" aria-expanded="false" aria-haspopup="dialog" aria-controls="materialPanel"><canvas class="chip" width="64" height="68" aria-hidden="true"></canvas><span><small>材质</small><b id="activeFabric">墨黑 · 20 D</b></span><svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg></button>
@@ -50,7 +47,7 @@
 <label for="denier"><span id="denLabel">纱线粗细</span><output id="denValue" for="denier">20 D</output></label><input type="range" id="denier" min="8" max="60" step="1" value="20"><label for="elastic">弹性<output id="elasticValue" for="elastic">65%</output></label><input type="range" id="elastic" min="20" max="95" value="65"></section>
 <section class="group feedback"><div class="tension-title"><h2>拉伸张力</h2><output id="strain">0%</output></div><div class="meter" aria-hidden="true"></div><p id="condition"><i></i><span>织物完好</span></p></section>
 </div><div id="skirtPanel" role="tabpanel" aria-labelledby="skirtTab" hidden><div class="swatches" id="skirtSwatches"></div><p class="skirt-instruction">向下扯动裙摆可脱下外裙。选择裙款可重新穿上。</p><button id="toggleSkirt" class="repair" type="button">脱下外裙</button></div>
-</dialog><dialog id="guide"><form method="dialog"><button class="x" aria-label="关闭"><svg><use href="#closeIcon"/></svg></button><div class="english">Filament</div><h2>操作指南</h2><dl><dt>捏起织物</dt><dd>按住任意一侧腿上的完好纱面或破口边缘，向旁边轻拖。松手后，织物会回弹并重新贴合腿面。</dd><dt>牵动裙摆</dt><dd>捏住裙摆下缘向侧面拖动，观察附近的褶皱展开。松手后，裙摆会落下并逐渐收稳。持续向下扯动可脱下外裙；在「JK 裙装」中点选裙款即可穿回。</dd><dt>旋转模型</dt><dd>滑动空白背景可以环绕查看。也可在模型上用鼠标右键或按住 Shift 拖动。<span class="guide-views"><button type="button" data-view="0">回到正面</button><button type="button" data-view="1">查看侧面</button></span></dd><dt>放大与移动</dt><dd>鼠标指向细节并滚动可连续缩放，按住中键或 Alt 拖动可平移。触屏用双指开合缩放、并拢滑动平移。点右下角的扳手可调节倍率或回到全景。键盘聚焦模型后按 +、− 缩放，0 复位。</dd><dt>观察抽丝</dt><dd>越接近极限，织物的摩擦声越紧。继续拉动直到张力表满格，丝袜会破裂。切换视角可观察破口，点按画面下方的「复原」即可复原。弯箭头可撤销最近一次破损，也可按 Ctrl / ⌘ + Z。扳手设置里可以调整风、侧光、声音和触觉。</dd><dt>键盘操作</dt><dd>用 Tab 聚焦模型，方向键旋转视角。按住空格抓住织物，用方向键拉伸，松开空格释放。拉伸时按 1 可固定手套，再按一次松开。按 R 或 2 修复。</dd></dl><button class="repair">开始体验</button></form></dialog>
+</dialog><dialog id="guide"><form method="dialog"><button class="x" aria-label="关闭"><svg><use href="#closeIcon"/></svg></button><div class="english">Silken Motion</div><h2>操作指南</h2><dl><dt>捏起织物</dt><dd>按住任意一侧腿上的完好纱面或破口边缘，向旁边轻拖。松手后，织物会回弹并重新贴合腿面。</dd><dt>牵动裙摆</dt><dd>捏住裙摆下缘向侧面拖动，观察附近的褶皱展开。松手后，裙摆会落下并逐渐收稳。持续向下扯动可脱下外裙；在「JK 裙装」中点选裙款即可穿回。</dd><dt>旋转模型</dt><dd>滑动空白背景可以环绕查看。也可在模型上用鼠标右键或按住 Shift 拖动。<span class="guide-views"><button type="button" data-view="0">回到正面</button><button type="button" data-view="1">查看侧面</button></span></dd><dt>放大与移动</dt><dd>鼠标指向细节并滚动可连续缩放，按住中键或 Alt 拖动可平移。触屏用双指开合缩放、并拢滑动平移。点右下角的扳手可调节倍率或回到全景。键盘聚焦模型后按 +、− 缩放，0 复位。</dd><dt>观察抽丝</dt><dd>越接近极限，织物的摩擦声越紧。继续拉动直到张力表满格，丝袜会破裂。切换视角可观察破口，点按画面下方的「复原」即可复原。弯箭头可撤销最近一次破损，也可按 Ctrl / ⌘ + Z。扳手设置里可以调整风、侧光、声音和触觉。</dd><dt>键盘操作</dt><dd>用 Tab 聚焦模型，方向键旋转视角。按住空格抓住织物，用方向键拉伸，松开空格释放。拉伸时按 1 可固定手套，再按一次松开。按 R 或 2 修复。</dd></dl><button class="repair">开始体验</button></form></dialog>
 <button id="immersiveToggle" class="round" type="button" title="进入沉浸模式" aria-label="进入沉浸模式"><span class="immersive-face"><svg aria-hidden="true"><use href="#immersiveIcon"/></svg><span>退出沉浸</span></span></button></section></main>
 <script src="./three-r174.js"></script>
 <script src="./textiles.js"></script>

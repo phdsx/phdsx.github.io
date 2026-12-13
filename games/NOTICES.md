@@ -2,7 +2,7 @@
 
 A 股模拟器来自 [phdsx/a-share-simulator](https://github.com/phdsx/a-share-simulator)。站内游戏沿用原站版本，增加统一导航与多语言界面。外部链接由原网站提供内容。
 
-`games/puzzle/cloth-lab/` · Three.js r174 使用 MIT 许可。织物场景、界面和音像素材的权利归原权利人。 · 来自 [Filament · 织物实验室](https://play.liyue.io/filament/)。本地版本将样式和脚本拆分为独立文件，保留了引擎许可和原作者入口。
+`games/puzzle/cloth-lab/` · Three.js r174 使用 MIT 许可。织物场景、界面和音像素材的权利归原权利人。 · 来自 [Filament · 织物实验室](https://play.liyue.io/filament/)。本地版本将样式和脚本拆分为独立文件，保留了引擎许可，页面更名为「轻纱物语」，移除了原作者的赞赏和联系入口。
 
 `games/arcade/super-mario/upstream/` 与该游戏封面 · 源代码 MIT；原版图像、声音及游戏设计归 Nintendo 所有 · 基于 [reruns/mario](https://github.com/reruns/mario)，Copyright (c) 2017 Garrett Johnson。完整保留 MIT 许可及上游 README；本地修改、来源压缩包 SHA-256 见游戏目录 `README.md`。精灵、音频与其截图封面不因源码采用 MIT 或本站 AGPL 而改变原有权利。
 

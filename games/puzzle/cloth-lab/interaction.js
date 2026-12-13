@@ -1583,7 +1583,6 @@ for(const event of ['pointerup','click','keydown']){
  },{capture:true,signal:musicUnlock.signal});
 }
 function setExplore(open){
- if(!open)showTip(false);
  exploreToggle.setAttribute('aria-expanded',String(open));
  exploreToggle.title=open?'收起更多操作':'展开更多操作';
  exploreToggle.setAttribute('aria-label',exploreToggle.title);
@@ -1615,14 +1614,6 @@ expand.addEventListener('click',async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.classList.contains('expand-fallback'))stage.classList.remove('expand-fallback');else if(stage.requestFullscreen)await stage.requestFullscreen();else stage.classList.add('expand-fallback');}
  catch{stage.classList.toggle('expand-fallback');}fullLabel();
 });document.addEventListener('fullscreenchange',fullLabel);
-const support=$('#support'),tipPreview=$('#tipPreview');
-function showTip(open){
- tipPreview.hidden=!open;support.setAttribute('aria-expanded',String(open));
-}
-support.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showTip(true);});
-support.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showTip(false);});
-support.addEventListener('click',e=>{if(e.pointerType!=='mouse')showTip(tipPreview.hidden);});
-support.addEventListener('blur',()=>showTip(false));
 $('#enterImmersive').addEventListener('click',()=>setImmersive(true));
 const immersiveToggle=$('#immersiveToggle');
 function setImmersive(enabled){

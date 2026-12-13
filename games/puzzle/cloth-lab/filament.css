@@ -15,8 +15,8 @@ svg:not(.symbols) { width:20px;height:20px;fill:none;stroke:currentColor;stroke-
 .topbar { top:max(20px,env(safe-area-inset-top)) }
 .brand {display:flex;align-items:center;gap:10px;text-shadow:0 1px 9px #1b303666}
 .brand svg {stroke:none;width:31px;height:31px;color:#e1e6d8}
-.brand span,.english {font:italic 34px/1 Baskerville,"Times New Roman",serif;letter-spacing:-1.8px}
-.brand small {margin-left:6px;padding-left:14px;border-left:1px solid #d3dfce66;font-size:11px;letter-spacing:.16em}
+.brand span {font:600 23px/1.2 system-ui,sans-serif;letter-spacing:.08em}
+.english {font:italic 34px/1 Baskerville,"Times New Roman",serif;letter-spacing:-1.8px}
 nav,.tools {display:flex;align-items:center;gap:7px} nav,.tools>*,.dock>button {pointer-events:auto}
 #exploreNav,#exploreActions {flex-direction:row-reverse}
 #exploreActions {display:flex;align-items:center;gap:inherit}
@@ -57,7 +57,7 @@ dialog::backdrop {background:#152c3240}#materialPanel::backdrop {background:#142
 #toneSetting{border:0;padding:0;margin:0 0 15px;display:flex;gap:6px}#toneSetting legend{font-size:12px;margin-bottom:6px}#toneSetting label{border:1px solid var(--line);border-radius:6px;padding:6px;gap:4px;cursor:pointer}#toneSetting input{width:auto;margin:0}#toneSetting i{width:12px;height:12px;border-radius:50%;background:var(--tone)}.skirt-instruction{font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0}
 output{font-variant-numeric:tabular-nums}.tension-title h2{margin:0}.meter{display:flex;gap:3px;margin:10px 0}.meter i{flex:1;height:5px;background:#d5d9ce}.meter .on{background:#5e7d62}.meter .hot{background:#af694c}
 #condition{font-size:12px;color:var(--muted);margin:0}dialog dt{font-weight:600;font-size:14px;margin-top:13px}dialog dd{margin:4px 0;font-size:13px;line-height:1.65}dialog h2{font-size:19px}.guide-views{display:flex;gap:8px;margin-top:8px}.guide-views button{border:1px solid var(--line);border-radius:5px;padding:4px 8px}.repair{width:100%;padding:11px;border-radius:6px;background:#344d40;color:white}
-@media(max-width:640px){.topbar{top:max(13px,env(safe-area-inset-top))}.brand{gap:6px}.brand span{font-size:28px}.brand svg{width:23px}.brand small{display:none}.dock{bottom:max(16px,env(safe-area-inset-bottom))}.round{width:40px;height:40px}.tools{gap:5px}#materials{gap:7px;padding:6px 8px}.chip{width:24px;height:30px}.action{font-size:12px;padding:0 9px}.action svg{width:16px}#materialPanel{inset:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:23px 24px max(22px,env(safe-area-inset-bottom));max-height:min(74dvh,520px)}.grab-hint{transform:translate(calc(-100% + 9px),-50%);flex-direction:row-reverse}}
+@media(max-width:640px){.topbar{top:max(13px,env(safe-area-inset-top))}.brand{gap:6px}.brand span{font-size:19px}.brand svg{width:23px}.dock{bottom:max(16px,env(safe-area-inset-bottom))}.round{width:40px;height:40px}.tools{gap:5px}#materials{gap:7px;padding:6px 8px}.chip{width:24px;height:30px}.action{font-size:12px;padding:0 9px}.action svg{width:16px}#materialPanel{inset:auto 0 0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:23px 24px max(22px,env(safe-area-inset-bottom));max-height:min(74dvh,520px)}.grab-hint{transform:translate(calc(-100% + 9px),-50%);flex-direction:row-reverse}}
 @media(max-width:420px){#unpin{position:absolute;right:0;bottom:52px}}
 @media(max-height:480px){.topbar{top:8px}.dock{bottom:8px}#materialPanel{inset:auto 12px 12px auto;max-height:calc(100dvh - 24px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -88,7 +88,7 @@ output{font-variant-numeric:tabular-nums}.tension-title h2{margin:0}.meter{displ
 .immersive #immersiveToggle:focus-visible {width:calc(var(--edge-hit) + 100px);outline-offset:-2px}
 @media(hover:hover){.immersive #immersiveToggle:hover {width:calc(var(--edge-hit) + 100px)}}
 @media(pointer:coarse){.immersive #immersiveToggle {--edge-hit:44px}}
-@media(max-width:360px){.topbar nav {gap:3px}.brand span {font-size:25px}}
+@media(max-width:360px){.topbar nav {gap:3px}.brand span {font-size:17px}}
 @media(prefers-reduced-motion:reduce){.immersive #immersiveToggle {transition:none}}
 
 .inspect-options {border:0;border-top:1px solid var(--line);padding:8px 0 0;margin:10px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:3px}
@@ -105,8 +105,6 @@ output{font-variant-numeric:tabular-nums}.tension-title h2{margin:0}.meter{displ
 .preferences button,.preferences #musicToggle {width:100%;height:36px;border:0;border-radius:6px;padding:0 6px;display:flex;align-items:center;justify-content:flex-start;gap:9px;background:transparent;color:var(--ink);font-size:13px}
 .preferences #musicToggle::after {content:'关';margin-left:auto}.preferences #musicToggle[aria-pressed=true]::after {content:'开'}
 
-#tipPreview {position:absolute;top:calc(100% + 8px);right:0;width:min(200px,60vw,58dvh);pointer-events:none;border-radius:8px;overflow:hidden;box-shadow:0 5px 18px #14252c50}
-#tipPreview img {display:block;width:100%;height:auto}
 
 .fabric-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
 .fabric-options label{display:grid;gap:5px}
