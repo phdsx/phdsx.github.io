@@ -1,0 +1,44 @@
+/*!
+Required Notice: Copyright 2026 清晨方白晓 (Fang Baixiao in the morning)
+https://polyformproject.org/licenses/noncommercial/1.0.0
+*/
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+#menu .mm { position: relative; width: 20px; height: 2px; pointer-events: none; }
+.mm i { position: absolute; inset: 0; border-radius: 2px; background: currentColor; transition: transform .32s var(--spring); }
+.mm i:first-child { transform: translateY(-6px); }
+.mm i:last-child { transform: translateY(6px); }
+#menu[aria-expanded=true] i:first-child { transform: rotate(45deg); }
+#menu[aria-expanded=true] i:nth-child(2) { transform: scaleX(0); }
+#menu[aria-expanded=true] i:last-child { transform: rotate(-45deg); }
+
+#dock .appIcon { position: relative; overflow: hidden; }
+#dock .appIcon img { position: relative; z-index: 1; }
+.rp { position: absolute; inset: 0; pointer-events: none; display: none; }
+.rp svg { width: 100%; height: 100%; }
+.rp circle { fill: none; stroke: white; stroke-width: 1.5; transform-box: view-box; transform-origin: 71px 48px; animation: ripple .75s ease-out both; }
+@keyframes ripple { 0% { transform: scale(.35); opacity: 0; } 25% { opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
+@media(prefers-reduced-motion:no-preference) {
+  #dock a:is(:hover,:focus-visible,:active) .rp { display: block; }
+}
+
+.cpy { position: relative; display: flex; flex-direction: column; align-items: center; }
+.cpy-btn .tx { position: relative; display: grid; overflow: hidden; white-space: nowrap; }
+.cpy-btn .tx > span { grid-area: 1 / 1; display: grid; place-items: center; transition: transform .4s var(--spring), opacity .25s; }
+.cpy-btn .b { position: absolute; inset: 0; transform: translateY(100%); opacity: 0; }
+.cpy.done .cpy-btn .a { transform: translateY(-100%); opacity: 0; }
+.cpy.done .cpy-btn .b { transform: none; opacity: 1; }
+.cpy-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 7px); padding: 5px 10px; border-radius: 9px; pointer-events: none; z-index: 1; white-space: nowrap;
+  background: white; color: var(--blue); font-size: 12px; font-weight: 500; box-shadow: 0 3px 16px #1b345522;
+  opacity: 0; transform: translate(-50%, 6px) scale(.8); transition: opacity .25s, transform .35s var(--spring);
+}
+.cpy-tip::after { content: ""; position: absolute; left: 50%; bottom: -4px; margin-left: -4px; border: 4px solid transparent; border-top-color: white; border-bottom: 0; }
+.cpy.error .cpy-tip { color: #b53026; }
+.cpy:is(.done,.error) .cpy-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+.chip { position: relative; white-space: nowrap; }
+.chip b { position: absolute; left: 7px; display: grid; opacity: 0; transform: translateX(-4px) scale(.65); transition: transform .3s var(--spring), opacity .18s; }
+.chip span { transition: transform .3s var(--spring); }
+.chip[aria-pressed=true] b { opacity: 1; transform: none; }
+.chip[aria-pressed=true] span { transform: translateX(7px); }

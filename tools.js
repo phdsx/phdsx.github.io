@@ -15,19 +15,19 @@ function renderTool(id, panel) {
     return { result, output, buttons: [...panel.querySelectorAll(".actions button")] };
   }
   function copyButton(button, read) {
-    const label = button.textContent;
+    const feedback = DawnButtons.copy(button);
     let timer;
     button.onclick = async () => {
       const value = read();
       if (!value) return;
       try {
         await navigator.clipboard.writeText(value);
-        button.textContent = tr("已复制");
+        feedback("done",tr("已复制"));
       } catch {
-        button.textContent = tr("请手动复制");
+        feedback("error",tr("请手动复制"));
       }
       clearTimeout(timer);
-      timer = setTimeout(()=>button.textContent=label,1600);
+      timer = setTimeout(()=>feedback(),1600);
     };
   }
   const transforms = {

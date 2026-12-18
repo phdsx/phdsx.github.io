@@ -327,7 +327,9 @@ $("#content").onclick = e => {
   const button = e.target.closest(".filter button");
   if (!button) return;
   const category = button.textContent;
-  for (const b of document.querySelectorAll(".filter button")) b.setAttribute("aria-pressed", b===button);
+  for (const b of document.querySelectorAll(".filter button")) {
+    b.setAttribute("aria-pressed", b===button);
+  }
   $("#content .rows").outerHTML = rows(ai.filter(t=>category===tr("全部") || t.group===category),"ai");
 };
 
@@ -430,6 +432,7 @@ document.addEventListener("keydown",e=>{
 });
 $("#content").innerHTML = section(page);
 bindLabels($("#content"));
+DawnButtons.mount();
 if (page==="github") mountStars();
 if (page==="tools") mountToolDirectory();
 const currentFile = pages[page]?.href || "index.html";
