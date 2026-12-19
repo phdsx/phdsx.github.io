@@ -8,6 +8,7 @@ const github = (typeof starredRepos === "undefined" ? [] : starredRepos).map(rep
   ...repo, href: "https://github.com/"+repo.owner+"/"+repo.title,
   tags: [repo.owner+"/"+repo.title,repo.language,"star stars 收藏"].join(" ")
 }));
+const softwarePreview = software.filter(item => !item.directoryOnly).slice(0, 6);
 const groups = { releases, tools, projects, software, github, bookmarks, ai, lab, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
@@ -75,7 +76,7 @@ function home() {
     .map(item=>({...item,desc:tr(shortDescriptions[item.id] || item.desc)}));
   return '<section id="quick">'+heading("常用工具","全部工具","tools")+rows(fixedTools,"tools","quickGrid")+'</section>'+
     '<section>'+heading("精选推荐")+banners(features,"spotlight")+'</section>'+
-    '<section>'+heading("软件推荐","全部软件","software")+rows(software.slice(0,6),"software")+'</section>'+
+    '<section>'+heading("软件推荐","全部软件","software")+rows(softwarePreview,"software")+'</section>'+
     '<section>'+heading("探索更多")+banners(explore,"explore")+'</section>'+
     '<div class="columns"><section>'+heading("文章与分享","全部文章","articles")+articleRows()+'</section>'+
     '<section>'+heading("资料与名单","全部资料","library")+rows(libraryLinks,"library","one")+'</section></div>';
@@ -93,7 +94,7 @@ function overview(key) {
     const [cover,subtitle,action] = art[id];
     return {...pages[id],cover,subtitle:tr(subtitle),action:tr(action)};
   });
-  const preview = key==="works" ? rows(shortcuts.slice(0,6).map(id=>tools.find(t=>t.id===id)).filter(Boolean),"tools") : rows(software.slice(0,6),"software");
+  const preview = key==="works" ? rows(shortcuts.slice(0,6).map(id=>tools.find(t=>t.id===id)).filter(Boolean),"tools") : rows(softwarePreview,"software");
   const more = key==="works" ? heading("常用工具","全部工具","tools") : heading("软件推荐","全部软件","software");
   return '<section>'+banners(cards,"explore overview")+'</section><section>'+more+preview+'</section>';
 }
