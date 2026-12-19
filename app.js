@@ -40,7 +40,7 @@ function link(url) {
   return 'href="' + esc(destination) + '"' + (/^https?:/.test(url) && url !== pages.blacklist.href ? ' target="_blank" rel="noopener noreferrer"' : "");
 }
 function badge(item) {
-  if (item.logo) return '<span class="softwareIcon"><img src="'+local("logos/"+item.logo+".svg")+'" alt=""></span>';
+  if (item.logo) return '<span class="softwareIcon"><img src="'+local("logos/"+item.logo+"."+(item.logoFormat || "svg"))+'" alt=""></span>';
   if (item.art) return '<img class="releaseIcon" src="' + local(item.art) + '" alt="">';
   return '<span class="appIcon '+ (item.tone || "steel") +'">' + icon(item.icon || "github-logo-fill") + '</span>';
 }

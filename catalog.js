@@ -126,9 +126,9 @@ const releases = [
   { title: "轻图", desc: "调整图片尺寸、质量和格式。单文件版可离线使用。", version: "1.0", href: "litepic.html", download: "litepic.html", art: "assets/lens.webp" }
 ];
 const recommendedProjects = [
-  { title: "DawnUI", desc: "可交互的网页组件与界面示例", icon: "palette", tone: "indigo", href: "https://github.com/csuyincs-creator/dawnui", tags: "csuyincs-creator 设计 动效 HTML CSS JavaScript UI" },
-  { title: "nekodrop", desc: "在 Windows 上用 AirDrop 互传文件", icon: "broadcast", tone: "jade", href: "https://github.com/zheznanohana/nekodrop", tags: "zheznanohana 隔空投送 跨设备 快传 Quick Share LocalSend" },
-  { title: "Argus", desc: "Windows 任务管理与性能监控", icon: "squares-four-fill", tone: "blue", href: "https://github.com/Ray-lea/Argus", tags: "Ray-lea 任务管理器 进程 系统资源 Rust GPUI" }
+  { title: "DawnUI", desc: "可交互的网页组件与界面示例", logo: "dawnui", href: "https://github.com/csuyincs-creator/dawnui", tags: "csuyincs-creator 设计 动效 HTML CSS JavaScript UI" },
+  { title: "nekodrop", desc: "在 Windows 上用 AirDrop 互传文件", logo: "nekodrop", logoFormat: "png", href: "https://github.com/zheznanohana/nekodrop", tags: "zheznanohana 隔空投送 跨设备 快传 Quick Share LocalSend" },
+  { title: "Argus", desc: "Windows 任务管理与性能监控", logo: "argus", href: "https://github.com/Ray-lea/Argus", tags: "Ray-lea 任务管理器 进程 系统资源 Rust GPUI" }
 ];
 const projects = [
   { title: "Toolbox", desc: "工具与资源导航站源码", icon: "stack-fill", tone: "blue", href: "https://github.com/phdsx/phdsx.github.io" },
