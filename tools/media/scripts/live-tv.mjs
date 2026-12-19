@@ -1,4 +1,4 @@
-import { countryNames, createDirectory, genres, readDirectory, sourcesOf } from './live-tv-world.mjs?v=world2';
+import { countryNames, createDirectory, genres, readDirectory, sourcesOf } from './live-tv-world.mjs?v=world3';
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201catalog';
 import { importM3uFile, importM3uLink, playlistAddress, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
 import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201catalog';
@@ -79,6 +79,7 @@ function reminderText(entry) {
 }
 
 const region = get('region');
+const pinnedRegions = ['CN', 'HK', 'MO', 'TW'];
 const genre = get('genre');
 const label = (cn, en) => bilingual([cn, en]);
 let directory;
@@ -111,11 +112,12 @@ function renderDirectory() {
   const category = label('全球分类', 'Global genres');
   region.setAttribute('aria-label', area);
   genre.setAttribute('aria-label', category);
-  const codes = Object.keys(countries || { CN: 1, JP: 1, US: 1, GB: 1, HK: 1, TW: 1, KR: 1 })
-    .filter(code => /^[A-Z]{2}$/.test(code) && (!countries || countries[code]?.channelCount > 0));
-  const names = codes.map(code => [code, bilingual(countryNames(code))]);
+  const codes = Object.keys(countries || { JP: 1, US: 1, GB: 1, KR: 1 })
+    .filter(code => !pinnedRegions.includes(code) && /^[A-Z]{2}$/.test(code) && (!countries || countries[code]?.channelCount > 0));
   const collator = new Intl.Collator(i18n.getLocale());
+  const names = codes.map(code => [code, bilingual(countryNames(code))]);
   names.sort((a, b) => collator.compare(a[1], b[1]));
+  names.unshift(...pinnedRegions.map(code => [code, bilingual(countryNames(code))]));
   region.replaceChildren(new Option(area, ''), ...names.map(([code, name]) => new Option(name + ' · ' + code, 'countries/' + code.toLowerCase())));
   genre.replaceChildren(new Option(category, ''), ...Object.entries(genres).map(([key, name]) =>
     new Option(label(name, key === 'all' ? 'All countries' : key.replace('-', ' ').replace(/^./, c => c.toUpperCase())), 'categories/' + key)));
@@ -161,7 +163,7 @@ async function loadWorld(path) {
   failed = false;
   renderDirectory();
   renderChannels();
-  readDirectory('countries_metadata').then(data => {
+  const metadata = readDirectory('countries_metadata').then(data => {
     if (request !== latest) return;
     countries = data;
     renderDirectory();
@@ -169,6 +171,11 @@ async function loadWorld(path) {
     if (request === latest) { failed = true; updateNotice(); }
   });
   try {
+    const code = path.startsWith('countries/') && path.slice(10).toUpperCase();
+    if (pinnedRegions.includes(code)) {
+      await metadata;
+      if (request !== latest || countries?.[code]?.channelCount === 0) return;
+    }
     const rows = await readDirectory(path);
     if (request !== latest) return;
     worldIds = directory.add(rows);
@@ -473,6 +480,9 @@ function renderChannels() {
   empty.hidden = (globalMode && (pending || failed) && !savedView) || rows.length > 0 || (!channels.length && !['custom', 'open'].includes(filter));
   const emptyMessages = { favorites: 'noFavorites', recent: 'noRecent', custom: 'noCustomChannels', open: 'noOpenChannels' };
   empty.textContent = t((!words.length && emptyMessages[filter]) || 'noMatches');
+  if (globalMode && !savedView && !worldIds.size && locationPath.startsWith('countries/')) {
+    empty.textContent = label('该地区暂无可用频道', 'No channels available in this region yet');
+  }
   get('more').hidden = rows.length >= visible.length;
   list.replaceChildren(...rows);
   if (focusKey) {

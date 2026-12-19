@@ -5,6 +5,10 @@
   const locale = page ? window.toolLocale : new URL(self.location.href).searchParams.get("lang");
   const column = locale === "en" ? 1 : locale === "zh-TW" ? 0 : -1;
   const labels = {
+    "中国": ["中國","China"],
+    "中国香港": ["中國香港","Hong Kong, China"],
+    "中国澳门": ["中國澳門","Macao, China"],
+    "该地区暂无可用频道": ["該地區暫無可用頻道","No channels available in this region yet"],
     "中国台湾": ["中國台灣","Taiwan, China"],
     "AI 雷达：CodexRadar 四题评分、Artificial Analysis 智能指数、软件工程与视觉 IQ 归档，以及 Codex 重置预测。": ["AI 雷達：CodexRadar 四題評分、Artificial Analysis 智慧指數、軟體工程與視覺 IQ 歸檔，以及 Codex 重置預測。","AI Radar tracks CodexRadar scores, the Artificial Analysis Intelligence Index, historical software and visual IQ, and Codex reset forecasts."],
     "AI 雷达 · 工具箱": ["AI 雷達 · 工具箱","AI Radar · Toolbox"],
