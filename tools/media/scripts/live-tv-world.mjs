@@ -27,6 +27,7 @@ export const genres = {
 };
 const regions = ['zh-CN', 'en'].map(locale => new Intl.DisplayNames(locale, { type: 'region' }));
 export function countryNames(code) {
+  if (code.toUpperCase() === 'TW') return ['中国台湾', 'Taiwan, China'];
   return regions.map(display => display.of(code.toUpperCase()) || code);
 }
 

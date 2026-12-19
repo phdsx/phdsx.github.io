@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -27,7 +28,12 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Refresh reviewed public stars
-        run: node scripts/sync-stars.cjs
+        run: |
+          if ! node scripts/sync-stars.cjs; then
+            git restore -- stars.js
+            test -s stars.js
+            echo "::warning::Could not refresh stars. Publishing the committed snapshot."
+          fi
       - name: Generate directory pages
         run: node scripts/build-pages.cjs
       - name: Collect public files

@@ -1,4 +1,4 @@
-import { countryNames, createDirectory, genres, readDirectory, sourcesOf } from './live-tv-world.mjs?v=world1';
+import { countryNames, createDirectory, genres, readDirectory, sourcesOf } from './live-tv-world.mjs?v=world2';
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201catalog';
 import { importM3uFile, importM3uLink, playlistAddress, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
 import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201catalog';
