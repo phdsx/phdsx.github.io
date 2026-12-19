@@ -8,7 +8,7 @@ const github = (typeof starredRepos === "undefined" ? [] : starredRepos).map(rep
   ...repo, href: "https://github.com/"+repo.owner+"/"+repo.title,
   tags: [repo.owner+"/"+repo.title,repo.language,"star stars 收藏"].join(" ")
 }));
-const groups = { releases, tools, projects, software, github, bookmarks, ai, lab, articles };
+const groups = { releases, tools, projects: [...projects, ...recommendedProjects], software, github, bookmarks, ai, lab, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
 const phoneDirectory = { title: tr("电话黄页"), desc: tr("常用服务电话"), href: "directory.html", icon: "list", tone: "blue" };
@@ -74,7 +74,7 @@ function home() {
   const fixedTools = shortcuts.map(id=>tools.find(t=>t.id===id)).filter(Boolean)
     .map(item=>({...item,desc:tr(shortDescriptions[item.id] || item.desc)}));
   return '<section id="quick">'+heading("常用工具","全部工具","tools")+rows(fixedTools,"tools","quickGrid")+'</section>'+
-    '<section>'+heading("精选推荐")+banners(features,"spotlight")+'</section>'+
+    '<section>'+heading("精选推荐","开源项目","projects")+banners(features,"spotlight")+rows(recommendedProjects,"projects")+'</section>'+
     '<section>'+heading("软件推荐","全部软件","software")+rows(software.slice(0,6),"software")+'</section>'+
     '<section>'+heading("探索更多")+banners(explore,"explore")+'</section>'+
     '<div class="columns"><section>'+heading("文章与分享","全部文章","articles")+articleRows()+'</section>'+
@@ -234,6 +234,8 @@ function mountToolDirectory() {
 function section(key) {
   if (key === "home") return home();
   if (key === "tools") return toolDirectory();
+  if (key === "projects") return '<section>'+heading("我的作品")+rows(projects,key)+'</section>'+
+    '<section>'+heading("推荐项目")+rows(recommendedProjects,key)+'</section>';
   if (key === "github") return starBrowser();
   if (key === "works" || key === "resources") return overview(key);
   if (key === "library") return rows(libraryLinks,key,"libraryGrid");

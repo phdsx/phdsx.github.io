@@ -1,5 +1,9 @@
 // 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
 const messages = {
+ "推荐项目": ["推薦專案","Recommended projects"],
+ "可交互的网页组件与界面示例": ["可互動的網頁元件與介面範例","Interactive web components and UI demos"],
+ "在 Windows 上用 AirDrop 互传文件": ["在 Windows 上用 AirDrop 互傳檔案","AirDrop file sharing on Windows"],
+ "Windows 任务管理与性能监控": ["Windows 工作管理與效能監控","Windows task manager and performance monitor"],
  "博客笔记": ["部落格筆記","Blog"],
  "编程教程与站点记录": ["程式設計教學與網站紀錄","Programming tutorials and site updates"],
  "小说连载": ["小說連載","Serial fiction"],
@@ -410,7 +414,7 @@ for (const tool of tools) {
 }
 
 // Translate the static catalog before building the search index.
-for (const item of [...tools,...Object.values(pages),...projects,...collections,...features,...explore,...releases,...software,...ai,...desktopProjects,...lab,...articles,...bookmarks]) {
+for (const item of [...tools,...Object.values(pages),...projects,...recommendedProjects,...collections,...features,...explore,...releases,...software,...ai,...desktopProjects,...lab,...articles,...bookmarks]) {
   item.tags = [item.tags, item.title, item.desc, ...(messages[item.title] || []), ...(messages[item.desc] || [])].filter(Boolean).join(" ");
   for (const key of ["title","label","desc","subtitle","action","group"]) {
     if (item[key]) item[key] = tr(item[key]);
