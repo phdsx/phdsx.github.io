@@ -88,7 +88,6 @@ h2{font-size:clamp(25px,2vw,32px);line-height:1.25;letter-spacing:-.035em}
 .feature .action{align-self:flex-start;font-size:14px;gap:3px;background:#ffffffac;border-radius:100px;line-height:32px;padding:0 11px 0 15px;font-weight:500}
 .action img{filter:none;width:13px}
 .features.spotlight{grid-template-columns:repeat(2,minmax(0,1fr))}
-.spotlight+.rows{margin-top:var(--gap)}
 .spotlight .feature{aspect-ratio:1.99;padding:6%}
 .spotlight .feature:nth-child(2)>img{object-position:85% center}
 .spotlight .feature strong{font-size:clamp(26px,2.6vw,38px);line-height:1.15}

@@ -8,7 +8,7 @@ gifenc 1.0.3 by Matt DesLauriers, https://github.com/mattdesl/gifenc (MIT, see v
 UI icons: Phosphor Icons, https://phosphoricons.com/ (MIT, see icons/LICENSE.txt)
 Software logos: SVG Logos by Gil Barbara via Iconify, https://github.com/gilbarbara/logos (CC0)
 AI logos: Lobe Icons, https://github.com/lobehub/lobe-icons (MIT)
-Recommended project logos (original files from their respective repositories):
+Recommended software logos (original files from their respective repositories):
 DawnUI: https://github.com/csuyincs-creator/dawnui/blob/main/site/mark.svg
 nekodrop: https://github.com/zheznanohana/nekodrop/blob/main/app/assets/nekodrop.png
 Argus: https://github.com/Ray-lea/Argus/blob/main/resources/logo.svg

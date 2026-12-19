@@ -125,16 +125,14 @@ const releases = [
   { title: "取帧 · 视频下载", desc: "网页版保存视频直链和 M3U8 点播，本地版支持多平台播放页。", href: "tools/media/frames/index.html", source: "https://github.com/phdsx/videodownloader", icon: "play-circle", tone: "blue" },
   { title: "轻图", desc: "调整图片尺寸、质量和格式。单文件版可离线使用。", version: "1.0", href: "litepic.html", download: "litepic.html", art: "assets/lens.webp" }
 ];
-const recommendedProjects = [
-  { title: "DawnUI", desc: "可交互的网页组件与界面示例", logo: "dawnui", href: "https://github.com/csuyincs-creator/dawnui", tags: "csuyincs-creator 设计 动效 HTML CSS JavaScript UI" },
-  { title: "nekodrop", desc: "在 Windows 上用 AirDrop 互传文件", logo: "nekodrop", logoFormat: "png", href: "https://github.com/zheznanohana/nekodrop", tags: "zheznanohana 隔空投送 跨设备 快传 Quick Share LocalSend" },
-  { title: "Argus", desc: "Windows 任务管理与性能监控", logo: "argus", href: "https://github.com/Ray-lea/Argus", tags: "Ray-lea 任务管理器 进程 系统资源 Rust GPUI" }
-];
 const projects = [
   { title: "Toolbox", desc: "工具与资源导航站源码", icon: "stack-fill", tone: "blue", href: "https://github.com/phdsx/phdsx.github.io" },
   { title: "轻图", desc: "单文件图片工具源码", icon: "image-fill", tone: "indigo", href: "https://github.com/phdsx/phdsx.github.io/blob/master/litepic.html" }
 ];
 const software = [
+  { title: "DawnUI", desc: "可交互的网页组件与界面示例", logo: "dawnui", href: "https://github.com/csuyincs-creator/dawnui", tags: "csuyincs-creator 设计 动效 HTML CSS JavaScript UI" },
+  { title: "nekodrop", desc: "在 Windows 上用 AirDrop 互传文件", logo: "nekodrop", logoFormat: "png", href: "https://github.com/zheznanohana/nekodrop", tags: "zheznanohana 隔空投送 跨设备 快传 Quick Share LocalSend" },
+  { title: "Argus", desc: "Windows 任务管理与性能监控", logo: "argus", href: "https://github.com/Ray-lea/Argus", tags: "Ray-lea 任务管理器 进程 系统资源 Rust GPUI" },
   { title: "红果短剧电脑版", infoOnly: true, desc: "Windows 第三方播放器 · 原下载页已失效", icon: "television", tone: "rose", href: "https://github.com/kirinmin/hongguo", tags: "红果 紅果 Hongguo 短剧 追剧 Windows" },
   { title: "DiPlay", desc: "在兼容的安卓车机上使用 CarPlay", icon: "car", tone: "indigo", href: "https://github.com/shihabal3amri/DiPlay", tags: "比亚迪 BYD Android iPhone 车载 导航" },
   { title: "Visual Studio Code", desc: "代码编辑与调试", logo: "visual-studio-code", href: "https://code.visualstudio.com/", tags: "vscode 开发 编辑器" },
