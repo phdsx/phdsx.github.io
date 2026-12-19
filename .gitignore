@@ -1,5 +1,4 @@
 .local-tools/
-/toolbox/
 /_site/
 tools/media/service/node_modules/
 **/__pycache__/

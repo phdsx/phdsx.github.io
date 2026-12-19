@@ -1,6 +1,6 @@
 # Toolbox
 
-根目录是唯一站点入口。修改首页后执行 `node scripts/build-pages.cjs` 生成栏目页。用 `node scripts/legacy-links.cjs` 生成本地旧地址跳转页，发布流程会自动为发布目录生成这些跳转。请勿在 `toolbox/` 下维护单独的页面或资源。
+根目录是唯一站点入口。修改首页后执行 `node scripts/build-pages.cjs` 生成栏目页。用 `node scripts/legacy-links.cjs` 更新旧地址跳转页，新页面和跳转一起提交，兼容分支直发和工作流发布。请勿在 `toolbox/` 下维护单独的页面或资源。
 
 静态工具与资源导航。直接打开 `index.html` 即可使用，不需要安装依赖或启动后台。发布时将这个目录的内容放到静态站点的发布目录，保留子文件夹结构。站点使用相对地址和 URL 片段，能从任意子目录运行。
 
