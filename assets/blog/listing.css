@@ -1,0 +1,10 @@
+.records-controls { display: flex; gap: 8px; }
+.records-controls .section-search { flex: 1; }
+.records-controls select { max-width: 45%; }
+.records-main .filter-empty { color: var(--muted); font-size: 14px; }
+.record-row { border-top: 1px solid var(--line); }
+.record-row a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 14px; padding: 14px 3px; }
+.record-row a:hover h3 { color: var(--accent); }
+.record-row h3 { margin: 0; font-size: 17px; font-weight: 650; }
+.record-row p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
+.record-row time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }

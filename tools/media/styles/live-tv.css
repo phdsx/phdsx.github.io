@@ -34,7 +34,7 @@
 }
 .tv-video-slot, .tv-stage-message { position: absolute; inset: 0; }
 .tv-video-slot video { display: block; width: 100%; height: 100%; background: #080d16; }
-.tv-stage:not([data-state="playing"]):not([data-state="buffering"]):not([data-state="ended"]) .tv-video-slot { visibility: hidden; }
+.tv-stage:not([data-state="playing"]):not([data-state="buffering"]):not([data-state="ended"]):not([data-state="embed"]) .tv-video-slot { visibility: hidden; }
 .tv-stage-message { display: grid; place-content: center; justify-items: center; gap: 12px; padding: 12px 20px; text-align: center; }
 .tv-stage-message p { color: #d9e5fb; font-size: 14px; }
 .tv-play {
@@ -232,3 +232,62 @@
   .tv-filters button { min-height: 40px; }
   .tv-schedule-row { grid-template-columns: 4.3rem minmax(0, 1fr) auto; gap: 5px; font-size: 13px; }
 }
+
+/* Channel navigation and on-air information */
+.live-tv-page [hidden] { display: none !important; }
+.tv-modes { display: flex; align-items: center; gap: 5px; margin: 0 0 14px; }
+.tv-modes button, .tv-directory-status button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+  border: 0; border-radius: 9px; color: var(--tv-muted); background: transparent;
+  font: inherit; font-size: 14px; font-weight: 650; cursor: pointer;
+}
+.tv-modes button:hover { background: var(--tv-blue-soft); }
+.tv-modes button[aria-pressed="true"] { background: var(--tv-blue); color: white; }
+.tv-modes a { margin-left: auto; color: var(--tv-muted); font-size: 12px; }
+.tv-discover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+.tv-discover select {
+  width: 100%; min-width: 0; height: 40px; padding-inline: 8px;
+  border: 1px solid var(--tv-border); border-radius: 8px;
+  background: white; color: var(--tv-ink); font: inherit; font-size: 14px;
+}
+.tv-discover select:has(option:checked:not([value=""])) { color: var(--tv-blue); background: var(--tv-blue-soft); border-color: #b8ccfb; font-weight: 650; }
+.tv-directory-status { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--tv-muted); font-size: 13px; }
+.tv-directory-status button { flex: none; color: var(--tv-blue); padding: 5px; }
+.tv-monogram[data-group="world"] { background: hsl(var(--tv-hue) 55% 93%); color: hsl(var(--tv-hue) 65% 29%); }
+.tv-channel-meta h2, .tv-channel-meta p { overflow-wrap: anywhere; }
+.tv-channel-meta > div { min-width: 0; }
+.tv-stage[data-state="ready"] {
+  background: radial-gradient(ellipse at 50% 100%, #2355a6 0%, transparent 66%),
+    radial-gradient(ellipse at 90% 5%, #174c60 0%, transparent 46%), #091831;
+}
+.tv-stage[data-state="ready"]::before {
+  content: ""; position: absolute; inset: 0; opacity: .32;
+  background: repeating-radial-gradient(ellipse 60% 85% at 50% 115%, transparent 0 17px, #9bdfff59 18px, transparent 19px 30px);
+  mask-image: linear-gradient(transparent 8%, black);
+}
+#tv-on-air {
+  position: absolute; pointer-events: none; top: 12px; left: 12px; display: inline-flex;
+  align-items: center; gap: 6px; background: #081328c9; padding: 5px 9px; border-radius: 6px;
+  color: white; font-size: 11px; font-weight: 700; letter-spacing: .07em;
+}
+#tv-on-air::before { content: ""; background: #ff5265; width: 7px; height: 7px; border-radius: 50%; }
+.tv-stage[data-state="buffering"] #tv-on-air::before { background: #ffbd46; }
+@media (min-width: 876px) {
+  .tv-layout { grid-template-columns: minmax(0, 1fr) clamp(332px, 32%, 400px); }
+  .tv-player { position: sticky; top: 16px; }
+}
+@media (max-width: 600px) {
+  .tv-modes button { padding-inline: 9px; font-size: 13px; }
+  .tv-modes a { font-size: 11px; }
+  .tv-discover select { font-size: 16px; }
+  .tv-player:has(.tv-stage:is([data-state="playing"], [data-state="buffering"], [data-state="embed"])) {
+    position: sticky; top: 0; z-index: 3;
+  }
+}
+@media (max-height: 550px) { .tv-layout .tv-player:has(.tv-stage) { position: static; } }
+
+.tv-searchbox { grid-template-columns: 17px minmax(0, 1fr) auto; }
+#tv-global-search { padding: 5px 2px 5px 10px; border: none; border-left: 1px solid var(--tv-border); font: inherit; color: var(--tv-blue); background: transparent; font-size: 13px; cursor: pointer; }
+.tv-channel-button .tv-monogram { flex-basis: 36px; }
+
+.tv-video-slot iframe { width: 100%; height: 100%; display: block; border: 0; background: #080d16; }

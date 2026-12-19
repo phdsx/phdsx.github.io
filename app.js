@@ -11,7 +11,9 @@ const github = (typeof starredRepos === "undefined" ? [] : starredRepos).map(rep
 const groups = { releases, tools, projects, software, github, bookmarks, ai, lab, articles };
 const directory = Object.entries(groups).flatMap(([key, items]) =>
   items.map(item => ({...item, key, href: item.href || "#" + key + "/" + item.id})));
+const phoneDirectory = { title: tr("电话黄页"), desc: tr("常用服务电话"), href: "directory.html", icon: "list", tone: "blue" };
 const searchIndex = [
+  { ...phoneDirectory, key: "library", tags: "电话 黄页 directory phone" },
   ...(typeof gameList === "undefined" ? [] : gameList.map(game => ({
     title:game.title[languages.indexOf(locale)], key:"lab", icon:"gamepad", tone:"indigo",
     tags:[game.id,...game.title,...game.title.map(t=>t.replaceAll(" ","")),...game.desc].join(" "),
@@ -22,6 +24,7 @@ const searchIndex = [
   ...directory.filter(item=>item.key!=="releases" || !tools.some(tool=>tool.href===item.href))
 ];
 const libraryLinks = [
+  phoneDirectory,
   {...pages.blacklist, desc: tr("按品牌查看记录、日期与来源")},
   {...pages.lists, desc: tr("按主题整理的软件和网站")}
 ];

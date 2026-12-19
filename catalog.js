@@ -101,8 +101,8 @@ const tools = [
     group: "时间工具", keywords: ["倒计时","时间","提醒"], tags: "计时器 闹钟 秒表" },
   { id: "video-animation", title: "视频转动图", desc: "批量将视频转为 WebP 或 GIF 动图，支持打包下载。", icon: "video", tone: "blue", href: "tools/media/video-animation.html",
     group: "视频与媒体", keywords: ["视频","动图","批量"], tags: "GIF WebP MP4 WebM ZIP 下载 转换 video to animated gif" },
-  { id: "live-tv", title: "电视直播", desc: "浏览电视频道、节目单和预约", icon: "television", tone: "purple", href: "tools/media/live-tv.html",
-    group: "视频与媒体", keywords: ["直播","视频","电视"], tags: "央视 CCTV 地方台 卫视 频道" },
+  { id: "live-tv", title: "电视直播", desc: "收看国内与全球直播，查看节目单和预约", icon: "television", tone: "purple", href: "tools/media/live-tv.html",
+    group: "视频与媒体", keywords: ["直播","视频","电视"], tags: "央视 CCTV 地方台 卫视 频道 全球电视 Famelack IPTV Live TV" },
   { id: "share-account", title: "分享链接账号识别", desc: "从完整抖音链接识别分享人 UID", icon: "user-focus", tone: "cyan", href: "tools/media/share-account.html",
     group: "视频与媒体", keywords: ["链接","抖音","识别"], tags: "分享人 账号 uid douyin" },
   { id: "bilibili-downloader", title: "视频在线解析 · 多平台下载", desc: "识别平台，使用本地版解析播放页", icon: "video", tone: "rose", href: "tools/media/bilibili-downloader.html",
@@ -176,6 +176,8 @@ const bookmarks = [
   { title: "公共领域藏品", desc: "Smithsonian 开放获取资源", icon: "archive", tone: "orange", href: "https://www.si.edu/openaccess" }
 ];
 const articles = [
+  { id: "notes", title: "博客笔记", desc: "编程教程与站点记录", icon: "book-open-text", tone: "blue", href: "blog.html", tags: "Python 教程 博客 blog" },
+  { id: "novels", title: "小说连载", desc: "零号回声", icon: "book-open-text", tone: "indigo", href: "novels/index.html", tags: "小说 阅读 novel reading" },
   { id: "pelican", title: "鹈鹕自行车测试", desc: "AI 实验", icon: "book-open-text", tone: "indigo", href: "pelican.html",
     tags: "鹈鹕测试 鹈鹕骑自行车 鵜鶘測試 鵜鶘騎自行車 AI 模型 SVG 2D 动画 動畫 提示词 pelican bicycle animation DeepSeek Gemini GLM GPT Grok HY Kimi Qwen MiniMax" },
   { id: "pictures", title: "图片压缩时，先调尺寸还是先调质量？", desc: "图片处理", body: [

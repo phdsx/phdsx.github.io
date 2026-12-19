@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <meta name="description" content="收看央视和地方台直播，搜索、收藏和切换频道。">
+  <meta name="description" content="收看国内和全球电视直播，搜索、收藏和切换频道。">
   <title>电视直播 · Toolbox</title>
   <link rel="stylesheet" href="../../assets/apps/base.css?v=20261119searchnav">
-  <link rel="stylesheet" href="styles/live-tv.css?v=20261201sources">
+  <link rel="stylesheet" href="styles/live-tv.css?v=world1">
 
   <script defer src="../../assets/vendor/hls.js-1.7.4/hls.min.js"></script>
-  <script type="module" src="scripts/live-tv.mjs?v=20261212c"></script>
+  <script type="module" src="scripts/live-tv.mjs?v=world1"></script>
   <meta name="theme-color" content="#f6f7f9">
   <link rel="stylesheet" href="../../assets/apps/theme.css?v=20261212c">
   <script src="../../assets/apps/shell.js?v=20261212c"></script>
@@ -25,16 +25,22 @@
     <header class="tv-heading">
       <div>
         <h1 data-i18n="liveTV.name">电视直播</h1>
-        <p data-i18n="liveTV.intro">在浏览器里收看央视、卫视和地方台。</p>
+        <p id="tv-intro">收看央视、地方台和全球电视直播。</p>
       </div>
       <button class="tv-bookings-open" id="tv-bookings-open" type="button" aria-haspopup="dialog" aria-controls="tv-bookings">
         <span data-i18n="liveTV.bookingsTitle">我的预约</span><span id="tv-bookings-count" aria-hidden="true" hidden></span>
       </button>
     </header>
+    <nav class="tv-modes" aria-label="频道目录">
+      <button type="button" id="tv-home" aria-pressed="true">国内频道</button>
+      <button type="button" id="tv-world" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span id="tv-world-label">全球电视</span></button>
+      <a href="https://github.com/famelack/famelack-data" rel="noopener noreferrer" target="_blank">Famelack ↗</a>
+    </nav>
     <div class="tv-layout">
       <section class="tv-player" aria-labelledby="tv-channel-name">
         <div class="tv-stage" id="tv-stage" data-state="loading">
           <div class="tv-video-slot" id="tv-video-slot"></div>
+          <span id="tv-on-air" hidden></span>
           <div class="tv-stage-message" id="tv-stage-message">
             <button type="button" class="tv-play" id="tv-play" hidden>
               <span class="tv-play-icon" aria-hidden="true"></span><span id="tv-play-label">播放直播</span>
@@ -65,10 +71,15 @@
       <section class="tv-guide" aria-labelledby="tv-guide-title">
         <div class="tv-guide-head">
           <div class="tv-guide-heading"><h2 id="tv-guide-title" data-i18n="liveTV.guide">频道列表</h2><p id="tv-count"></p></div>
+          <div class="tv-discover" id="tv-discover" hidden>
+            <select id="tv-region" aria-label="国家和地区"></select>
+            <select id="tv-genre" aria-label="节目分类"></select>
+          </div>
           <div class="tv-searchbox">
             <img src="../../icons/magnifying-glass.svg" alt="" width="17" height="17">
             <label class="sr-only" for="tv-search" data-i18n="liveTV.search">搜索频道</label>
             <input id="tv-search" type="search" placeholder="搜索频道" maxlength="100" autocomplete="off" data-i18n-attr="placeholder:liveTV.search">
+            <button id="tv-global-search" type="button" hidden>搜全球</button>
           </div>
           <div class="tv-filters" role="group" aria-label="频道筛选" data-i18n-attr="aria-label:liveTV.filters">
             <button type="button" data-tv-filter="all" aria-pressed="true" data-i18n="liveTV.all">全部</button>
@@ -79,6 +90,7 @@
             <button type="button" data-tv-filter="favorites" aria-pressed="false" data-i18n="liveTV.favorites">收藏</button>
             <button type="button" data-tv-filter="recent" aria-pressed="false" data-i18n="liveTV.recent">最近</button>
           </div>
+          <div class="tv-directory-status" id="tv-directory-status" hidden><span id="tv-directory-message" role="status"></span><button id="tv-directory-retry" type="button" hidden>重试</button></div>
           <p class="tv-guide-note" id="tv-open-checked" hidden></p>
           <details class="tv-import" id="tv-import">
             <summary data-i18n="liveTV.playlistImport">导入 M3U</summary>

@@ -1,3 +1,4 @@
+import { countryNames, createDirectory, genres, readDirectory, sourcesOf } from './live-tv-world.mjs?v=world1';
 import { beijingDate, programSlots, refreshLiveTvGuide } from './live-tv-guide.mjs?v=20261201catalog';
 import { importM3uFile, importM3uLink, playlistAddress, removeM3uPlaylist, savedM3uPlaylists, saveM3uPlaylist, setM3uGuideUrls, xmlTvAddresses } from './live-tv-playlists.mjs';
 import { createScheduleDialog } from './live-tv-schedule.mjs?v=20261201catalog';
@@ -77,15 +78,162 @@ function reminderText(entry) {
     time: guideClock().format(entry.start) });
 }
 
+const region = get('region');
+const genre = get('genre');
+const label = (cn, en) => bilingual([cn, en]);
+let directory;
+let globalMode = false;
+let worldIds = new Set();
+let locationPath = 'categories/top-news';
+let countries;
+let pending = false;
+let failed = false;
+let homeFailed = false;
+let latest = 0;
+let lastGood = {};
+try { lastGood = JSON.parse(localStorage.getItem(storageKey + '-feeds')) || {}; } catch {}
+
+function renderDirectory() {
+  get('intro').textContent = label('收看央视、地方台和全球电视直播。', 'Watch Chinese and international live TV.');
+  get('home').textContent = label('国内频道', 'China');
+  get('world-label').textContent = label('全球电视', 'World TV');
+  get('home').setAttribute('aria-pressed', String(!globalMode));
+  get('world').setAttribute('aria-pressed', String(globalMode));
+  get('discover').hidden = !globalMode;
+  get('import').hidden = globalMode;
+  get('global-search').hidden = !globalMode || locationPath === 'categories/all';
+  get('global-search').textContent = label('搜全球', 'Search all');
+  get('global-search').title = label('读取全球完整目录并搜索', 'Load and search all countries');
+  for (const button of filters) {
+    button.hidden = globalMode && !['all', 'favorites', 'recent'].includes(button.dataset.tvFilter);
+  }
+  const area = label('国家和地区', 'Country or region');
+  const category = label('全球分类', 'Global genres');
+  region.setAttribute('aria-label', area);
+  genre.setAttribute('aria-label', category);
+  const codes = Object.keys(countries || { CN: 1, JP: 1, US: 1, GB: 1, HK: 1, TW: 1, KR: 1 })
+    .filter(code => /^[A-Z]{2}$/.test(code) && (!countries || countries[code]?.channelCount > 0));
+  const names = codes.map(code => [code, bilingual(countryNames(code))]);
+  const collator = new Intl.Collator(i18n.getLocale());
+  names.sort((a, b) => collator.compare(a[1], b[1]));
+  region.replaceChildren(new Option(area, ''), ...names.map(([code, name]) => new Option(name + ' · ' + code, 'countries/' + code.toLowerCase())));
+  genre.replaceChildren(new Option(category, ''), ...Object.entries(genres).map(([key, name]) =>
+    new Option(label(name, key === 'all' ? 'All countries' : key.replace('-', ' ').replace(/^./, c => c.toUpperCase())), 'categories/' + key)));
+  region.value = locationPath.startsWith('countries/') ? locationPath : '';
+  genre.value = locationPath.startsWith('categories/') ? locationPath : '';
+  region.options[0].disabled = genre.options[0].disabled = true;
+  updateNotice();
+}
+
+function updateNotice() {
+  const problem = globalMode ? failed : homeFailed;
+  const loading = globalMode && pending;
+  const notice = get('directory-status');
+  notice.hidden = !problem && !loading;
+  get('directory-retry').hidden = loading || !problem;
+  get('directory-retry').textContent = t('retry');
+  get('directory-message').textContent = loading ? t('loadingChannels') :
+    globalMode ? label('部分全球目录未能加载。', 'Some listings could not load.') :
+    label('扩展目录暂不可用，仍可使用本地频道。', 'Extra channels unavailable. Local TV still works.');
+}
+
+function syncDirectory() {
+  builtIn = [...directory.index.values()];
+  rebuildChannelIndex();
+  renderChannels();
+}
+
+async function loadHome() {
+  homeFailed = false;
+  updateNotice();
+  try {
+    directory.add(await readDirectory('countries/cn'));
+    syncDirectory();
+  } catch { homeFailed = true; }
+  updateNotice();
+}
+
+async function loadWorld(path) {
+  const request = ++latest;
+  locationPath = path;
+  worldIds = new Set();
+  pending = true;
+  failed = false;
+  renderDirectory();
+  renderChannels();
+  readDirectory('countries_metadata').then(data => {
+    if (request !== latest) return;
+    countries = data;
+    renderDirectory();
+  }).catch(() => {
+    if (request === latest) { failed = true; updateNotice(); }
+  });
+  try {
+    const rows = await readDirectory(path);
+    if (request !== latest) return;
+    worldIds = directory.add(rows);
+  } catch {
+    if (request === latest) failed = true;
+  } finally {
+    if (request === latest) {
+      pending = false;
+      syncDirectory();
+      updateNotice();
+    }
+  }
+}
+
+function changeMode(world, path = locationPath) {
+  globalMode = world;
+  search.value = '';
+  selectFilter('all');
+  if (world) loadWorld(path);
+  else renderDirectory();
+}
+
+async function restoreSaved(ids) {
+  const codes = new Set();
+  for (const id of ids) {
+    const code = /^fm-([a-z]{2})-/.exec(id)?.[1];
+    if (code && !directory.index.has(id)) codes.add(code);
+  }
+  if (!codes.size) return;
+  for (const code of codes) {
+    try { directory.add(await readDirectory('countries/' + code)); } catch { continue; }
+  }
+  syncDirectory();
+}
+
+function attachDirectory(local) {
+  directory = createDirectory(local);
+  renderDirectory();
+  get('home').onclick = () => changeMode(false);
+  get('world').onclick = () => changeMode(true);
+  get('global-search').onclick = () => {
+    selectFilter('all');
+    loadWorld('categories/all');
+    search.focus();
+  };
+  get('directory-retry').onclick = () => globalMode ? loadWorld(locationPath) : loadHome();
+  region.onchange = genre.onchange = event => changeMode(true, event.target.value);
+  loadHome();
+}
+
 function channelSources(channel) {
-  if (channel?.streams?.length) return channel.streams;
-  return channel?.stream ? [{ id: 'default', url: channel.stream, name: channel.source, media: channel.media }] : [];
+  return sourcesOf(channel);
 }
 
 function preferredSource(channel, sources = channelSources(channel)) {
-  return sources.find(source => source.id === sourceChoices.get(channel?.id)) ?? sources[0];
+  return sources.find(source => source.id === sourceChoices.get(channel?.id)) ??
+    sources.find(source => source.id === lastGood[channel?.id]) ?? sources[0];
 }
 
+function describe(channel, source) {
+  if (!channel.country) return source ? bilingual(source.name) : t('officialOnly');
+  const count = channelSources(channel).length;
+  return [bilingual(channel.source), count ? count + label(' 条线路', count === 1 ? ' feed' : ' feeds') : 'YouTube',
+    channel.geo && label('地区限制', 'Geo-restricted')].filter(Boolean).join(' · ');
+}
 function readSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -112,7 +260,9 @@ function makeElement(tag, className, text) {
 
 function setBadge(node, channel) {
   node.textContent = channel.group === 'custom' ? channel.badge : toolText(channel.badge);
-  node.dataset.group = channel.group;
+  node.dataset.group = channel.country && channel.country !== 'cn' ? 'world' : channel.group;
+  if (channel.country) node.style.setProperty('--tv-hue', String((channel.name[0].codePointAt(0) * 37) % 360));
+  else node.style.removeProperty('--tv-hue');
 }
 
 function favoriteAttributes(button, channel) {
@@ -243,12 +393,17 @@ function loadPlaylistGuide(playlist, refresh = false) {
 function renderChannels() {
   const focusKey = list.contains(document.activeElement) ? document.activeElement.dataset.focusKey : undefined;
   const words = search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const savedView = filter === 'recent' || filter === 'favorites';
   const visible = channels.filter(channel => {
+    if (!savedView && filter !== 'custom') {
+      if (globalMode ? !worldIds.has(channel.id) : channel.country && channel.country !== 'cn') return false;
+    }
     if (filter === 'favorites' && !favorites.has(channel.id)) return false;
     if (filter === 'recent' && !recent.includes(channel.id)) return false;
     if (filter === 'open' && !channel.openCatalogue) return false;
     if (['national', 'regional', 'custom'].includes(filter) && filter !== channel.group) return false;
-    const labels = [channel.id, channel.badge, ...channel.name, ...channel.source, t(channel.group)].join(' ').normalize('NFKC').toLowerCase();
+    if (!words.length) return true;
+    const labels = [channel.id, channel.country, channel.badge, ...channel.name, ...channel.source, t(channel.group)].join(' ').normalize('NFKC').toLowerCase();
     return words.every(word => labels.includes(word));
   });
   if (filter === 'recent') visible.sort((first, second) => recent.indexOf(first.id) - recent.indexOf(second.id));
@@ -269,7 +424,7 @@ function renderChannels() {
     badge.setAttribute('aria-hidden', 'true');
     const copy = makeElement('span', 'tv-channel-copy', '');
     const source = preferredSource(channel);
-    copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', source ? bilingual(source.name) : t('officialOnly')));
+    copy.append(makeElement('strong', '', bilingual(channel.name)), makeElement('small', '', describe(channel, source)));
     const hasGuide = channel.guideConfigured ?? (channel.group !== 'custom');
     if (hasGuide) {
       const programmes = makeElement('span', 'tv-programmes', '');
@@ -315,7 +470,7 @@ function renderChannels() {
     checked.textContent = t('openChecked', { time: clock.format(openCheckedAt) });
   }
   get('count').textContent = channels.length ? t('channelCount', { count: visible.length }) : '';
-  empty.hidden = rows.length > 0 || (!channels.length && !['custom', 'open'].includes(filter));
+  empty.hidden = (globalMode && (pending || failed) && !savedView) || rows.length > 0 || (!channels.length && !['custom', 'open'].includes(filter));
   const emptyMessages = { favorites: 'noFavorites', recent: 'noRecent', custom: 'noCustomChannels', open: 'noOpenChannels' };
   empty.textContent = t((!words.length && emptyMessages[filter]) || 'noMatches');
   get('more').hidden = rows.length >= visible.length;
@@ -340,14 +495,18 @@ function renderSelection() {
   }
   const { official } = selected;
   const sources = channelSources(selected);
-  const activeSource = preferredSource(selected, sources);
+  const activeSource = session?.source ?? preferredSource(selected, sources);
+  const auto = sources.filter(entry => !entry.external).length > 1;
+  const manual = sources.some(entry => entry.id === sourceChoices.get(selected.id));
   get('source-control').hidden = sources.length < 2;
   sourceSelect.replaceChildren(...sources.map(entry => new Option(bilingual(entry.name), entry.id)));
-  if (activeSource) sourceSelect.value = activeSource.id;
+  if (auto) sourceSelect.prepend(new Option(label('自动', 'Auto'), ''));
+  sourceSelect.value = auto && !manual ? '' : activeSource?.id ?? '';
   title.removeAttribute('data-i18n');
   title.textContent = bilingual(selected.name);
   source.textContent = activeSource ? bilingual(activeSource.name) : t('officialOnly');
-  source.hidden = sources.length > 1;
+  if (selected.country) source.textContent = describe(selected, activeSource) + (auto ? ' · ' + bilingual(activeSource.name) : '');
+  source.hidden = sources.length > 1 && !auto;
   badge.hidden = false;
   setBadge(badge, selected);
   for (const link of [get('official'), get('stage-link')]) {
@@ -359,23 +518,27 @@ function renderSelection() {
   const active = favoriteAttributes(favorite, selected);
   favorite.firstElementChild.textContent = active ? '★' : '☆';
   get('favorite-label').textContent = t(active ? 'favorited' : 'favorite');
-  session?.video.setAttribute('aria-label', bilingual(selected.name));
+  session?.video?.setAttribute('aria-label', bilingual(selected.name));
 }
 
 function setState(next) {
   state = next;
   stage.dataset.state = next;
+  get('on-air').hidden = !['playing','buffering'].includes(next) || selected?.group === 'custom';
+  get('on-air').textContent = next === 'buffering' ? label('缓冲中', 'Buffering') : 'LIVE';
   const copy = {
     loading: 'loadingChannels', catalogError: 'catalogError', connecting: 'connecting', playing: 'playing',
     buffering: 'buffering', official: 'officialMessage', failed: playbackErrorKey(), unsupported: 'unsupported',
   }[next];
-  const text = copy ? t(copy, { channel: selected && bilingual(selected.name) }) : '';
+  let text = copy ? t(copy, { channel: selected && bilingual(selected.name) }) : '';
+  if (next === 'connecting' && session?.attempt > 0) text = label('正在恢复播放', 'Reconnecting') + ' · ' + bilingual(session.source.name);
+  if (next === 'failed' && selected?.country) text = label('当前网络无法播放此频道，请重试或选择其他频道。', 'Stream unavailable. Retry or choose another channel.');
   const detail = get('stage-detail');
   detail.removeAttribute('data-i18n');
   detail.textContent = text;
   detail.hidden = !text;
   get('status').textContent = text;
-  get('stage-message').hidden = ['playing', 'buffering', 'ended'].includes(next);
+  get('stage-message').hidden = ['playing', 'buffering', 'ended', 'embed'].includes(next);
   const hasOfficial = Boolean(selected?.official);
   const showOfficialInStage = hasOfficial && ['official', 'failed', 'unsupported'].includes(next);
   get('stage-link').hidden = !showOfficialInStage;
@@ -391,6 +554,11 @@ function playbackErrorKey() {
 
 function stop() {
   if (!session) return;
+  if (session.frame) {
+    session.frame.remove();
+    session = undefined;
+    return;
+  }
   const { video, hls, timeout, listeners } = session;
   session = undefined;
   clearTimeout(timeout);
@@ -402,10 +570,39 @@ function stop() {
   videoSlot.replaceChildren();
 }
 
+function rememberChannel(channel) {
+  recent = [channel.id, ...recent.filter(id => id !== channel.id)].slice(0, 10);
+  save();
+  if (filter === 'recent') renderChannels();
+}
+
 function playSelected() {
+  if (selected.embed) {
+    stop();
+    const frame = document.createElement('iframe');
+    frame.title = bilingual(selected.name);
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.src = selected.embed + '?autoplay=1&playsinline=1';
+    session = { frame };
+    videoSlot.replaceChildren(frame);
+    setState('embed');
+    rememberChannel(selected);
+    return;
+  }
+  const first = preferredSource(selected);
+  const automatic = !channelSources(selected).some(entry => entry.id === sourceChoices.get(selected.id));
+  const alternatives = automatic ? channelSources(selected).filter(entry => !entry.external && entry !== first) : [];
+  const queue = [first, ...alternatives];
+  if (first && !first.external && selected.group !== 'custom') queue.push(first);
+  playFeed(queue, 0);
+}
+
+function playFeed(queue, attempt) {
+  const previous = session?.video;
   stop();
   const channel = selected;
-  const source = preferredSource(channel);
+  const source = queue[attempt];
   if (!source || source.external) {
     setState('official');
     return;
@@ -417,15 +614,23 @@ function playSelected() {
     setState('unsupported');
     return;
   }
+  if (previous) {
+    video.muted = previous.muted;
+    video.volume = previous.volume;
+  }
   video.controls = true;
   video.playsInline = true;
   video.setAttribute('aria-label', bilingual(channel.name));
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  const current = { video, listeners, hasPlayed: false };
+  const current = { video, listeners, source, attempt, hasPlayed: false };
   const moveFocus = document.activeElement === playButton;
   const fail = () => {
     if (session !== current) return;
+    if (attempt + 1 < queue.length) {
+      playFeed(queue, attempt + 1);
+      return;
+    }
     stop();
     setState('failed');
   };
@@ -434,9 +639,10 @@ function playSelected() {
     current.timeout = setTimeout(fail, milliseconds);
   };
   session = current;
+  renderSelection();
   videoSlot.replaceChildren(video);
   setState('connecting');
-  armTimeout(18000);
+  armTimeout(queue.length > 2 ? 8000 : 15000);
   video.addEventListener('error', fail, options);
   video.addEventListener('ended', () => {
     if (channel.group === 'custom') {
@@ -449,15 +655,18 @@ function playSelected() {
     setState('playing');
     if (current.hasPlayed) return;
     current.hasPlayed = true;
+    if (queue.length > 2) {
+      lastGood[channel.id] = source.id;
+      try { localStorage.setItem(storageKey + '-feeds', JSON.stringify(lastGood)); } catch {}
+    }
     if (moveFocus && document.activeElement === document.body) video.focus({ preventScroll: true });
-    recent = [channel.id, ...recent.filter(id => id !== channel.id)].slice(0, 10);
-    save();
-    if (filter === 'recent') renderChannels();
+    rememberChannel(channel);
   }, options);
   video.addEventListener('waiting', () => {
     if (!current.hasPlayed || video.paused) return;
+    if (state === 'buffering') return;
     setState('buffering');
-    armTimeout(15000);
+    armTimeout(queue.length > 2 ? 8000 : 15000);
   }, options);
   video.addEventListener('pause', () => {
     if (current.hasPlayed) {
@@ -483,7 +692,7 @@ function playSelected() {
 
 function chooseChannel(channel, play = true) {
   if (selected === channel && session && state !== 'tap') {
-    session.video.play().catch(() => {});
+    session.video?.play().catch(() => {});
     return;
   }
   stop();
@@ -492,11 +701,13 @@ function chooseChannel(channel, play = true) {
   renderChannels();
   const source = preferredSource(channel);
   if (play) playSelected();
-  else setState(source && !source.external ? 'ready' : 'official');
+  else setState(selected.embed || (source && !source.external) ? 'ready' : 'official');
 }
 
 function selectFilter(next) {
+  if (next === 'custom' && globalMode) { globalMode = false; renderDirectory(); }
   filter = next;
+  if (directory && (filter === 'favorites' || filter === 'recent')) restoreSaved(filter === 'favorites' ? favorites : recent);
   channelLimit = pageSize;
   filters.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tvFilter === filter)));
   renderChannels();
@@ -747,8 +958,11 @@ publicImport.addEventListener('click', async () => {
 playButton.addEventListener('click', playSelected);
 sourceSelect.addEventListener('change', () => {
   const sources = channelSources(selected);
-  if (!sources.some(source => source.id === sourceSelect.value)) return;
-  sourceChoices.set(selected.id, sourceSelect.value);
+  if (!sourceSelect.value) sourceChoices.delete(selected.id);
+  else if (sources.some(source => source.id === sourceSelect.value)) sourceChoices.set(selected.id, sourceSelect.value);
+  else return;
+  stop();
+  renderSelection();
   save();
   renderChannels();
   playSelected();
@@ -770,6 +984,7 @@ get('more').addEventListener('click', () => {
   list.querySelectorAll('.tv-channel-button')[index]?.focus();
 });
 i18n.onChange(() => {
+  renderDirectory();
   renderSelection();
   renderChannels();
   renderPlaylists();
@@ -781,7 +996,7 @@ i18n.onChange(() => {
 window.addEventListener('pagehide', () => {
   stop();
   const source = preferredSource(selected);
-  if (selected) setState(source && !source.external ? 'ready' : 'official');
+  if (selected) setState(selected.embed || (source && !source.external) ? 'ready' : 'official');
 });
 function followGuideClock() {
   if (document.hidden) return;
@@ -822,6 +1037,7 @@ if (open.status === 'fulfilled') {
   publicPlaylist = open.value.playlist;
   publicImport.hidden = !publicPlaylist;
 }
+attachDirectory(builtIn);
 playlists = custom.status === 'fulfilled' ? custom.value : [];
 rebuildChannelIndex();
 renderPlaylists();

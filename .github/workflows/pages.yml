@@ -33,9 +33,11 @@ jobs:
       - name: Collect public files
         run: |
           mkdir _site
-          cp -R assets icons logos vendor tools tours content games *.js *.html *.css CREDITS.txt _site/
+          cp -R assets icons logos vendor tools tours content games novels *.js *.html *.css CREDITS.txt _site/
+          node scripts/legacy-links.cjs _site
+          node scripts/check-site-links.mjs _site
       - name: Version the local bundles for this deployment
-        run: sed -E -i "s/[?]v=[a-f0-9]+/?v=${GITHUB_SHA}${GITHUB_RUN_ID}/g" _site/*.html
+        run: sed -E -i "s/[?]v=[a-zA-Z0-9_-]+/?v=${GITHUB_SHA}${GITHUB_RUN_ID}/g" _site/*.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

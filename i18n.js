@@ -1,5 +1,11 @@
 // 简体中文源文案 → [繁體中文, English]，缺失的翻译回退到源文案。
 const messages = {
+ "博客笔记": ["部落格筆記","Blog"],
+ "编程教程与站点记录": ["程式設計教學與網站紀錄","Programming tutorials and site updates"],
+ "小说连载": ["小說連載","Serial fiction"],
+ "零号回声": ["零號回聲","Echo Zero"],
+ "电话黄页": ["電話黃頁","Phone directory"],
+ "常用服务电话": ["常用服務電話","Service numbers"],
  "游戏厅": ["遊戲廳","Game Room"],
  "从 A 股模拟器到双人棋局，探索 33 款游戏": ["從 A 股模擬器到雙人棋局，探索 33 款遊戲","Explore 33 games, from stock trading to board games"],
  "红果短剧电脑版": ["紅果短劇電腦版","Hongguo Desktop"],
@@ -36,7 +42,7 @@ const messages = {
  "视频转动图": ["影片轉動圖","Video to GIF or WebP"],
  "批量将视频转为 WebP 或 GIF 动图，支持打包下载。": ["批次將影片轉為 WebP 或 GIF 動圖，支援打包下載。","Convert videos to animated WebP or GIF in batches and download a ZIP."],
  "电视直播": ["電視直播","Live TV"],
- "浏览电视频道、节目单和预约": ["瀏覽電視頻道、節目表與預約","Browse channels, schedules and reminders"],
+ "收看国内与全球直播，查看节目单和预约": ["收看國內與全球直播，查看節目表與預約","Watch Chinese and international TV with schedules and reminders"],
  "分享链接账号识别": ["分享連結帳號識別","Share link inspector"],
  "从完整抖音链接识别分享人 UID": ["從完整抖音連結識別分享者 UID","Read the sharer UID from a full Douyin URL"],
  "视频在线解析 · 多平台下载": ["影片線上解析 · 多平台下載","Multi-platform video"],
